@@ -114,6 +114,8 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - Getest op een echte Chromecast.
 
 ## Weer
+![De app Weer: zon, regen en sneeuw, en de hond die het weer ververst](docs/img/weather.gif)
+
 ![Het weer bij verschillende temperaturen, liggend en staand](docs/img/weather-screens.png)
 
 - **Vul eerst je plaats in**, op de instellingenpagina bij **Systeem**: typ een plaatsnaam, druk op **Zoek** en kies hem uit de lijst, of vul breedtegraad en lengtegraad in. Zoeken heeft internet nodig, dus open de pagina dan via je eigen wifi; je browser zoekt de naam op bij Open-Meteo. Het horloge toont je keuze bij **Instellingen, Plaats**. De schatting uit de tijdzone van je telefoon wordt niet voor het weer gebruikt.
@@ -124,7 +126,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app, kort of lang, werkt het weer altijd meteen bij: het weer blijft in beeld en de hond toont puntjes zolang het bezig is, daarna een vinkje of een kruisje.
 - Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert het horloge het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
 - Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
-- °C of °F kies je bij **Instellingen, Temperatuur**. Staat **Beweging** uit, dan staat ook de hond stil.
+- °C of °F kies je bij **Instellingen, Temperatuur**. Het weer beweegt altijd, ook op de accu, tenzij **Beweging** uit staat.
 - Het weer komt van [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Het horloge stuurt je plaats, afgerond op ongeveer 1 km, en verder niets over jou. Net als elke website ziet het ook je IP-adres.
 
 ## Pomodoro
@@ -147,7 +149,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - **Thema** en **Cijfers** kies je bij Instellingen, of met lang drukken op de klok. Het thema kleurt ook het menu en alle apps. Nixie en Horizon houden hun eigen kleuren.
 - **LCARS:** de wijzerplaten Dubbele console en Systemen lijken op de panelen uit Star Trek. Ze werken met elk thema; het thema LCARS geeft ze de kleuren uit de serie.
 - **Achtergrond:** Sterren, Golven, Sneeuw, Coderegen of Noorderlicht, op Toeren, Digitaal, Ringen en Woorden.
-- **Beweging** loopt alleen als het scherm aan is en kost iets extra accu. Je kunt het uitzetten of alleen aan de lader toestaan. Onder 20% stopt het vanzelf.
+- **Beweging** loopt alleen als het scherm aan is en kost iets extra accu. Je kunt het uitzetten of alleen aan de lader toestaan. Onder 20% stopt het vanzelf. De app Weer beweegt altijd, tenzij Beweging uit staat.
 - **Nachtrood** maakt het scherm van 23 tot 7 uur rood. Kies je 's nachts zelf een thema, dan blijft het uit tot de volgende nacht.
 
 ## Rechtop op je bureau

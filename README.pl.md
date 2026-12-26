@@ -114,6 +114,8 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - Przetestowano na prawdziwym Chromecaście.
 
 ## Pogoda
+![Aplikacja Pogoda: słońce, deszcz i śnieg oraz pies odświeżający pogodę](docs/img/weather.gif)
+
 ![Pogoda przy różnych temperaturach, w poziomie i w pionie](docs/img/weather-screens.png)
 
 - **Najpierw wpisz położenie** na stronie ustawień w części **System**: wpisz miejscowość, naciśnij **Szukaj** i wybierz ją z listy albo podaj szerokość i długość geograficzną. Wyszukiwanie wymaga internetu, więc otwórz wtedy stronę przez własne Wi-Fi; nazwę sprawdza w Open-Meteo przeglądarka, nie zegarek. Zegarek pokazuje wybór w **Ustawienia, Położenie**. Przybliżenie na podstawie strefy czasowej telefonu nie jest używane do pogody.
@@ -124,7 +126,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji, naciśnięty lub przytrzymany, zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk.
 - Bez Wi-Fi zegarek korzysta z ostatniej prognozy, najwyżej przez około dobę. Godzina obok opisu, np. „Deszcz · 14:05”, oznacza, że od tego czasu nie było aktualizacji. Jeśli nie ma w pobliżu Twojego Wi-Fi, zegarek próbuje coraz rzadziej, w końcu co 2 godziny, dopóki nie otworzysz aplikacji.
 - Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem.
-- °C lub °F wybierasz w **Ustawienia, Temperatura**. Gdy **Animacja** jest wyłączona, pies też stoi w miejscu.
+- °C lub °F wybierasz w **Ustawienia, Temperatura**. Pogoda jest zawsze animowana, także na baterii, chyba że **Animacja** jest wyłączona.
 - Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Zegarek wysyła tam Twoje położenie, zaokrąglone do około 1 km, i nic więcej o Tobie. Jak każda strona, serwis widzi też Twój adres IP.
 
 ## Pomodoro
@@ -148,7 +150,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **LCARS:** tarcze Podwójna konsola i Systemy przypominają panele ze Star Treka. Działają z każdym motywem; motyw LCARS nadaje im kolory z serialu.
 - **Słowa:** podaje czas tak, jak się go mówi, np. „za pięć wpół do piątej”, z dokładnością do pięciu minut. Kropki po prawej liczą minuty pomiędzy.
 - **Tło:** Gwiazdy, Fale, Śnieg, Deszcz kodu lub Zorza, na tarczach Obrotomierz, Cyfrowa, Pierścienie i Słowa.
-- **Animacja** działa tylko przy włączonym ekranie i zużywa nieco więcej baterii. Możesz ją wyłączyć albo zezwolić na nią tylko przy ładowaniu. Poniżej 20% zatrzymuje się sama.
+- **Animacja** działa tylko przy włączonym ekranie i zużywa nieco więcej baterii. Możesz ją wyłączyć albo zezwolić na nią tylko przy ładowaniu. Poniżej 20% zatrzymuje się sama. Aplikacja Pogoda jest zawsze animowana, chyba że Animacja jest wyłączona.
 - **Czerwień nocą** zmienia ekran na czerwony od 23 do 7. Jeśli w nocy wybierzesz inny motyw, wyłączy się do następnej nocy.
 
 ## Pionowo na biurku

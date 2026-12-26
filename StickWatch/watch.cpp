@@ -43,7 +43,7 @@ static bool redNow(){ bool n=u.timeOk&&(u.now.tm_hour>=23||u.now.tm_hour<7); if(
 // Scherm draaien. Liggend en staand zijn even groot, dus het beeld houdt altijd hetzelfde geheugen: draaien kan niet mislukken door te weinig ruimte.
 static void turn(){ static uint8_t* px=(uint8_t*)heap_caps_malloc(240*135*2+4,MALLOC_CAP_DMA); M5.Display.setRotation((cfg.rot+1)&3); canvas.setBuffer(px,M5.Display.width(),M5.Display.height(),16); }
 static void look(){ u.theme=redNow()?THEME_RED:cfg.theme; u.font=cfg.font; u.bg=cfg.bg; }
-static bool moving(){ return cfg.motion&&(onUsb||(cfg.motion==1&&u.bat>=20)); }
+static bool moving(){ return cfg.motion&&(scr==S_WEATHER||onUsb||(cfg.motion==1&&u.bat>=20)); }   // het weer beweegt altijd, tenzij Beweging uit staat
 static void nextTheme(){ if(redNow()) redPause=true; else cfg.theme=(cfg.theme+1)%THEME_COUNT; }
 static bool nightNow(){ time_t t=time(nullptr); tm l; localtime_r(&t,&l); return cfg.night&&(l.tm_hour>=23||l.tm_hour<7); }
 
