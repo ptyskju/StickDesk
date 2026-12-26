@@ -43,7 +43,7 @@ static bool redNow(){ bool n=u.timeOk&&(u.now.tm_hour>=23||u.now.tm_hour<7); if(
 // Scherm draaien. Liggend en staand zijn even groot, dus het beeld houdt altijd hetzelfde geheugen: draaien kan niet mislukken door te weinig ruimte.
 static void turn(){ static uint8_t* px=(uint8_t*)heap_caps_malloc(240*135*2+4,MALLOC_CAP_DMA); M5.Display.setRotation((cfg.rot+1)&3); canvas.setBuffer(px,M5.Display.width(),M5.Display.height(),16); }
 static void look(){ u.theme=redNow()?THEME_RED:cfg.theme; u.font=cfg.font; u.bg=cfg.bg; }
-static bool moving(){ return cfg.motion&&(onUsb||(cfg.motion==1&&u.bat>=20)); }
+static bool moving(){ return cfg.motion&&(onUsb||(u.bat>=20&&(cfg.motion==1||scr==S_WEATHER))); }   // het weer beweegt ook met "aan de lader" op de accu, maar niets onder 20%
 static void nextTheme(){ if(redNow()) redPause=true; else cfg.theme=(cfg.theme+1)%THEME_COUNT; }
 static bool nightNow(){ time_t t=time(nullptr); tm l; localtime_r(&t,&l); return cfg.night&&(l.tm_hour>=23||l.tm_hour<7); }
 
@@ -72,7 +72,7 @@ static void drift(){                                     // de slaapklok loopt n
 }
 // ---- Weer ------------------------------------------------------------------
 // Ververst op de achtergrond, net als Trackers, en op het scherm zelf. Nachtrust zet dat stil; KEY1 op het scherm werkt altijd. Een verborgen app ververst niet, tenzij de sneltoets hem opent.
-RTC_DATA_ATTR static Wx wx; RTC_DATA_ATTR static uint32_t wxNext; RTC_DATA_ATTR static uint8_t wxBad; static uint32_t wxT0; static bool wxRun, wxShare;   // wxBad: mislukte pogingen op rij
+RTC_DATA_ATTR static Wx wx; RTC_DATA_ATTR static uint32_t wxNext; RTC_DATA_ATTR static uint8_t wxBad; static uint32_t wxT0, wxMarkT; static bool wxRun, wxShare;   // wxBad: mislukte pogingen op rij
 static bool wxCan(){ return cfg.locSet==LOC_OWN&&knownCount; }
 static bool wxAuto(){ return cfg.wxEvery&&wxCan()&&(!(cfg.hide>>MENU_WEATHER&1)||cfg.hold==MENU_WEATHER+1)&&!nightNow(); }
 static uint32_t wxSecs(){ static const uint8_t m[WX_EVERY]={15,15,30,60,180}; return m[cfg.wxEvery]*60u; }   // de eerste stand haalt alleen op bij het openen
@@ -80,7 +80,7 @@ static void wxDone(bool ok){ uint32_t s=wxSecs(); if(ok) wxBad=0; else { if(wxBa
 static void wxAlong(){ if(!wxAuto()||nowS()<wxNext) return; uint32_t m=millis(); static Wx n; bool ok=wxFetch(cfg.lat,cfg.lon,n); if(ok) wx=n; wxDone(ok); account((millis()-m)/1000.f,100,rt.mRadio); }   // wifi staat toch al aan
 static void wxDrop(){ if(!wxRun) return; wxStop(); wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); wxNext=nowS()+60; }   // iets anders heeft de radio nodig
 static void wxBegin(bool share){ if(wxRun||!wxCan()) return; wxRun=true; wxShare=share; wxT0=millis(); wxStart(cfg.lat,cfg.lon,share,!rt.lastSync); }
-static bool wxTick(){ if(!wxRun) return false; uint8_t r=wxPoll(wx); if(r==WXR_BUSY) return false; wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); if(wxClock) rt.lastSync=nowMs(); wxDone(r==WXR_OK); return true; }
+static bool wxTick(){ if(!wxRun) return false; uint8_t r=wxPoll(wx); if(r==WXR_BUSY) return false; wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); if(wxClock) rt.lastSync=nowMs(); wxDone(r==WXR_OK); if(u.wxMark==WXM_BUSY){ u.wxMark=r==WXR_OK?WXM_OK:WXM_FAIL; wxMarkT=millis(); } return true; }
 static bool wxUi(){ u.wxBusy=wxRun; bool ok=cfg.locSet==LOC_OWN&&wxView(wx,nowS(),max<uint32_t>(wxSecs()*2,3600)+600,u.wx); u.wxState=ok?WXS_OK:cfg.locSet!=LOC_OWN?WXS_PLACE:!knownCount?WXS_PAIR:wxRun?WXS_WAIT:WXS_FAIL; return ok; }
 static bool doSync(){
   int64_t b=nowMs(); uint32_t m0=millis(); bool ok=wifiConnectKnown(9000,nullptr)&&timeSync(7000); if(!ok) radioOff(); uint32_t used=millis()-m0; account(used/1000.f,100,rt.mRadio);
@@ -202,6 +202,7 @@ static void diceTick(uint32_t t){ if(!diceRun) return; static const int N=8,END=
   if(rt.dice==DICE_COIN){ memcpy(u.diceVal,rt.diceVal[rt.dice],2); u.diceTurn=cosf((1-(float)ms/END)*6*(float)M_PI); dirty=true; return; }
   int s=0; for(int e=60;s<N-1&&ms>=e;) e+=60+12*++s; if(s!=diceStep){ diceStep=s; for(auto& v:u.diceVal) v=diceRnd(); dirty=true; } }
 static void wxLoad(){ const bool on=castOn&&u.castState==CS_ON; if(!wxCan()||wxRun) return; if(castOn&&!on) castDrop(); wxBegin(on||webSt==WEB_ON); wxUi(); dirty=true; }   // op verzoek; met een Chromecast of de webpagina is er al verbinding
+static void wxAsk(){ wxLoad(); u.wxMark=wxRun?WXM_BUSY:WXM_FAIL; wxMarkT=millis(); dirty=true; }   // met KEY1: de hond laat zien hoe het gaat, ook als er al een ophaalronde liep
 static void leave(){
   switch(scr){ case S_CAST: if(!castKeep()) castDrop(); break; case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); follow=false; break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: if(u.memoState) memoStop(); M5.Mic.end(); break; case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); break; default: break; }
   radioBill(); u.busy=false; }
@@ -258,7 +259,7 @@ static void powerOff(){                                  // aan/uit-knop vastgeh
 // Knoppenset ptyskju: KEY1 = kiezen/starten, KEY2 = volgende optie (lang: naar de klok), aan/uit = terug. Vertaalt naar de toets die in de set
 // "default" hetzelfde doet, zodat key() elke actie maar een keer kent. false: niets meer te doen.
 static bool ptyskjuKey(int& k,bool& lng){
-  if(lng){ if(k==2&&scr!=S_FACE) go(S_FACE); return false; }
+  if(lng){ if(k==1&&scr==S_WEATHER) return true; if(k==2&&scr!=S_FACE) go(S_FACE); return false; }   // lang KEY1 doet alleen iets bij het weer: opnieuw ophalen
   const bool next=k==2; auto as=[&](bool l){ k=1; lng=l; return true; };
   switch(scr){
     case S_FACE: case S_MENU: case S_SETTINGS: case S_REMOTE: return true;
@@ -303,7 +304,7 @@ static void key(int k,bool lng){                         // 1 = KEY1, 2 = KEY2, 
     case S_TIMER: if(k==2) go(S_MENU); else if(lng){ static const uint16_t p[]={60,180,300,600,900,1800,3600}; int i=0; while(i<7&&p[i]<=rt.timerTotal) i++; rt.timerRun=false; rt.timerTotal=rt.timerLeft=p[i%7]; } else if(rt.timerRun){ timerUi(); rt.timerLeft=u.timerLeft; rt.timerRun=false; } else { if(!rt.timerLeft) rt.timerLeft=rt.timerTotal; rt.timerEnd=nowS()+rt.timerLeft; rt.timerRun=true; } break;
     case S_POMO: if(k==2){ go(S_MENU); break; } if(lng) pomoNext(); else if(rt.pomo.run) pomoStop(); else pomoStart(); pomoUi(); break;
     case S_DICE: if(k==2) go(S_MENU); else if(lng) diceNext(); else diceRoll(); break;
-    case S_WEATHER: if(k==2){ go(S_MENU); break; } if(u.wxState==WXS_PLACE||u.wxState==WXS_PAIR){ u.setSel=u.wxState==WXS_PAIR?SET_PAIR:SET_WEB; go(S_SETTINGS); } else wxLoad(); break;   // meteen naar de instelling die ontbreekt
+    case S_WEATHER: if(k==2){ go(S_MENU); break; } if(u.wxState==WXS_PLACE||u.wxState==WXS_PAIR){ u.setSel=u.wxState==WXS_PAIR?SET_PAIR:SET_WEB; go(S_SETTINGS); } else wxAsk(); break;   // meteen naar de instelling die ontbreekt
     case S_SETTINGS: if(k==2) u.setSel=(u.setSel+1)%SET_COUNT; else if(lng) go(S_MENU); else setChange(); break;
     case S_PAIR: if(k==2) go(S_SETTINGS); break;
     case S_GUARD: if(k==2) go(S_MENU); else go(S_GUARD); break;
@@ -330,7 +331,7 @@ static void tick(){
     case S_DICE: diceTick(t); if(t-lastDraw>=1000) dirty=true; break;
     case S_PAIR: { PairCfg c=pairCfg(); bool ch=false; uint8_t old=u.pairState; bool more=pairTick(u,c,ch); if(ch) pairApply(c); if(u.pairState==3&&old!=3){ rt.lastSync=nowMs(); beep(2000,80); } if(old!=u.pairState||h) dirty=true; if(!more) go(S_FACE); } break;
     case S_ALARM: if(t-beepT>1000){ beepT=t; if(cfg.sound){ spk(); M5.Speaker.tone(2200,120); delay(170); M5.Speaker.tone(2700,160); } dirty=true; } if(t-scrT0>60000) go(alarmBack); break;
-    case S_WEATHER: wxUi(); if(moving()&&u.wxState==WXS_OK&&t-lastDraw>=80) dirty=true; if(t-lastDraw>=1000) dirty=true; break;
+    case S_WEATHER: wxUi(); if(u.wxMark>WXM_BUSY&&t-wxMarkT>=2000){ u.wxMark=WXM_NONE; dirty=true; } if(moving()&&u.wxState==WXS_OK&&t-lastDraw>=80) dirty=true; if(t-lastDraw>=1000) dirty=true; break;
     case S_FACE: if(moving()&&uiAnimated(u)&&t-lastDraw>=80) dirty=true; [[fallthrough]];
     default: if(t-lastDraw>=1000||(scr==S_FACE&&u.now.tm_sec!=(int)(nowS()%60))) dirty=true; break; }
 }
@@ -398,11 +399,12 @@ void loop(){
   else { if(M5.BtnA.wasClicked()) key(1,false); if(M5.BtnA.wasHold()) key(1,true); if(M5.BtnB.wasClicked()) key(2,false); if(M5.BtnB.wasHold()) key(2,true); }
   int pw=pwrPoll(); if(pw==PWR_CLICK) key(3,false); else if(pw==PWR_HOLD) powerOff();
   usbCmd(); refresh(); if(scr!=S_ALARM&&u.memoState!=1) checkDue(); webTick(); tick();
+  if(scr!=S_WEATHER) u.wxMark=WXM_NONE;
   if(wxTick()){ dirty=true; if(scr==S_WEATHER){ wxUi(); lastTouch=t; } } else if(onUsb&&!wxRun&&!castOn&&webSt!=WEB_ON&&(scr==S_FACE||scr==S_WEATHER||scr==S_POMO)&&wxAuto()&&nowS()>=wxNext) wxBegin(false);   // aan de lader slaapt het horloge niet
   if(t-awake>=5000){ account((t-awake)/1000.f,(dark?28:28+LIGHT[cfg.light]*0.09f)+(moving()&&(scr==S_FACE?uiAnimated(u):scr==S_WEATHER&&u.wxState==WXS_OK)?8:0),rt.mScreen); awake=t; }
   if(dirty&&!dark){ dirty=false; lastDraw=t; u.ms=moving()?(uint32_t)(nowMs()%3600000LL)+1:0; uiDraw(canvas,scr,u); uint32_t d=millis(); canvas.pushSprite(0,0); drawMs=d-t; pushMs=millis()-d; frames++; }
   if(dark&&castOn&&cfg.wrist&&!nightNow()){ static uint32_t p=0; int16_t v[3]; if(t-p>=100){ p=t; if(imuPoll(v)){ lightUp(); if(scr==S_CAST) lastTouch-=37000; } } }   // slaapt niet, dus de polsbeweging zelf lezen; Chromecast dan 8 s tonen in plaats van 45
-  if(!onUsb&&u.bat<2&&scr!=S_PAIR&&!usbNow()){ deepSleep(); }
+  if(!onUsb&&u.bat<2&&scr!=S_PAIR&&scr!=S_ALARM&&!usbNow()){ deepSleep(); }   // een wekker mag eerst uitklinken
   t=millis(); uint32_t idle=t-lastTouch,lim=OFFS[cfg.off]*1000; bool stay=(coldBoot&&t<45000&&scr==S_FACE)||scr==S_PAIR||scr==S_ALARM||webSt==WEB_ON||u.busy||(scr==S_WEATHER&&wxRun)||pwrHeld()||(scr==S_MEMO&&u.memoState);
   if(scr!=S_FACE) lim=20000; if(scr==S_SOUND||scr==S_CHAN||(scr==S_TRACK&&follow)||(scr==S_GTV&&u.gtvState==0)) lim=120000; if((scr==S_GTV&&u.gtvState==2)||scr==S_CAST) lim=45000;
   if(!stay&&idle>lim){

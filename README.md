@@ -10,7 +10,7 @@ This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatc
 
 ![The eleven watch faces](docs/img/faces.gif)
 
-## Changes from main project
+## Changes from the main project
 
 Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1.1.0:
 
@@ -142,7 +142,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 | Chromecast | send, choose device | next button, next device |
 | Learn | | next button |
 | Memo | record / stop | play |
-| Weather | update now | |
+| Weather | update now (press or hold) | |
 | Stopwatch | start / stop | lap / reset |
 | Timer | start / pause | other time, while it is not running |
 | Pomodoro | start / stop | next preset, while it is not running |
@@ -183,7 +183,7 @@ While the watch is awake:
 | `default` | restarts the watch | off | 2 seconds: download mode |
 | `ptyskju-variation` | back one screen | | 3 seconds, then release: off |
 
-In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, press is back too, a **double press** turns the watch off, and holding does nothing.
+In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a press also goes back, a **double press** turns the watch off, and holding does nothing.
 
 While the watch is asleep or off, both sets are the same, except for holding:
 
@@ -214,6 +214,8 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 
 ## Weather
 
+![The Weather app: sun, rain and snow, and the dog updating the weather](docs/img/weather.gif)
+
 ![Weather screens at different temperatures, sideways and upright](docs/img/weather-screens.png)
 
 - **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location the watch takes from your phone's time zone isn't used for the weather.
@@ -221,10 +223,10 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
 - The bar shows today's highest and lowest temperature. At the bottom are the next hours, each in its own colour.
 - The watch updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
-- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app always updates right away.
+- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app, pressed or held, always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross.
 - Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, the watch tries less and less often, down to every 2 hours, until you open the app.
 - Turn the app off in the menu and the updates stop too, unless it is your shortcut.
-- Choose °C or °F under **Settings, Temperature**. **Motion** also decides whether the dog walks.
+- Choose °C or °F under **Settings, Temperature**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
 - The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). The watch sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
 
 ## Pomodoro
@@ -272,7 +274,7 @@ Set **Settings, Rotate screen** to 90° or 270°, on the watch or in your browse
 - **Tracker warnings** can miss a tag or be wrong. Don't rely on them alone for your safety.
 - **Themes** colour nine of the eleven faces, the menu and all apps. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings, Sunset, Twin console and Systems.
 - **Red at night** can be turned off in Settings. Pick another theme during the night and it stays off until the next night.
-- **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%.
+- **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%. The charger limit does not apply to the Weather app; the 20% rule does.
 - **Battery life** is still being measured. The number on the Battery screen is an estimate.
 - The watch only sees **2.4 GHz** Wi-Fi.
 - Your Wi-Fi password is stored on the watch, unencrypted. Use Erase in the web flasher before you give the watch away.

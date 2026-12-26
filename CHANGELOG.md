@@ -1,7 +1,20 @@
 # Changelog
 
+## 1.3.1 (26 December 2026)
+A thinking dog, an alarm fix, and spelling and wording fixes.
+- Weather: hold KEY1 to update now, also with `ptyskju-variation` (a short press still works). The weather stays on screen while the dog thinks: dots while busy, then a tick or a cross.
+- Weather also moves on battery with Motion set to "on charger". Below 20% it stops, like the watch faces, unless the watch is charging.
+- Fixed: below 2% battery, the alarm, timer and Pomodoro were cut off almost at once. They now ring as usual before the watch goes back to sleep.
+- A short animation of the Weather app in the manuals and on the install page.
+- Dutch: "Tijd sync" is now "Tijdsync", and the Infrared screen writes "Tv:" with a colon, like the other languages.
+- Dutch settings page and manual: "één" has its accents where it means the number.
+- Dutch manual: corrected when raise to wake works, and what holding KEY2 does on the clock without a shortcut.
+- Dutch and Polish manuals: added the missing Chromecast row to the comparison with the main project.
+- New screens in the pictures: Systems, Pomodoro and the weather dog on the banner, and Systems on the install page and the link preview.
+- English manual and install page: small grammar fixes.
+
 ## 1.3.0 (26 December 2026)
-- New app: **Weather**, the first one that uses the Internet. The colour of the screen follows the temperature, in every theme except Mono. A small labrador walks through it: with a grey sweater at 5 °C and below, and a red jacket below 0 °C.
+- New app: **Weather**, the first one that uses the internet. The colour of the screen follows the temperature, in every theme except Mono. A small labrador walks through it: with a grey sweater at 5 °C and below, and a red jacket below 0 °C.
 - It shows the temperature and conditions now, today's highest and lowest temperature, and the next hours: six sideways, four upright.
 - It updates over Wi-Fi every 30 minutes, and not from 11 pm to 7 am while Night mode is on. Change how often on the settings page: when opened, every 15 or 30 minutes, every hour or every 3 hours. This costs extra battery.
 - The weather only uses a location you entered yourself on the settings page. The guess from your time zone, made when you pair the watch, is still used for sunrise and sunset, but not for the weather. If an earlier version saved only that guess, the watch asks for your location.
