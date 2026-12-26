@@ -35,10 +35,11 @@ static void demo(bool tall) {   // made-up values, the same moment as the pictur
   u.timerLeft = 192; u.timerTotal = 300; u.timerRun = u.alarmOn = true; u.alarmH = 7; u.alarmDays = 0x3E;
   u.pomo = {{25, 50, 90}, {5, 10, 15}}; u.pomoTotal = 1500; u.pomoLeft = 930; u.pomoRun = true;
   u.dice = DICE_2; u.diceVal[0] = 5; u.diceVal[1] = 3; u.diceLit = true; u.diceTurn = 1; u.ms = 1;
+  u.wx = {-30, -10, -80, {-30, -40, -40, -50, -60, -60}, WX_SNOW};
 }
 
 int main(int n, char** a) {
-  static const Screen APPS[] = {S_WIFI, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_GTV, S_CAST, S_REMOTE, S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_POMO, S_DICE, S_BATT};   // the order of the menu
+  static const Screen APPS[] = {S_WIFI, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_GTV, S_CAST, S_REMOTE, S_SOUND, S_MEMO, S_WEATHER, S_STEPS, S_STOPW, S_TIMER, S_POMO, S_DICE, S_BATT};   // the order of the menu
   static_assert(sizeof APPS / sizeof *APPS == MENU_COUNT - 1, "add the new menu item here");
   if (n != 5) return 1;
   const int w = atoi(a[3]), h = atoi(a[4]);

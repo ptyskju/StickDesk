@@ -18,6 +18,7 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 |---|---|---|
 | **Instellingen** | Op het horloge, plus een paar op de koppelpagina | Ook in je browser, via het wifi van het horloge of je eigen wifi |
 | **Menu en wijzerplaten** | Altijd alles | Zet functies en wijzerplaten uit die je niet gebruikt |
+| **Weer** | Niet aanwezig | Het weer nu en de komende uren, met een hond die zich erop kleedt |
 | **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
 | **Dobbelen** | Niet aanwezig | Een of twee dobbelstenen, een munt of een getal van 1 tot 100 |
 | **Knoppen** | Een vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
@@ -85,6 +86,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 | Chromecast | versturen, apparaat kiezen | terug | volgende functie, volgend apparaat |
 | Knop leren | volgende knop | volgende knop | terug |
 | Memo | opnemen / stop | afspelen | terug |
+| Weer | nu bijwerken | nu bijwerken | terug |
 | Stopwatch | start / stop | ronde / wissen | terug |
 | Timer | start / pauze | andere tijd | terug |
 | Pomodoro | start / stop | volgende keuze | terug |
@@ -109,6 +111,20 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - Zolang het horloge verbonden is, staat er linksboven in het menu een klein Chromecast-icoon.
 - Onder 15% batterij blijft het horloge niet verbonden en verbindt het ook niet alvast.
 - Getest op een echte Chromecast.
+
+## Weer
+![Het weer bij verschillende temperaturen, liggend en staand](docs/img/weather-screens.png)
+
+- **Vul eerst je plaats in**, op de instellingenpagina bij **Systeem**: typ een plaatsnaam, druk op **Zoek** en kies hem uit de lijst, of vul breedtegraad en lengtegraad in. Zoeken heeft internet nodig, dus open de pagina dan via je eigen wifi; je browser zoekt de naam op bij Open-Meteo. Het horloge toont je keuze bij **Instellingen, Plaats**. De schatting uit de tijdzone van je telefoon wordt niet voor het weer gebruikt.
+- De achtergrondkleur volgt de temperatuur, in acht stappen van onder −10 °C tot 30 °C en hoger. Elk thema heeft eigen kleuren; Zwart-wit blijft zwart.
+- De hond draagt een grijze trui bij 5 °C en lager, en een rode jas onder 0 °C.
+- In de balk staan de hoogste en laagste temperatuur van vandaag, onderaan de komende uren in hun eigen kleur.
+- Het horloge ververst het weer elke 30 minuten, ook als het slaapt. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
+- Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app werkt het weer altijd meteen bij.
+- Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert het horloge het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
+- Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
+- °C of °F kies je bij **Instellingen, Temperatuur**. Staat **Beweging** uit, dan staat ook de hond stil.
+- Het weer komt van [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Het horloge stuurt je plaats, afgerond op ongeveer 1 km, en verder niets over jou. Net als elke website ziet het ook je IP-adres.
 
 ## Pomodoro
 ![De Pomodoro-timer](docs/img/pomodoro-timeline.png)
@@ -150,7 +166,7 @@ Zet **Instellingen, Scherm draaien** op 90° of 270°, op het horloge of in je b
 
 ## Dragen
 - Schijnt de infrarood-led tegen je arm? Draai de StickS3 om in de houder en zet **Scherm draaien** van 0° op 180°, of terug. Pols optillen draait dan mee en werkt alleen als het scherm rechtop staat.
-- **Pols optillen** heeft drie standen: normaal, gevoelig en extra (standaard). Met Nachtrust aan staat het 's nachts uit. Kies een lagere stand als het horloge te vaak aangaat.
+- **Pols optillen** heeft drie standen: normaal, gevoelig en extra (standaard). Met Nachtrust aan staat het 's nachts uit, net als trackerscans en het verversen van het weer. Kies een lagere stand als het horloge te vaak aangaat.
 - **Stappen** tellen vanaf ongeveer 8 stappen achter elkaar, ook als het horloge slaapt.
 
 ## Infrarood

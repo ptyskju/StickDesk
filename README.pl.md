@@ -18,6 +18,7 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 |---|---|---|
 | **Ustawienia** | Na zegarku i kilka na stronie parowania | Także w przeglądarce, przez Wi-Fi zegarka lub Twoje własne |
 | **Menu i tarcze** | Zawsze wszystko | Wyłączasz funkcje i tarcze, których nie używasz |
+| **Pogoda** | Brak | Pogoda teraz i w najbliższych godzinach, z psem ubranym stosownie do temperatury |
 | **Pomodoro** | Brak | Minutnik pracy i przerw z trzema opcjami, które zmieniasz w przeglądarce |
 | **Kości** | Brak | Jedna lub dwie kości, moneta albo liczba od 1 do 100 |
 | **Przyciski** | Jeden stały układ | Dwa układy: `default`, jak w głównym projekcie, i `ptyskju-variation` |
@@ -51,7 +52,7 @@ Język zmienisz później w **Ustawienia, Język**. Jeśli zegarek działa teraz
 
 Na zegarku otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze strony dotknij **Ustawienia** (albo przejdź do `http://192.168.4.1/settings`).
 
-- Jest tam wszystko z menu ustawień, a do tego tarcza, godzina i dni budzika, cel kroków oraz położenie do obliczania wschodu i zachodu słońca. Zmiany działają od razu.
+- Jest tam wszystko z menu ustawień, a do tego tarcza, godzina i dni budzika, cel kroków oraz położenie do wschodu i zachodu słońca i do pogody. Zmiany działają od razu.
 - **Wygląd:** strona i wszystkie podglądy przyjmują kolory wybranego motywu.
 - **Tarcze:** dotknij obrazka, aby od razu pokazać tę tarczę. Wyłączoną tarczę zegarek pomija przy przełączaniu. Co najmniej jedna zawsze zostaje włączona.
 - **Aplikacje:** wyłącz funkcje, których nie używasz. Znikną z menu na zegarku; same Ustawienia zostają zawsze. Ustawienia danej aplikacji są tuż pod nią: marka TV, cel kroków, trzy opcje Pomodoro i kontrola trackerów w tle, która działa dalej także po wyłączeniu aplikacji Trackery.
@@ -85,6 +86,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 | Chromecast | wyślij, wybierz urządzenie | wstecz | następna funkcja, następne urządzenie |
 | Nauka przycisku | następny przycisk | następny przycisk | wstecz |
 | Memo | nagraj / stop | odtwórz | wstecz |
+| Pogoda | odśwież teraz | odśwież teraz | wstecz |
 | Stoper | start / stop | okrążenie / wyzeruj | wstecz |
 | Minutnik | start / pauza | inny czas | wstecz |
 | Pomodoro | start / stop | następna opcja | wstecz |
@@ -109,6 +111,20 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - Gdy zegarek jest połączony, w lewym górnym rogu menu widać małą ikonę Chromecasta.
 - Poniżej 15% baterii zegarek nie utrzymuje połączenia i nie łączy się zawczasu.
 - Przetestowano na prawdziwym Chromecaście.
+
+## Pogoda
+![Pogoda przy różnych temperaturach, w poziomie i w pionie](docs/img/weather-screens.png)
+
+- **Najpierw wpisz położenie** na stronie ustawień w części **System**: wpisz miejscowość, naciśnij **Szukaj** i wybierz ją z listy albo podaj szerokość i długość geograficzną. Wyszukiwanie wymaga internetu, więc otwórz wtedy stronę przez własne Wi-Fi; nazwę sprawdza w Open-Meteo przeglądarka, nie zegarek. Zegarek pokazuje wybór w **Ustawienia, Położenie**. Przybliżenie na podstawie strefy czasowej telefonu nie jest używane do pogody.
+- Kolor tła zależy od temperatury, w ośmiu stopniach od poniżej −10 °C do 30 °C i więcej. Każdy motyw ma własne kolory; motyw czarno-biały pozostaje czarny.
+- Pies nosi szary sweter przy 5 °C i mniej, a czerwoną kurtkę poniżej 0 °C.
+- Na pasku widać najwyższą i najniższą temperaturę dnia, a na dole najbliższe godziny, każdą w jej własnym kolorze.
+- Zegarek odświeża pogodę co 30 minut, także gdy śpi. Na stronie ustawień w części **Aplikacje** możesz wybrać co 15 minut, co godzinę, co 3 godziny albo tylko po otwarciu. Częstsze odświeżanie zużywa więcej baterii.
+- Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji zawsze odświeża ją od razu.
+- Bez Wi-Fi zegarek korzysta z ostatniej prognozy, najwyżej przez około dobę. Godzina obok opisu, np. „Deszcz · 14:05”, oznacza, że od tego czasu nie było aktualizacji. Jeśli nie ma w pobliżu Twojego Wi-Fi, zegarek próbuje coraz rzadziej, w końcu co 2 godziny, dopóki nie otworzysz aplikacji.
+- Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem.
+- °C lub °F wybierasz w **Ustawienia, Temperatura**. Gdy **Animacja** jest wyłączona, pies też stoi w miejscu.
+- Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Zegarek wysyła tam Twoje położenie, zaokrąglone do około 1 km, i nic więcej o Tobie. Jak każda strona, serwis widzi też Twój adres IP.
 
 ## Pomodoro
 ![Minutnik Pomodoro](docs/img/pomodoro-timeline.png)
@@ -151,7 +167,7 @@ Ustaw **Ustawienia, Obrót ekranu** na 90° lub 270°, na zegarku albo w przegl�
 
 ## Noszenie
 - Dioda podczerwieni świeci Ci w rękę? Odwróć StickS3 w uchwycie i zmień **Obrót ekranu** z 0° na 180° lub z powrotem. Budzenie gestem obraca się razem z nim i działa tylko wtedy, gdy obraz jest ustawiony prosto.
-- **Budzenie gestem** ma trzy poziomy: normalne, czułe i maks. (domyślny). Gdy włączony jest Tryb nocny, w nocy nie działa. Wybierz niższy poziom, jeśli zegarek włącza się zbyt często.
+- **Budzenie gestem** ma trzy poziomy: normalne, czułe i maks. (domyślny). Gdy włączony jest Tryb nocny, w nocy nie działa, podobnie jak szukanie trackerów i odświeżanie pogody. Wybierz niższy poziom, jeśli zegarek włącza się zbyt często.
 - **Kroki** są liczone od około 8 kroków z rzędu, także gdy zegarek śpi.
 
 ## Podczerwień
