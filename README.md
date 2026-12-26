@@ -26,7 +26,6 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Screen position** | Sideways, either way round | Also [upright](#upright-on-your-desk), with its own layout for every face and app |
 | **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
 | **Watch faces and themes** | Nine faces, eight themes | Two more faces, Twin console and Systems, and an LCARS theme for all faces that follow the theme |
-| **Firmware builds** | Built by hand | Built by GitHub Actions, which also publishes the install page |
 
 ## Install
 
@@ -256,9 +255,9 @@ Set **Settings, Rotate screen** to 90° or 270°, on the watch or in your browse
 | Rotate screen | KEY1 | KEY2 | Power |
 |---|---|---|---|
 | **0°** sideways | right of the screen | top | bottom |
-| **90°** upright | above the screen | left | right |
+| **90°** upright | below the screen | right | left |
 | **180°** sideways | left of the screen | bottom | top |
-| **270°** upright | below the screen | right | left |
+| **270°** upright | above the screen | left | right |
 
 - On USB power the clock stays on, and dims after a minute without a button press. On battery the screen turns off as usual.
 - Raise to wake turns along. Upright, that has not been tried on a wrist yet.

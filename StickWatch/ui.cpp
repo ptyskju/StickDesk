@@ -61,7 +61,7 @@ const char* setOpt(int set,int v){                        // de tekst bij stand 
   static const char* const MOT[LANG_COUNT][3]={{"off","on","on charger"},{"uit","aan","aan de lader"},{"wył.","wł.","przy ładowaniu"}}; static const char* const LI[4]={"20%","40%","70%","100%"}; static const char* const OF[3]={"5 s","10 s","20 s"};
   static const char* const WR[LANG_COUNT][4]={{"off","normal","sensitive","extra"},{"uit","normaal","gevoelig","extra"},{"wył.","normalne","czułe","maks."}}; static const char* const SN[LANG_COUNT][3]={{"off","soft","normal"},{"uit","zacht","normaal"},{"wył.","cichy","normalny"}};
   switch(set){ case SET_THEME: return themeName(v); case SET_FONT: return fontName(v); case SET_BG: return bgName(v); case SET_MOTION: return MOT[gLang][v%3]; case SET_LIGHT: return LI[v&3]; case SET_OFF: return OF[v%3];
-    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: { static const char* const RO[4]={"0°","90°","180°","270°"}; return RO[v&3]; } case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h","12 h"):TR("24 uur","24 h","24 h"); case SET_TEMP: return v?"°F":"°C"; case SET_LANG: return v==LANG_PL?"Polski":v==LANG_NL?"Nederlands":"English"; case SET_KEYS: return v==KEYS_PTYSKJU?"ptyskju-variation":"default"; case SET_HOLD: return !v?TR("geen","none","brak"):v==HOLD_CLOCK?TR("Klok","Clock","Zegar"):MENU_MISSING>>(v-1)&1?"":menuName(v-1); default: return ""; } }
+    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: { static const char* const RO[4]={"0°","270°","180°","90°"};   /* de stand telt linksom, de naam rechtsom */ return RO[v&3]; } case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h","12 h"):TR("24 uur","24 h","24 h"); case SET_TEMP: return v?"°F":"°C"; case SET_LANG: return v==LANG_PL?"Polski":v==LANG_NL?"Nederlands":"English"; case SET_KEYS: return v==KEYS_PTYSKJU?"ptyskju-variation":"default"; case SET_HOLD: return !v?TR("geen","none","brak"):v==HOLD_CLOCK?TR("Klok","Clock","Zegar"):MENU_MISSING>>(v-1)&1?"":menuName(v-1); default: return ""; } }
 static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,2,3,3,3,3,3,3,4,4};
 static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_CAST,I_REMOTE,I_EAR,I_MIC,I_WEATHER,I_SHOE,I_SW,I_TIMER,I_POMO,I_DICE,I_BAT,I_SET};
 static const char* const DAY_T[LANG_COUNT][7]={{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"},{"zo","ma","di","wo","do","vr","za"},{"nd","pn","wt","śr","cz","pt","sb"}};
@@ -220,9 +220,20 @@ static void console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h
   const char* sun; int v=sunNext(u,sun);
   T(c,57,98,TR("Stappen","Steps","Kroki"),F16,ink); T(c,118,98,sun,F16,ink); T(c,183,98,TR("Wekker","Alarm","Budzik"),F16,ink);
   thou(b,u.steps); T(c,56,127,b,W(c,b,F25)>58?F20:F25,th->a2); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,119,127,b,F25,th->fg); if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); T(c,182,127,b,F25,u.alarmOn?th->fg:th->mut); }
+// Tekst rond cx verkleind tot z, op de achtergrond van het thema. Elke pixel is het gemiddelde van wat eronder valt; setTextSize slaat rijen over en geeft rafels.
+static void Tz(Cv& c,int cx,int y,const char* s,Fnt& f,uint32_t col,float z){ enum { SW=144, SH=96, SB=88 }; static Cv g; static bool ok=false; if(!ok){ g.setColorDepth(lgfx::grayscale_8bit); g.setPsram(true); ok=g.createSprite(SW,SH); }
+  if(z>=1||!ok){ c.setTextSize(z); T(c,cx,y,s,f,col,C_); c.setTextSize(1); return; }
+  g.fillScreen(0); T(g,8,SB,s,f,0xFFFFFF); const uint8_t* p=(const uint8_t*)g.getBuffer(); const float q=1/z; const int n=(int)(W(g,s,f)*z+.5f),x=cx-n/2;
+  for(int j=-(int)(SB*z);(j+1)*q<=SH-SB;j++) for(int i=-(int)(8*z);i<n+2&&8+(i+1)*q<=SW;i++){ const float x0=8+i*q,x1=x0+q,y0=SB+j*q,y1=y0+q; float a=0;
+    for(int v=(int)y0;v<y1&&v<SH;v++){ const float h=fminf(v+1,y1)-fmaxf(v,y0); for(int k=(int)x0;k<x1&&k<SW;k++) if(p[v*SW+k]) a+=p[v*SW+k]*h*(fminf(k+1,x1)-fmaxf(k,x0)); }
+    const int m=(int)(a*z*z*100/255+.5f); if(m>0) c.drawPixel(x+i,y+j,K(c,mix(th->bg,col,m>100?100:m))); } }
+// Uren boven minuten, zo groot als past in een vak van w x h linksboven, met de zichtbare cijfers in het midden. De maat erboven is te breed, dus die wordt verkleind. Pixel niet: die moet hele pixels houden.
+static void digits(Cv& c,const Ui& u,int w,int h){ static const uint8_t GW[ZCOUNT]={115,92,75,96,94,98,92,99}; const bool px=zf==2,race=zf==0; Fnt& f=race?Zb():Zx(); const int H=px?35:ZH[zf][race?3:2];   // GW: breedste twee cijfers; Race is alleen in deze maat niet schuin
+  const float z=px?1:fminf(1,fminf((w-6.f)/GW[zf],(h-15)/2.f/H)); const int d=(int)(H*z+.5f),q=(h-2*d)/3,g=q<14?q:14,y=(h-g)/2+(px?5:0),x=w/2+(px?2:0); char a[4],b[4]; hhmm(a,b,u);
+  Tz(c,x,y,a,f,th->fg,z); Tz(c,x,y+g+d,b,f,th->a2,z); }
 // Uren boven minuten, met vier meters ernaast.
-static void systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m; int zi=zf==2?2:1; Fnt& f=zf==2?Zx():Zm();   // alleen bij Pixel past de maat erboven
-  hhmm(h,m,u); T(c,44,33+(ZH[zf][zi]+1)/2,h,f,th->fg,C_); T(c,44,101+(ZH[zf][zi]+1)/2,m,f,th->a2,C_); R(c,91,0,6,40,k[1]); R(c,91,43,6,60,k[3]); R(c,91,106,6,29,th->a1);
+static void systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16]; const uint32_t ink=th->ia; const uint32_t* k=th->m;
+  digits(c,u,91,135); R(c,91,0,6,40,k[1]); R(c,91,43,6,60,k[3]); R(c,91,106,6,29,th->a1);
   const char* n[4]={TR("Stappen","Steps","Kroki"),TR("Accu","Battery","Bateria"),TR("Dag","Day","Doba"),TR("Sec","Sec","Sek.")}; const uint32_t col[4]={k[3],batCol(u,k[0]),k[1],th->a1}; const float p[4]={u.goal?(float)u.steps/u.goal:0,u.bat/100.f,(u.now.tm_hour*60+u.now.tm_min)/1440.f,u.now.tm_sec/59.f};
   for(int i=0;i<4;i++){ int y=i*28,on=(int)(p[i]*8+.5f); pil(c,101,y,50,24,12,false,col[i]); T(c,149,y+18,n[i],F16,ink,R_); for(int j=0;j<8;j++) R(c,154+j*5,y,4,24,j<on?col[i]:mix(th->bg,col[i],22));
     if(!i) thou(b,u.steps); else if(i==3) sprintf(b,"%02d",u.now.tm_sec); else sprintf(b,"%d%%",i==1?u.bat:(int)(p[i]*100)); T(c,238,y+19,b,W(c,b,F20)>43?F16:F20,th->fg,R_); }

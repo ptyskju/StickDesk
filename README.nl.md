@@ -25,7 +25,6 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | **Stand van het scherm** | Liggend, op twee manieren | Ook [rechtop](#rechtop-op-je-bureau), met een eigen indeling voor elke wijzerplaat en app |
 | **Koppelpagina** | Vraagt ook wekker, stappendoel, taal, klok en plaats | Vraagt alleen het netwerk, de rest staat op de instellingenpagina |
 | **Wijzerplaten en thema's** | Negen wijzerplaten, acht thema's | Twee extra wijzerplaten, Dubbele console en Systemen, en een LCARS-thema voor alle wijzerplaten die het thema volgen |
-| **Firmware bouwen** | Met de hand | Door GitHub Actions, die ook de installatiepagina publiceert |
 
 ## Installeren
 Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome of Edge op een computer en druk op Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
@@ -158,9 +157,9 @@ Zet **Instellingen, Scherm draaien** op 90° of 270°, op het horloge of in je b
 | Scherm draaien | KEY1 | KEY2 | Aan/uit |
 |---|---|---|---|
 | **0°** liggend | rechts van het scherm | boven | onder |
-| **90°** rechtop | boven het scherm | links | rechts |
+| **90°** rechtop | onder het scherm | rechts | links |
 | **180°** liggend | links van het scherm | onder | boven |
-| **270°** rechtop | onder het scherm | rechts | links |
+| **270°** rechtop | boven het scherm | links | rechts |
 
 - Aan de USB-kabel blijft de klok aan; na een minuut zonder knopdruk wordt hij gedimd. Op de accu gaat het scherm gewoon uit.
 - Pols optillen draait mee. Rechtop is dat nog niet op een pols geprobeerd.

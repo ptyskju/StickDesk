@@ -25,7 +25,6 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 | **Położenie ekranu** | Poziomo, na dwa sposoby | Także [pionowo](#pionowo-na-biurku), z osobnym układem każdej tarczy i aplikacji |
 | **Strona parowania** | Pyta też o budzik, cel kroków, język, zegar i położenie | Pyta tylko o sieć, reszta jest na stronie ustawień |
 | **Tarcze i motywy** | Dziewięć tarcz, osiem motywów | Dwie dodatkowe tarcze, Podwójna konsola i Systemy, oraz motyw LCARS dla wszystkich tarcz, które używają motywu |
-| **Budowanie oprogramowania** | Ręcznie | Przez GitHub Actions, które publikują też stronę instalacyjną |
 
 ## Instalacja
 Otwórz **https://ptyskju.github.io/StickWatch-Ptyskju-version/** w Chrome lub Edge na komputerze i naciśnij Install. Taka aktualizacja zachowuje ustawienia, o ile nie zaznaczysz „erase device”.
@@ -159,9 +158,9 @@ Ustaw **Ustawienia, Obrót ekranu** na 90° lub 270°, na zegarku albo w przegl�
 | Obrót ekranu | KEY1 | KEY2 | Zasilanie |
 |---|---|---|---|
 | **0°** poziomo | na prawo od ekranu | na górze | na dole |
-| **90°** pionowo | nad ekranem | po lewej | po prawej |
+| **90°** pionowo | pod ekranem | po prawej | po lewej |
 | **180°** poziomo | na lewo od ekranu | na dole | na górze |
-| **270°** pionowo | pod ekranem | po prawej | po lewej |
+| **270°** pionowo | nad ekranem | po lewej | po prawej |
 
 - Przy zasilaniu z USB zegar pozostaje włączony, a po minucie bez naciśnięcia przycisku przygasa. Na baterii ekran wyłącza się jak zwykle.
 - Budzenie gestem też się obraca. W pionie nikt go jeszcze nie sprawdził na nadgarstku.

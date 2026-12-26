@@ -10,6 +10,15 @@
 - Temperature in °C or °F: under Settings on the watch, or on the settings page.
 - Motion also applies to the weather: when it is off, the dog and the rain or snow stand still.
 
+## 1.2.9 (26 December 2026)
+Bug fixes.
+- Rotate screen: 90° and 270° have swapped names. Your screen stays the way it is after the update; if it was set to 90°, the setting now says 270°, and the other way round.
+- Twin console with the screen upright: the seconds are now at the bottom of the bar next to the time, and larger. The battery is in the block at the top left, and the date is at the bottom, next to steps, sun and alarm.
+- The rounded corner of the lower panel is no longer cut off, and the bars for steps, sun and alarm are the same height.
+- Six of the eight digit styles are now much larger on this face, and all are evenly spaced.
+- Twin console: from 10,000 steps, this face shows the whole number instead of cutting it off.
+- Systems, sideways and upright: the time now fills its space in every digit style, and is centred. Pixel no longer sits against the edge. Upright, sunrise and sunset times such as 16:32 no longer touch the sun icon.
+
 ## 1.2.8 (26 December 2026)
 - Google TV and Chromecast are now in one firmware, so there is nothing to choose on the install page. After an update both are in the menu; turn off the one you don't use on the settings page.
 - The two take turns: opening Google TV ends the Chromecast connection.
