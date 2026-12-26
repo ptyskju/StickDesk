@@ -18,6 +18,7 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 |---|---|---|
 | **Ustawienia** | Na zegarku i kilka na stronie parowania | Także w przeglądarce, przez Wi-Fi zegarka lub Twoje własne |
 | **Menu i tarcze** | Zawsze wszystko | Wyłączasz funkcje i tarcze, których nie używasz |
+| **Chromecast** | Brak | Odtwarzanie, pauza, przewijanie i zatrzymanie przez Wi-Fi |
 | **Pogoda** | Brak | Pogoda teraz i w najbliższych godzinach, z psem ubranym stosownie do temperatury |
 | **Pomodoro** | Brak | Minutnik pracy i przerw z trzema opcjami, które zmieniasz w przeglądarce |
 | **Kości** | Brak | Jedna lub dwie kości, moneta albo liczba od 1 do 100 |

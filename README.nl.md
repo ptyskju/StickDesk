@@ -18,6 +18,7 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 |---|---|---|
 | **Instellingen** | Op het horloge, plus een paar op de koppelpagina | Ook in je browser, via het wifi van het horloge of je eigen wifi |
 | **Menu en wijzerplaten** | Altijd alles | Zet functies en wijzerplaten uit die je niet gebruikt |
+| **Chromecast** | Niet aanwezig | Afspelen, pauzeren, spoelen en stoppen via wifi |
 | **Weer** | Niet aanwezig | Het weer nu en de komende uren, met een hond die zich erop kleedt |
 | **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
 | **Dobbelen** | Niet aanwezig | Eén of twee dobbelstenen, een munt of een getal van 1 tot 100 |
