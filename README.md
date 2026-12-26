@@ -222,7 +222,7 @@ Only in the Chromecast build. Controls whatever is being cast, whichever phone o
 - **KEY1** starts and stops. After a stop it continues where it was.
 - **Hold KEY1** (`ptyskju-variation`: press **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
 - **KEY2** (`ptyskju-variation`: the power button) goes back to the menu.
-- The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The bar shows work on the left and the break on the right.
+- The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The ring around the time fills clockwise from the top: first the work, then the break in its own colour.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Apps**, Pomodoro: 1 to 99 minutes each.
 - The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
 

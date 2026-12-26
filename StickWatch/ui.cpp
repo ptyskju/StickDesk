@@ -350,10 +350,15 @@ static void timer_(Cv& c,const Ui& u){ rail(c,u,I_TIMER,th->m[3]); char b[24]; s
 static void pomoTime(char* b,uint32_t s){ sprintf(b,"%02u:%02u",(unsigned)(s/60),(unsigned)(s%60)); }
 static const char* pomoState(const Ui& u){ return u.pomoRun?(u.pomoBrk?TR("Pauze","Break","Przerwa"):TR("Werken","Focus","Praca")):u.pomoLeft<u.pomoTotal?TR("Gestopt","Stopped","Pauza"):TR("Klaar","Ready","Gotowe"); }
 static bool pomoTill(char* b,const Ui& u){ if(!u.pomoRun||!u.timeOk) return false; int e=(u.now.tm_hour*60+u.now.tm_min+(int)((u.pomoLeft+u.now.tm_sec)/60))%1440; sprintf(b,TR("tot %d:%02d","till %d:%02d","do %d:%02d"),H12(u,e/60),e%60); return true; }
-static void pomodoro(Cv& c,const Ui& u){ uint32_t col=u.pomoBrk?th->a2:th->a1; float p=u.pomoTotal?(float)u.pomoLeft/u.pomoTotal:0; if(p>1) p=1; char b[24]; rail(c,u,I_POMO,col); pomoTime(b,u.pomoLeft); T(c,44,54,b,D66,th->fg); { const char* q=pomoState(u); T(c,233,26,q,W(c,q,F18)>51?F16:F18,col,R_); }
-  if(pomoTill(b,u)) T(c,233,48,b,F16,th->mut,R_);
-  int wk=u.pomo.work[u.pomoSel],br=u.pomo.brk[u.pomoSel],W1=185*wk/(wk+br); if(W1<20) W1=20; if(W1>165) W1=165; int W2=185-W1,x2=47+W1;   // links werk, rechts pauze; gevuld is wat al voorbij is
-  float a=u.pomoBrk?1:1-p,q=u.pomoBrk?1-p:0; R(c,45,67,W1,12,mix(th->bg,th->a1,28)); R(c,45,67,(int)(W1*a),12,th->a1); R(c,x2,67,W2,12,mix(th->bg,th->a2,28)); R(c,x2,67,(int)(W2*q),12,th->a2); int cur=u.pomoBrk?x2+(int)(W2*q):45+(int)(W1*a); if(cur>229) cur=229; R(c,cur,63,3,20,th->fg);
+// De ring: een lijst met ronde hoeken van w x h, T dik, die bovenaan in het midden begint en met de klok meegaat. Eerst het werk, dan de pauze; gevuld is wat al voorbij is.
+static void pomoRing(Cv& c,const Ui& u,int x,int y,int w,int h){ static constexpr int RO=26,T_=11,GAP=3; const float q=(RO-T_/2.f)*(float)M_PI/2,sx=w-2*RO,sy=h-2*RO,len[9]={sx/2,q,sy,q,sx,q,sy,q,sx/2},P=2*(sx+sy)+4*q; const int X=x+w,Y=y+h;
+  auto part=[&](float a,float b,uint32_t col){ float o=0; for(int i=0;i<9;o+=len[i++]){ float f=fmaxf(a-o,0),t=fminf(b-o,len[i]); if(t<=f) continue;   // a tot b langs de lijst, stuk voor stuk: recht, hoek, recht...
+      if(i&1){ static const int8_t kx[4]={1,1,0,0},ky[4]={0,1,1,0}; int k=i/2; float d=-90+k*90; c.fillArc(kx[k]?X-1-RO:x+RO,ky[k]?Y-1-RO:y+RO,RO-T_+1,RO,d+90*f/q,d+90*t/q,K(c,col)); continue; }
+      int m=(int)(f+.5f),n=(int)(t+.5f)-m; if(n<1) n=1;
+      switch(i){ case 0: R(c,x+w/2+m,y,n,T_,col); break; case 2: R(c,X-T_,y+RO+m,T_,n,col); break; case 4: R(c,X-RO-m-n,Y-T_,n,T_,col); break; case 6: R(c,x,Y-RO-m-n,T_,n,col); break; default: R(c,x+RO+m,y,n,T_,col); } } };
+  float p=u.pomoTotal?1-(float)u.pomoLeft/u.pomoTotal:0; if(p<0) p=0; const int wk=u.pomo.work[u.pomoSel],br=u.pomo.brk[u.pomoSel]; const float s=P*fmaxf(.12f,fminf(.88f,(float)wk/(wk+br))),a0=GAP/2.f,a1=s-a0,b0=s+a0,b1=P-a0;
+  part(a0,a1,mix(th->bg,th->a1,28)); part(b0,b1,mix(th->bg,th->a2,28)); if(u.pomoBrk) part(b0,b0+(b1-b0)*p,th->a2); part(a0,u.pomoBrk?a1:a0+(a1-a0)*p,th->a1); }
+static void pomodoro(Cv& c,const Ui& u){ uint32_t col=u.pomoBrk?th->a2:th->a1; char b[24]; rail(c,u,I_POMO,col); pomoRing(c,u,44,3,190,88); T(c,66,31,pomoState(u),F18,col); if(pomoTill(b,u)) T(c,212,31,b,F18,th->mut,R_); pomoTime(b,u.pomoLeft); T(c,139,75,b,D56,th->fg,C_);
   for(int i=0;i<POMO_SETS;i++){ int x=45+i*63; bool s=i==u.pomoSel; c.fillSmoothRoundRect(x,96,61,30,6,K(c,s?col:mix(th->bg,th->fg,14))); sprintf(b,"%u/%u",u.pomo.work[i],u.pomo.brk[i]); T(c,x+30,118,b,F20,s?th->bg:th->mut,C_); } }
 // Dobbelen: steen, twee stenen, munt of 1-100. Gedimd zolang hij rolt en tot de eerste worp.
 static void letter(Cv& c,float x,float y,char ch,float k,uint32_t col){   // letter op de munt, k = hoe breed je hem ziet; in lijnen, want lettertypes zijn niet in te drukken

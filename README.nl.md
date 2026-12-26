@@ -122,7 +122,7 @@ Alleen in de versie Chromecast. Bedient via wifi wat er gecast wordt, welke tele
 - **KEY1** start en stopt. Na een stop gaat hij verder waar hij was.
 - **Lang KEY1** (`ptyskju-variation`: **KEY2** als hij stilstaat) kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
 - **KEY2** (`ptyskju-variation`: de aan/uit-knop) gaat terug naar het menu.
-- De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De balk toont links het werk en rechts de pauze.
+- De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De ring om de tijd vult zich van bovenaf met de klok mee: eerst het werk, dan de pauze in een eigen kleur.
 - De drie keuzes wijzig je op de instellingenpagina bij **Apps**, Pomodoro: 1 tot 99 minuten.
 
 ## Dobbelen

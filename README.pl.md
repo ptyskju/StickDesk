@@ -122,7 +122,7 @@ Tylko w wersji Chromecast. Steruje przez Wi-Fi tym, co jest przesyłane, niezale
 - **KEY1** uruchamia i zatrzymuje. Po zatrzymaniu odliczanie rusza od tego samego miejsca.
 - **Przytrzymanie KEY1** (`ptyskju-variation`: **KEY2**, gdy odliczanie stoi) wybiera następną opcję: 25/5, 50/10 lub 90/15 minut pracy i przerwy. Czas zaczyna się wtedy od nowa.
 - **KEY2** (`ptyskju-variation`: przycisk zasilania) wraca do menu.
-- Przerwa zaczyna się sama. Po przerwie zegarek czeka na KEY1. Pasek pokazuje po lewej pracę, a po prawej przerwę.
+- Przerwa zaczyna się sama. Po przerwie zegarek czeka na KEY1. Ramka wokół czasu wypełnia się od góry zgodnie z ruchem wskazówek zegara: najpierw praca, potem przerwa w osobnym kolorze.
 - Trzy opcje zmienisz na stronie ustawień w części **Aplikacje**, Pomodoro: od 1 do 99 minut.
 
 ## Kości
