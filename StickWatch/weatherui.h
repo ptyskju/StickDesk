@@ -203,8 +203,8 @@ static uint32_t pxCol(char ch){ uint32_t v; switch(ch){
 static void spr(Cv& c,const Spr& s,int x,int y,int32_t one=-1){ const char* p=s.px; for(int j=0;j<s.h;j++) for(int i=0;i<s.w;){ const char ch=p[i+j*s.w]; int n=1; while(i+n<s.w&&p[i+n+j*s.w]==ch) n++; if(ch!='.') R(c,x+i*2,y+j*2,n*2,2,one>=0?(uint32_t)one:pxCol(ch)); i+=n; } }   // twee keer vergroot
 static void walk(Cv& c,int x,int gy,const Ui& u){ const bool f=u.ms/220&1; const int t=cel(u.wx.t),y=gy-54+2*f; spr(c,f?SP_WALK_B:SP_WALK_A,x,y); if(t<0) spr(c,SP_WALK_JACKET,x,y); else if(t<=5) spr(c,SP_WALK_SWEATER,x,y); }   // poten op gy
 
-// Tekstwolkje van de hond na een verzoek om nieuw weer: puntjes zolang het ophalen loopt, dan een vinkje of kruisje. x en gy als bij walk(); de punt wijst naar zijn bek, met gap pixels vanaf x en dus wat lucht ertussen, en gaat met zijn stappen mee. bx, by: linksboven van het wolkje.
-static void say(Cv& c,int x,int gy,int gap,int bx,int by,const Ui& u){ if(!u.wxMark) return; const int tx=x+gap,ty=gy-54+2*(u.ms/220&1)+20; const uint32_t wit=mono()?FG:0xFFFFFF,ink=mono()?BG:0x101418;
+// Tekstwolkje van de hond na een verzoek om nieuw weer: puntjes zolang het ophalen loopt, dan een vinkje of kruisje. x en gy als bij walk(); de punt wijst naar zijn bek, met wat lucht ertussen, en gaat met zijn stappen mee. Rechts van x is 119 pixels nodig.
+static void say(Cv& c,int x,int gy,const Ui& u){ if(!u.wxMark) return; const int bx=x+83,by=gy-64,tx=x+77,ty=gy-54+2*(u.ms/220&1)+20; const uint32_t wit=mono()?FG:0xFFFFFF,ink=mono()?BG:0x101418;
   c.fillTriangle(bx+4,by+15,bx+16,by+22,tx,ty,K(c,wit)); c.fillSmoothRoundRect(bx,by,36,25,9,K(c,wit)); const int m=bx+18,n=by+12;
   if(u.wxMark==WXM_BUSY){ const int at=u.ms?u.ms/250%3:1; for(int i=0;i<3;i++) c.fillSmoothCircle(m-9+i*9,n,i==at?4:3,K(c,i==at?ink:mix(wit,ink,45))); return; }
   const uint32_t k=th->one?ink:u.wxMark==WXM_OK?0x1C7340:0xC22733;
@@ -249,8 +249,9 @@ static bool wxNone(const Ui& u,const char*& a,const char*& b){ switch(u.wxState)
     case WXS_WAIT: a=TR("Weer ophalen…","Getting weather…","Pobieram…"); b=TR("een paar seconden","a few seconds","kilka sekund"); return true;
     case WXS_FAIL: a=TR("Niet gelukt","Didn't work","Nie udało się"); b=TR("Druk op KEY1 om het opnieuw te proberen","Press KEY1 to try again","Naciśnij KEY1, aby spróbować ponownie"); return true; default: return false; } }
 static void weather(Cv& c,const Ui& u){ const char *a,*b; char s[40]; if(wxNone(u,a,b)){ rail(c,u,I_WEATHER,th->m[3]); T(c,138,56,a,F25,FG,C_); wrap(c,138,82,b,F18,MUT,187,20,C_,3); return; }
-  const uint32_t ink=wink(tempCol(u.wx.t)); scene(c,u,{38,0,240,96,88}); wxText(s,sizeof s,u); if(W(c,s,F18)<=108) sky(c,u,44,5);   /* geen wolken onder een lange tekst */ Tfit(c,234,21,s,134,{&F20,&F18,&F16},ink,R_); num(c,236,78,deg(u,u.wx.t),Z0M,49,ink,R_); walk(c,42,91,u); say(c,42,91,77,125,27,u); strip(c,u,38,240,98,37,6); wxBar(c,u); }
+  const uint32_t ink=wink(tempCol(u.wx.t)); scene(c,u,{38,0,240,96,88}); wxText(s,sizeof s,u); if(W(c,s,F18)<=108) sky(c,u,44,5);   /* geen wolken onder een lange tekst */ Tfit(c,234,21,s,134,{&F20,&F18,&F16},ink,R_); num(c,236,78,deg(u,u.wx.t),Z0M,49,ink,R_); walk(c,42,91,u); say(c,42,91,u); strip(c,u,38,240,98,37,6); wxBar(c,u); }
 static void p_weather(Cv& c,const Ui& u){ const char *a,*b; char s[40]; if(wxNone(u,a,b)){ hdr(c,u,I_WEATHER,th->m[3]); pwait(c,a,b,110); return; }
   const uint32_t ink=wink(tempCol(u.wx.t)); const int v=deg(u,u.wx.t); scene(c,u,{0,32,PW,200,191}); wxText(s,sizeof s,u); Tfit(c,PC,53,s,PT,{&F25,&F20,&F18,&F16},ink,C_);
   if(abs(v)<100&&num(c,0,0,v,D102,74,0,L,false)<=131) num(c,PC,134,v,D102,74,ink,C_); else num(c,PC,122,v,Z0M,49,ink,C_);
-  walk(c,33,194,u); say(c,33,194,79,97,122,u); strip(c,u,0,PW,202,38,4); wxBar(c,u); }
+  static int dx=33; const int to=u.wxMark?14:33; dx=!u.ms||abs(to-dx)<=5?to:dx<to?dx+5:dx-5;   // rechts van hem is te weinig plaats voor het wolkje: hij stapt eerst opzij en praat dan
+  walk(c,dx,194,u); if(dx==14) say(c,dx,194,u); strip(c,u,0,PW,202,38,4); wxBar(c,u); }
