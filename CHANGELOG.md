@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.3.2 (26 December 2026)
+- Timer: more times to choose from: 1, 2, 3, 4, 5, 10, 15, 30, 45, 60 and 90 minutes.
 - The menu now opens at the app you used last, also after the watch has slept or been turned off. Before, it always started at the first one.
 
 ## 1.3.1 (26 December 2026)
