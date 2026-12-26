@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.7 (26 December 2026)
+- Upright screen, for example on your desk: **Rotate screen** now has 0°, 90°, 180° and 270°. At 90° and 270° all eleven watch faces, the menu, every app and all messages have their own upright layout, in all themes, digit styles and languages. The buttons keep their functions.
+- An update keeps your current position. The sideways screens have not changed.
+- Raise to wake turns along with the screen. It has not been tried upright on a watch yet.
+- Settings page: with the screen upright, the previews and the picture of the buttons are upright too.
+
 ## 1.2.6 (26 December 2026)
 - Polish: the watch, the settings page, the pairing page and the previews. Choose it under Settings, Language, or on the settings page. When you first pair the watch, a phone set to Polish selects it by itself.
 - The Words face tells the time the way people say it: "za pięć wpół do piątej".

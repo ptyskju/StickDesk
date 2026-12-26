@@ -2,7 +2,7 @@
 
 # StickWatch Ptyskju version
 
-A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist. Eleven watch faces, nine colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote and more, in English, Dutch and Polish.
+A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist or standing upright on your desk. Eleven watch faces, nine colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote and more, in English, Dutch and Polish.
 
 [Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
 
@@ -22,6 +22,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
 | **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
+| **Screen position** | Sideways, either way round | Also [upright](#upright-on-your-desk), with its own layout for every face and app |
 | **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
 | **Watch faces and themes** | Nine faces, eight themes | Two more faces, Twin console and Systems, and an LCARS theme for all faces that follow the theme |
 | **Firmware builds** | Built by hand | Built by GitHub Actions, which also publishes the install page |
@@ -85,7 +86,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 - **Look:** the page and all previews take the colours of the theme you choose.
 - **Watch faces:** tap a picture to show that face now. Switch a face off and the watch skips it when you go to the next one. At least one stays on.
 - **Apps:** turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
-- **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same.
+- **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
 
 **Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The row shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
@@ -123,7 +124,7 @@ The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or di
 
 ## Buttons
 
-KEY1 is the big front button. With the StickS3 held upright, KEY2 is on the right side and the power button on the left.
+KEY1 is the big front button. Hold the StickS3 upright with KEY1 below the screen: KEY2 is then on the right side and the power button on the left.
 
 There are two button sets. Choose one on the watch under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In both sets, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut.
 
@@ -233,10 +234,26 @@ Only in the Chromecast build. Controls whatever is being cast, whichever phone o
 - **Hold KEY1** (`ptyskju-variation`: press **KEY2**) for the next option: one die, two dice, a coin (H for heads, T for tails) or a number from 1 to 100.
 - The watch remembers the option and the last result until it restarts or turns off.
 
+## Upright on your desk
+
+![Twelve upright screens: watch faces, the menu and apps](docs/img/upright.png)
+
+Set **Settings, Rotate screen** to 90° or 270°, on the watch or in your browser. Every watch face, the menu and every app then get their own upright layout. The buttons do the same as before:
+
+| Rotate screen | KEY1 | KEY2 | Power |
+|---|---|---|---|
+| **0°** sideways | right of the screen | top | bottom |
+| **90°** upright | above the screen | left | right |
+| **180°** sideways | left of the screen | bottom | top |
+| **270°** upright | below the screen | right | left |
+
+- On USB power the clock stays on, and dims after a minute without a button press. On battery the screen turns off as usual.
+- Raise to wake turns along. Upright, that has not been tried on a wrist yet.
+
 ## Good to know
 
 - **Tested on** one StickS3, with a Samsung UE47ES7200 (infrared, up to about 3 m), an LG TV (infrared), a Google TV and a Chromecast. The other TV brands use known codes but have not been tried.
-- **Wearing it:** if the infrared LED points at your arm, turn the StickS3 around in its holder and set **Rotate screen** to the other value. This also turns raise to wake, which only works when the screen is the right way up.
+- **Wearing it:** if the infrared LED points at your arm, turn the StickS3 around in its holder and change **Rotate screen** from 0° to 180°, or back. This also turns raise to wake, which only works when the screen is the right way up.
 - **Raise to wake** has three levels: normal, sensitive and extra (the default). It is off at night while Night mode is on. Choose a lower level if it wakes too often.
 - **Steps** are counted from about 8 steps in a row, also while the watch sleeps.
 - **Infrared:** point the side with the IR LED at the TV. Changing the TV brand in Settings sends that brand's power code right away, so you can see whether it matches.

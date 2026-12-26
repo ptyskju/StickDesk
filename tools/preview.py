@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Draws the previews for the settings page with the watch's own drawing code.
 
-  python3 tools/preview.py [M5GFX folder]    -> docs/previews/VERSION/LANGUAGE-THEME.webp
+  python3 tools/preview.py [M5GFX folder]    -> docs/previews/VERSION/LANGUAGE-THEME.webp and LANGUAGE-THEME-tall.webp
 
-The settings page loads these from GitHub Pages. Each file is one column of 240 x 135 pictures: all watch faces, then all apps in
-the order of the menu. After changing the look of a face or app, run this again. After adding, removing or moving a face, app or
+The settings page loads these from GitHub Pages. Each file is one column of pictures: all watch faces, then all apps in the
+order of the menu. They are 240 x 135, or 135 x 240 in the -tall files, for a screen turned to 90 or 270 degrees. After changing the look of a face or app, run this again. After adding, removing or moving a face, app or
 theme, first raise PREV in web/settings.html, so watches with older firmware keep the pictures that fit them.
 
 Needs g++, zlib, Pillow (pip install pillow) and the M5GFX library, by default the one the Arduino IDE installed.
@@ -13,7 +13,7 @@ import concurrent.futures, os, pathlib, re, subprocess, sys, tempfile
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-W, H = 240, 135
+SHAPES = {"": (240, 135), "-tall": (135, 240)}
 LANGS = "en", "nl", "pl"   # the order of the LANG_ list in ui.h
 
 
@@ -40,9 +40,10 @@ def main():
         subprocess.run(["g++", *objs, "-o", f"{tmp}/render", "-lz", "-lpthread"], check=True)
         for li, lang in enumerate(LANGS):
             for t in range(themes):
-                raw = subprocess.run([f"{tmp}/render", str(li), str(t)], check=True, capture_output=True).stdout
-                img = Image.frombytes("RGB", (W, len(raw) // (W * 3)), raw)
-                img.save(out / f"{lang}-{t}.webp", lossless=True, quality=100, method=6)
+                for name, (w, h) in SHAPES.items():
+                    raw = subprocess.run([f"{tmp}/render", str(li), str(t), str(w), str(h)], check=True, capture_output=True).stdout
+                    img = Image.frombytes("RGB", (w, len(raw) // (w * 3)), raw)
+                    img.save(out / f"{lang}-{t}{name}.webp", lossless=True, quality=100, method=6)
     print(f"{len(list(out.glob('*.webp')))} files, {sum(f.stat().st_size for f in out.glob('*.webp')) // 1024} kB in {out}")
 
 

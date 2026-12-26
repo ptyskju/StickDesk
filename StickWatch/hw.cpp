@@ -70,10 +70,11 @@ uint8_t batteryPct(uint16_t mv){
 static int8_t bRead(uint8_t r,uint8_t* d,uint32_t n,void*){ return bus.readRegister(IMU,r,d,n,F4)?0:-2; }
 static int8_t bWrite(uint8_t r,const uint8_t* d,uint32_t n,void*){ return bus.writeRegister(IMU,r,d,n,F4)?0:-2; }
 static void bDelay(uint32_t us,void*){ if(us>=2000) delay(us/1000+1); else delayMicroseconds(us); }
-bool imuSetup(uint8_t wrist,bool rightArm){          // wrist: 0 uit, 1 normaal, 2 gevoelig, 3 extra
+bool imuSetup(uint8_t wrist,uint8_t rot){            // wrist: 0 uit, 1 normaal, 2 gevoelig, 3 extra; rot: kwartslagen van Scherm draaien
   static bmi2_dev d; memset(&d,0,sizeof d); d.intf=BMI2_I2C_INTF; d.read=bRead; d.write=bWrite; d.delay_us=bDelay; d.read_write_len=64; d.config_file_ptr=nullptr;
   if(bmi270_init(&d)!=BMI2_OK) return false;
-  if(rightArm){ bmi2_remap m; m.x=BMI2_NEG_X; m.y=BMI2_NEG_Y; m.z=BMI2_Z; bmi2_set_remap_axes(&m,&d); }
+  static const uint8_t RX[4]={BMI2_X,BMI2_NEG_Y,BMI2_NEG_X,BMI2_Y},RY[4]={BMI2_Y,BMI2_X,BMI2_NEG_Y,BMI2_NEG_X};   // zo wijst x altijd naar rechts en y naar boven in het beeld
+  if(rot&3){ bmi2_remap m; m.x=RX[rot&3]; m.y=RY[rot&3]; m.z=BMI2_Z; bmi2_set_remap_axes(&m,&d); }
   bmi2_sens_config a; memset(&a,0,sizeof a); a.type=BMI2_ACCEL; a.cfg.acc.odr=wrist>=2?BMI2_ACC_ODR_100HZ:BMI2_ACC_ODR_50HZ; a.cfg.acc.range=BMI2_ACC_RANGE_4G; a.cfg.acc.bwp=BMI2_ACC_NORMAL_AVG4; a.cfg.acc.filter_perf=BMI2_POWER_OPT_MODE;
   int8_t e=bmi270_set_sensor_config(&a,1,&d);
   uint8_t on[3]={BMI2_ACCEL,BMI2_STEP_COUNTER,BMI2_WRIST_WEAR_WAKE_UP}; e|=bmi270_sensor_enable(on,wrist?3:2,&d);
