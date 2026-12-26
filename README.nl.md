@@ -27,14 +27,9 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | **Firmware bouwen** | Met de hand | Door GitHub Actions, die ook de installatiepagina publiceert |
 
 ## Installeren
-Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome of Edge op een computer, kies een versie en druk op Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
+Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome of Edge op een computer en druk op Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
 
-| Versie | Tv-bediening in het menu |
-|---|---|
-| **Google TV** | Volledige afstandsbediening via bluetooth, voor Google TV en Android TV |
-| **Chromecast** | [Start, pauze, spoelen en stoppen](#chromecast) via wifi, voor elke Chromecast |
-
-De rest is gelijk, ook Infrarood. Wisselen doe je door de andere versie te installeren zonder "erase device" aan te vinken: je instellingen blijven.
+In het menu zitten twee afstandsbedieningen voor je tv naast Infrarood: **Google TV** via bluetooth, voor Google TV en Android TV, en [Chromecast](#chromecast) via wifi. Ze werken om de beurt: open je Google TV, dan stopt de verbinding met de Chromecast.
 
 De pagina wordt door de GitHub Action gebouwd bij elke merge naar `main`, of met de hand via **Actions, Firmware, Run workflow**. Zie [Builds and releases](README.md#builds-and-releases).
 
@@ -103,7 +98,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 ## Chromecast
 ![Het scherm Chromecast](docs/img/chromecast.png)
 
-Alleen in de versie Chromecast. Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: start/pauze, 10 seconden terug, 30 seconden verder en stoppen met casten. Met de laatste knop kies je een ander apparaat.
+Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: start/pauze, 10 seconden terug, 30 seconden verder en stoppen met casten. Met de laatste knop kies je een ander apparaat.
 
 - Het horloge moet gekoppeld zijn met hetzelfde wifi-netwerk als de Chromecast.
 - Bij een enkel apparaat verbindt het vanzelf. Zijn er meer, dan kies je er een; de volgende keer gaat het horloge daar meteen naartoe.
@@ -165,7 +160,7 @@ Zet **Instellingen, Scherm draaien** op 90° of 270°, op het horloge of in je b
 - Richt de kant met de IR-led (waar je het licht ziet) op de tv.
 - Leren: houd de afstandsbediening op ongeveer 30 cm en druk kort. Bij Samsung, LG en de meeste andere merken is één keer genoeg, bij de rest twee keer.
 - Leren: een groen bolletje bij een knop betekent dat je eigen code gebruikt wordt.
-- Een Google TV-kastje heeft geen infrarood: gebruik de versie Google TV (bluetooth).
+- Een Google TV-kastje heeft geen infrarood: gebruik **Google TV** in het menu (bluetooth).
 
 ## Licentie
 MIT, zie [LICENSE](LICENSE). Lettertypen en bibliotheken hebben hun eigen licentie, zie [THIRD_PARTY.md](THIRD_PARTY.md).

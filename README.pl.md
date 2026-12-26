@@ -27,14 +27,9 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 | **Budowanie oprogramowania** | Ręcznie | Przez GitHub Actions, które publikują też stronę instalacyjną |
 
 ## Instalacja
-Otwórz **https://ptyskju.github.io/StickWatch-Ptyskju-version/** w Chrome lub Edge na komputerze, wybierz wersję i naciśnij Install. Taka aktualizacja zachowuje ustawienia, o ile nie zaznaczysz „erase device”.
+Otwórz **https://ptyskju.github.io/StickWatch-Ptyskju-version/** w Chrome lub Edge na komputerze i naciśnij Install. Taka aktualizacja zachowuje ustawienia, o ile nie zaznaczysz „erase device”.
 
-| Wersja | Sterowanie telewizorem w menu |
-|---|---|
-| **Google TV** | Pełny pilot przez Bluetooth, do Google TV i Android TV |
-| **Chromecast** | [Start, pauza, przewijanie i zatrzymanie](#chromecast) przez Wi-Fi, do każdego Chromecasta |
-
-Reszta jest taka sama, łącznie z Podczerwienią. Aby zmienić wersję, zainstaluj drugą bez zaznaczania „erase device”: ustawienia zostaną.
+Oprócz Podczerwieni w menu są dwa piloty do telewizora: **Google TV** przez Bluetooth, do Google TV i Android TV, oraz [Chromecast](#chromecast) przez Wi-Fi. Działają na zmianę: otwarcie Google TV kończy połączenie z Chromecastem.
 
 GitHub Action buduje stronę przy każdym scaleniu z `main` albo ręcznie przez **Actions, Firmware, Run workflow**. Zobacz [Builds and releases](README.md#builds-and-releases).
 
@@ -103,7 +98,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 ## Chromecast
 ![Ekran Chromecast](docs/img/chromecast.png)
 
-Tylko w wersji Chromecast. Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplikacji, z której to uruchomiono: start/pauza, 10 sekund wstecz, 30 sekund naprzód i zakończenie castingu. Ostatni przycisk wybiera inne urządzenie.
+Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplikacji, z której to uruchomiono: start/pauza, 10 sekund wstecz, 30 sekund naprzód i zakończenie castingu. Ostatni przycisk wybiera inne urządzenie.
 
 - Zegarek musi być połączony z tą samą siecią Wi-Fi co Chromecast.
 - Z jedynym urządzeniem łączy się sam. Jeśli jest ich więcej, wybierasz jedno; następnym razem zegarek od razu połączy się z nim.
@@ -166,7 +161,7 @@ Ustaw **Ustawienia, Obrót ekranu** na 90° lub 270°, na zegarku albo w przegl�
 - Skieruj na telewizor stronę z diodą podczerwieni (tę, na której widać światło).
 - Nauka: trzymaj pilota w odległości około 30 cm i naciśnij krótko. Przy Samsungu, LG i większości innych marek wystarczy raz, przy pozostałych dwa razy.
 - Nauka: zielona kropka przy przycisku oznacza, że używany jest Twój własny kod.
-- Przystawka Google TV nie ma podczerwieni: użyj wersji Google TV (Bluetooth).
+- Przystawka Google TV nie ma podczerwieni: użyj **Google TV** w menu (Bluetooth).
 
 ## Licencja
 MIT, zobacz [LICENSE](LICENSE). Czcionki i biblioteki mają własne licencje, zobacz [THIRD_PARTY.md](THIRD_PARTY.md).
