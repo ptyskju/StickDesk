@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.9 (26 December 2026)
+- Twin console with the screen upright: the seconds are now next to the hours, and larger. The battery is in the block at the top left, and the date is at the bottom, next to steps, sun and alarm.
+- The rounded corner of the lower panel is no longer cut off, and the bars for steps, sun and alarm are the same height.
+- From 10,000 steps, this face shows the whole number instead of cutting it off.
+
 ## 1.2.8 (26 December 2026)
 - Google TV and Chromecast are now in one firmware, so there is nothing to choose on the install page. After an update both are in the menu; turn off the one you don't use on the settings page.
 - The two take turns: opening Google TV ends the Chromecast connection.

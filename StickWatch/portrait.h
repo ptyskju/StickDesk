@@ -69,15 +69,16 @@ static void p_woord(Cv& c,const Ui& u){ backdrop(c,u); const Words w=words(u); c
   else l[n++]={w.a,w.b[0]?(w.za?th->mut:th->fg):th->mut}; if(w.b[0]) l[n++]={w.b,w.za?th->fg:th->mut}; if(w.h[0]) l[n++]={w.h,th->a1};
   int y=n==4?44:n==3?56:78,lh=n==4?39:42; for(int i=0;i<n;i++,y+=lh) Tfit(c,PX,y,l[i].s,PW-PX-4,{&M36,&F25,&F20},l[i].k);
   if(u.timeOk) for(int i=0;i<4;i++) c.fillSmoothCircle(13+i*20,202,5,K(c,i<rest?th->a2:mix(th->bg,th->fg,16))); char d[16]; date(d,u); T(c,PX,233,d,F18,th->mut); batTxt(d,u); T(c,PR,233,d,F18,batCol(u,th->mut),R_); }
-// Een kolom links met de datum, daarnaast uren boven minuten en onderaan de drie waarden.
+// Boven de accu en de seconden naast de uren en minuten, onder de datum naast de drie waarden.
 static void p_console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m; const int CW=33,x1=95;
-  R(c,0,0,CW,28,k[0]); elbow(c,0,31,84,141,CW,9,20,10,true,k[1]); R(c,87,163,24,9,k[3]); pil(c,114,163,21,9,4,true,th->a1);
-  if(u.timeOk){ Tfit(c,29,20,DAY[u.now.tm_wday%7],27,{&F18,&F16},ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,29,54,b,D23,ink,R_); T(c,29,71,MON[u.now.tm_mon%12],F16,ink,R_); }
+  R(c,0,0,CW,28,batCol(u,k[0])); elbow(c,0,31,84,141,CW,9,20,10,true,k[1]); R(c,87,163,24,9,k[3]); pil(c,114,163,21,9,4,true,th->a1);
+  batTxt(b,u); T(c,u.bat>99?31:30,20,b,F16,ink,R_); sprintf(b,"%02d",u.now.tm_sec); T(c,29,54,b,D23,ink,R_);
   const bool big=W(c,"88",Zx())<=98&&W(c,"00",Zx())<=98; Fnt& f=big?Zx():Zm(); const int d=(ZH[zf][big?2:1]+1)/2; hhmm(h,m,u); T(c,85,40+d,h,f,th->fg,C_); T(c,85,118+d,m,f,th->fg,C_);
-  elbow(c,0,176,CW+14,30,CW,16,16,8,false,th->a1); R(c,0,209,CW,31,batCol(u,k[3])); sprintf(b,"%02d",u.now.tm_sec); T(c,29,201,b,F18,ink,R_); batTxt(b,u); T(c,u.bat>99?31:30,231,b,F16,ink,R_);
+  c.fillSmoothRoundRect(0,176,2*CW,64,16,K(c,th->a1)); R(c,CW,176,CW,64,th->bg); R(c,0,224,16,16,th->a1);   // alleen linksboven rond, net als de hoek erboven
+  if(u.timeOk){ Tfit(c,29,195,DAY[u.now.tm_wday%7],25,{&F18,&F16},ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,29,216,b,D23,ink,R_); T(c,29,233,MON[u.now.tm_mon%12],F16,ink,R_); }
   const char* sun; const int v=sunNext(u,sun); const char* n[3]={TR("Stappen","Steps","Kroki"),sun,TR("Wekker","Alarm","Budzik")}; const uint32_t pc[3]={k[3],k[0],k[2]};
-  for(int i=0;i<3;i++){ int y=176+i*22; if(!i) R(c,CW,y,3,16,th->bg); R(c,CW+3,y,x1-CW-3,i?20:16,pc[i]); T(c,CW+5,y+(i?15:13),n[i],F16,ink);
-    if(!i) thou(b,u.steps); else if(i==1) sprintf(b,"%d:%02d",H12(u,v/60),v%60); else if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); Tfit(c,133,y+(i?17:15),b,36,{&F20,&F18,&F16},!i?th->a2:i==2&&!u.alarmOn?th->mut:th->fg,R_); } }
+  for(int i=0;i<3;i++){ int y=176+i*22; R(c,CW+3,y,x1-CW-3,20,pc[i]); T(c,CW+5,y+15,n[i],F16,ink);
+    if(!i){ if(u.steps>9999) sprintf(b,"%u",(unsigned)u.steps); else thou(b,u.steps); } else if(i==1) sprintf(b,"%d:%02d",H12(u,v/60),v%60); else if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); Tfit(c,133,y+17,b,36,{&F20,&F18,&F16},!i?th->a2:i==2&&!u.alarmOn?th->mut:th->fg,R_); } }
 static void p_systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m; const int zi=zf==2?2:1,d=(ZH[zf][zi]+1)/2; Fnt& f=zf==2?Zx():Zm(); hhmm(h,m,u); T(c,41,27+d,h,f,th->fg,C_); T(c,41,82+d,m,f,th->a2,C_);
   pil(c,84,0,51,34,14,true,k[0]); R(c,84,37,51,34,k[1]); pil(c,84,74,51,34,14,true,k[3]); if(u.timeOk){ T(c,89,24,DAY[u.now.tm_wday%7],F20,ink); sprintf(b,"%d %s",u.now.tm_mday,MON[u.now.tm_mon%12]); Tfit(c,89,60,b,44,{&F20,&F18,&F16},ink); }
   const char* sun; const int v=sunNext(u,sun); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,W(c,b,F20)<30?130:133,97,b,W(c,b,F20)<30?F20:F18,ink,R_); halfsun(c,92,93,4,ink);
