@@ -12,6 +12,8 @@ A thinking dog, an alarm fix, and spelling and wording fixes.
 - Dutch and Polish manuals: added the missing Chromecast row to the comparison with the main project.
 - New screens in the pictures: Systems, Pomodoro and the weather dog on the banner, and Systems on the install page and the link preview.
 - English manual and install page: small grammar fixes.
+- Polish: the Chromecast stop button says "Zakończ przesył" instead of "Zakończ casting".
+- Manuals and install page: removed the Wi-Fi pairing page from the comparison with the main project.
 
 ## 1.3.0 (26 December 2026)
 - New app: **Weather**, the first one that uses the internet. The colour of the screen follows the temperature, in every theme except Mono. A small labrador walks through it: with a grey sweater at 5 °C and below, and a red jacket below 0 °C.

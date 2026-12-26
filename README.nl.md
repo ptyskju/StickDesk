@@ -16,7 +16,7 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 
 | | Hoofdproject | Deze versie |
 |---|---|---|
-| **Instellingen** | Op het horloge, plus een paar op de koppelpagina | Ook in je browser, via het wifi van het horloge of je eigen wifi |
+| **Instellingen** | Op het horloge | Ook in je browser, via het wifi van het horloge of je eigen wifi |
 | **Menu en wijzerplaten** | Altijd alles | Zet functies en wijzerplaten uit die je niet gebruikt |
 | **Chromecast** | Niet aanwezig | Afspelen, pauzeren, spoelen en stoppen via wifi |
 | **Weer** | Niet aanwezig | Het weer nu en de komende uren, met een hond die zich erop kleedt |
@@ -24,7 +24,6 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | **Dobbelen** | Niet aanwezig | Eén of twee dobbelstenen, een munt of een getal van 1 tot 100 |
 | **Knoppen** | Eén vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
 | **Stand van het scherm** | Liggend, op twee manieren | Ook [rechtop](#rechtop-op-je-bureau), met een eigen indeling voor elke wijzerplaat en app |
-| **Koppelpagina** | Vraagt ook wekker, stappendoel, taal, klok en plaats | Vraagt alleen het netwerk, de rest staat op de instellingenpagina |
 | **Wijzerplaten en thema's** | Negen wijzerplaten, acht thema's | Twee extra wijzerplaten, Dubbele console en Systemen, en een LCARS-thema voor alle wijzerplaten die het thema volgen |
 
 ## Installeren
