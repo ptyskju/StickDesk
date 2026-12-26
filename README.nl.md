@@ -65,8 +65,6 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 - Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Je wifi-netwerken en wachtwoorden zijn daar niet te zien of te wijzigen.
 
 ## Knoppen
-Het menu opent bij de app die je het laatst hebt gebruikt, ook nadat het horloge heeft geslapen of uit is geweest.
-
 KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Kies een knoppenset bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In beide sets gaat **lang KEY2** vanuit elk ander scherm naar de klok, tenzij je een sneltoets kiest.
 
 **Sneltoets:** **lang KEY2** kan in beide sets vanaf elk scherm een app naar keuze openen. Druk in die app nog eens lang om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; het horloge toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
