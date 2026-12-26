@@ -212,14 +212,18 @@ static void elbow(Cv& c,int x,int y,int w,int h,int col,int balk,int ro,int ri,b
   c.setClipRect(x,oy,ro,ro); c.fillSmoothRoundRect(x,onder?y+h-2*ro:y,2*ro,2*ro,ro,K(c,v)); c.setClipRect(x+col,iy,ri,ri); c.fillSmoothRoundRect(x+col,onder?by-2*ri:iy,2*ri,2*ri,ri,K(c,th->bg)); c.clearClipRect(); }
 static void pil(Cv& c,int x,int y,int w,int h,int r,bool rechts,uint32_t v){ c.fillSmoothRoundRect(x,y,w,h,r,K(c,v)); R(c,rechts?x:x+w-r,y,r,h,v); }   // blok met een ronde kant
 // Twee panelen: boven de tijd, onder drie waarden met hun titel op de balk. Altijd dezelfde lettermaat, want de grootste past alleen bij smalle tijden.
+// Het derde vak van Twin console: een lopende timer gaat voor de wekker. Zet de titel in name en de waarde in b; false als er niets aan staat.
+static bool timerOrAlarm(char* b,const Ui& u,const char*& name){
+  if(u.timerRun){ name=TR("Timer","Timer","Minutnik"); sprintf(b,"%u:%02u",(unsigned)(u.timerLeft/60),(unsigned)(u.timerLeft%60)); return true; }
+  name=TR("Wekker","Alarm","Budzik"); if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); return u.alarmOn; }
 static void console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m;
   R(c,0,0,40,24,k[0]); elbow(c,0,27,113,55,40,9,20,10,true,k[1]); R(c,116,73,60,9,k[3]); R(c,179,73,14,9,th->a1); pil(c,196,73,44,9,4,true,k[1]);
   elbow(c,0,85,50,24,40,16,20,8,false,th->a1); R(c,0,112,40,23,batCol(u,k[3])); R(c,53,85,60,17,k[3]); R(c,116,85,60,17,k[0]); pil(c,179,85,61,17,8,true,k[2]);
   if(u.timeOk){ T(c,35,18,DAY[u.now.tm_wday%7],F18,ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,35,65,b,D23,ink,R_); } sprintf(b,"%02d",u.now.tm_sec); T(c,35,103,b,F18,ink,R_); batTxt(b,u); T(c,u.bat>99?37:35,130,b,F18,ink,R_);
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,141,36+(ZH[zf][1]+1)/2,b,Zm(),th->fg,C_);
   const char* sun; int v=sunNext(u,sun);
-  T(c,57,98,TR("Stappen","Steps","Kroki"),F16,ink); T(c,118,98,sun,F16,ink); T(c,183,98,TR("Wekker","Alarm","Budzik"),F16,ink);
-  thou(b,u.steps); T(c,56,127,b,W(c,b,F25)>58?F20:F25,th->a2); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,119,127,b,F25,th->fg); if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); T(c,182,127,b,F25,u.alarmOn?th->fg:th->mut); }
+  T(c,57,98,TR("Stappen","Steps","Kroki"),F16,ink); T(c,118,98,sun,F16,ink); char third[16]; const char* name; const bool on3=timerOrAlarm(third,u,name); T(c,183,98,name,F16,ink);
+  thou(b,u.steps); T(c,56,127,b,W(c,b,F25)>58?F20:F25,th->a2); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,119,127,b,F25,th->fg); T(c,182,127,third,F25,on3?th->fg:th->mut); }
 // Tekst rond cx verkleind tot z, op de achtergrond van het thema. Elke pixel is het gemiddelde van wat eronder valt; setTextSize slaat rijen over en geeft rafels.
 static void Tz(Cv& c,int cx,int y,const char* s,Fnt& f,uint32_t col,float z){ enum { SW=144, SH=96, SB=88 }; static Cv g; static bool ok=false; if(!ok){ g.setColorDepth(lgfx::grayscale_8bit); g.setPsram(true); ok=g.createSprite(SW,SH); }
   if(z>=1||!ok){ c.setTextSize(z); T(c,cx,y,s,f,col,C_); c.setTextSize(1); return; }

@@ -48,7 +48,8 @@ int main(int n, char** a) {
   uiInit();
   static lgfx::rgb888_t row[240];
   for (int i = 0; i < FACE_COUNT + MENU_COUNT - 1; i++) {
-    u.face = i; uiDraw(c, i < FACE_COUNT ? S_FACE : APPS[i - FACE_COUNT], u);
+    u.face = i; u.timerRun = i >= FACE_COUNT;   // a running timer only in the apps, so Twin console shows the alarm
+    uiDraw(c, i < FACE_COUNT ? S_FACE : APPS[i - FACE_COUNT], u);
     for (int y = 0; y < h; y++) { c.readRect(0, y, w, 1, row); for (int x = 0; x < w; x++) { putchar(row[x].r); putchar(row[x].g); putchar(row[x].b); } }
   }
 }

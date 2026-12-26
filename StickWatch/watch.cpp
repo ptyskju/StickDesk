@@ -32,6 +32,7 @@ static Ui u; static Cv canvas(&M5.Display); static Screen scr=S_FACE; static uin
 static const uint8_t LIGHT[4]={40,95,160,255}; static const uint8_t OFFS[3]={5,10,20};
 
 static uint32_t nowS(){ return (uint32_t)time(nullptr); }
+static void timerNow(){ u.timerRun=rt.timerRun; uint32_t t=nowS(); u.timerLeft=rt.timerRun?(rt.timerEnd>t?rt.timerEnd-t:0):rt.timerLeft; }
 static int64_t nowMs(){ timeval t; gettimeofday(&t,nullptr); return (int64_t)t.tv_sec*1000+t.tv_usec/1000; }
 static void cfgSave(){ Preferences p; p.begin("watch",false); p.putBytes("cfg",&cfg,sizeof cfg); p.end(); }
 // De koppelpagina raadde de plaats uit de tijdzone en bewaarde die tot versie 13 als een echte. Aan de waarden is het te zien: twee vaste plaatsen, of breedte 45 of -33 met een lengte die bij hele kwartieren tijdverschil hoort.
@@ -92,7 +93,7 @@ static void sunTimes(){                                  // zon op/onder voor de
   time_t t=time(nullptr); tm z; gmtime_r(&t,&z); int off=(u.now.tm_hour-z.tm_hour)*60+u.now.tm_min-z.tm_min; if(off>840) off-=1440; if(off<-720) off+=1440;
   float la=constrain(cfg.lat,-89.f,89.f)*DEG_TO_RAD,ha=acosf(constrain(cosf(90.833f*DEG_TO_RAD)/(cosf(la)*cosf(dec))-tanf(la)*tanf(dec),-1.f,1.f))*RAD_TO_DEG,noon=720-4*cfg.lon-eq+off; u.sunriseMin=noon-4*ha; u.sunsetMin=noon+4*ha; }
 static void refresh(){
-  static uint32_t slow=0; time_t t=time(nullptr); localtime_r(&t,&u.now); u.timeOk=t>1767225600; look(); if(slow&&millis()-slow<15000){ u.steps=rt.steps; return; } slow=millis();
+  static uint32_t slow=0; time_t t=time(nullptr); localtime_r(&t,&u.now); u.timeOk=t>1767225600; look(); timerNow(); if(slow&&millis()-slow<15000){ u.steps=rt.steps; return; } slow=millis();
   bool was=onUsb; onUsb=usbNow(); if(onUsb&&!was&&rt.steps!=stSaved) stepsSave(); uint8_t b=batteryPct(batteryMv()); rt.bat=rt.bat&&!onUsb&&abs((int)rt.bat-b)<4?(rt.bat*3+b)/4:b; u.bat=rt.bat; u.charging=onUsb; stepsUpdate(); if(onUsb&&rt.steps>=stSaved+10) stepsSave(); u.steps=rt.steps; memcpy(u.hist,rt.hist,sizeof u.hist); u.goal=cfg.goal;
   float perDay=rt.hours>12?rt.mTotal/rt.hours*24:9; if(perDay<2.7f) perDay=2.7f; u.daysLeft=212*u.bat/100.f/perDay; u.mAhScreen=rt.mScreen; u.mAhRadio=rt.mRadio; u.mAhSleep=rt.mSleep; sunTimes();
 }
@@ -249,7 +250,7 @@ static void setChange(){
   cfgApply(); imuRedo(); cfgSave(); setVals(); }
 static uint32_t swNow(){ return rt.swMs+(rt.swRun?(uint32_t)(nowMs()-rt.swBase):0); }
 static void lapAdd(){ uint32_t m=swNow(); rt.laps[2]=rt.laps[1]; rt.laps[1]=rt.laps[0]; rt.laps[0]=m-rt.lapFrom; rt.lapFrom=m; if(rt.lapCount<99) rt.lapCount++; }
-static void timerUi(){ if(!rt.timerTotal){ rt.timerTotal=rt.timerLeft=300; } u.timerTotal=rt.timerTotal; u.timerRun=rt.timerRun; uint32_t t=nowS(); u.timerLeft=rt.timerRun?(rt.timerEnd>t?rt.timerEnd-t:0):rt.timerLeft; }
+static void timerUi(){ if(!rt.timerTotal){ rt.timerTotal=rt.timerLeft=300; } u.timerTotal=rt.timerTotal; timerNow(); }
 
 static void back(){ switch(scr){ case S_FACE: break; case S_MENU: go(S_FACE); break; case S_WDETAIL: go(S_WIFI); break; case S_LEARN: go(S_REMOTE); break; case S_PAIR: go(S_SETTINGS); break; default: go(S_MENU); } }
 static void powerOff(){                                  // aan/uit-knop vastgehouden
