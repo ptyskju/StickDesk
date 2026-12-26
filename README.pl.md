@@ -65,6 +65,8 @@ Na zegarku otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze
 - Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Zapisanych sieci i haseł nie da się tam zobaczyć ani zmienić.
 
 ## Przyciski
+Menu otwiera się na ostatnio używanej aplikacji, także po uśpieniu lub wyłączeniu zegarka.
+
 KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W obu układach **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara, chyba że wybierzesz skrót.
 
 **Skrót:** w obu układach **przytrzymanie KEY2** może otwierać z dowolnego ekranu wybraną aplikację. Przytrzymaj ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; zegarek pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu.
