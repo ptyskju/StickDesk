@@ -5,6 +5,7 @@
 - It shows the temperature and conditions now, today's highest and lowest temperature, and the next hours: six sideways, four upright.
 - It updates over Wi-Fi every 30 minutes, and not from 11 pm to 7 am while Night mode is on. Change how often on the settings page: when opened, every 15 or 30 minutes, every hour or every 3 hours. This costs extra battery.
 - The weather only uses a location you entered yourself on the settings page. The guess from your time zone, made when you pair the watch, is still used for sunrise and sunset, but not for the weather. If an earlier version saved only that guess, the watch asks for your location.
+- **Location** on the settings page now also takes a town: type its name, press Search and pick it from the list. Coordinates still work. The watch shows the town or the coordinates under Settings, Location.
 - For the weather, the watch sends that location, rounded to about 1 km, to [Open-Meteo](https://open-meteo.com/). Before this version it never left the watch.
 - Temperature in °C or °F: under Settings on the watch, or on the settings page.
 - Motion also applies to the weather: when it is off, the dog and the rain or snow stand still.

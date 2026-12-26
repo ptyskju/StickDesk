@@ -116,7 +116,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 ## Pogoda
 ![Pogoda przy różnych temperaturach, w poziomie i w pionie](docs/img/weather-screens.png)
 
-- **Najpierw wpisz położenie:** szerokość i długość geograficzną, na stronie ustawień w części **System**. Przybliżenie na podstawie strefy czasowej telefonu nie jest używane do pogody.
+- **Najpierw wpisz położenie** na stronie ustawień w części **System**: wpisz miejscowość, naciśnij **Szukaj** i wybierz ją z listy albo podaj szerokość i długość geograficzną. Wyszukiwanie wymaga internetu, więc otwórz wtedy stronę przez własne Wi-Fi; nazwę sprawdza w Open-Meteo przeglądarka, nie zegarek. Zegarek pokazuje wybór w **Ustawienia, Położenie**. Przybliżenie na podstawie strefy czasowej telefonu nie jest używane do pogody.
 - Kolor tła zależy od temperatury, w ośmiu stopniach od poniżej −10 °C do 30 °C i więcej. Każdy motyw ma własne kolory; motyw czarno-biały pozostaje czarny.
 - Pies nosi szary sweter przy 5 °C i mniej, a czerwoną kurtkę poniżej 0 °C.
 - Na pasku widać najwyższą i najniższą temperaturę dnia, a na dole najbliższe godziny, każdą w jej własnym kolorze.

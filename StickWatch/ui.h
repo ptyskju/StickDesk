@@ -26,8 +26,8 @@ extern uint8_t gLang;
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 18, SET_NEW = 5, SET_COUNT = 17 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
-enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_TEMP, SET_LANG, SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };
+enum { MENU_COUNT = 18, SET_NEW = 5, SET_COUNT = 18 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
+enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_TEMP, SET_PLACE, SET_LANG, SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };
 static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_DEFAULT, KEYS_PTYSKJU, KEYS_COUNT };       // knoppensets: zoals het oorspronkelijke project, of KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
@@ -45,6 +45,7 @@ enum { CAST_LIST = 12 };
 enum : uint8_t { WX_CLEAR, WX_PARTLY, WX_CLOUDY, WX_FOG, WX_DRIZZLE, WX_RAIN, WX_SNOW, WX_STORM, WX_NIGHT = 16 };   // WX_NIGHT komt erbij als het donker is
 enum : uint8_t { WXS_OK, WXS_PLACE, WXS_PAIR, WXS_WAIT, WXS_FAIL };   // te zien: het weer, geen plaats ingevuld, geen wifi gekoppeld, bezig, mislukt
 enum : uint8_t { LOC_NONE, LOC_GUESS, LOC_OWN };         // de plaats: geen, geraden uit de tijdzone bij het koppelen, of zelf ingevuld. Het weer gebruikt alleen de laatste
+enum { PLACE_LEN = 40 };                                 // ruimte voor de plaatsnaam, met de afsluitende 0
 enum { WX_STRIP = 6 };                                   // uren in de strook
 struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; uint8_t atH, atM; };   // old: niet meer bijgewerkt sinds atH:atM
 

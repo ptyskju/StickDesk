@@ -80,7 +80,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 - **Look:** the page and all previews take the colours of the theme you choose.
 - **Watch faces:** tap a picture to show that face now. Switch a face off and the watch skips it when you go to the next one. At least one stays on.
 - **Apps:** turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
-- **Weather** needs your location, at the bottom of the page: latitude and longitude, for example `52.1, 5.3`. See [Weather](#weather).
+- **Location**, at the bottom of the page: type a town and press **Search**, then pick it from the list. Or enter latitude and longitude, for example `52.1, 5.3`. The search needs internet, so open the page over your own Wi-Fi for that. Your browser looks the name up at [Open-Meteo](https://open-meteo.com/), not the watch. The watch shows the choice under **Settings, Location**; letters it doesn't have are simplified (Århus becomes Arhus), and for other scripts it shows the coordinates.
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
 
@@ -217,7 +217,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 
 ![Weather screens at different temperatures, sideways and upright](docs/img/weather-screens.png)
 
-- **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, enter your latitude and longitude. The rough location the watch takes from your phone's time zone isn't used for the weather.
+- **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location the watch takes from your phone's time zone isn't used for the weather.
 - The background colour follows the temperature, in eight steps from below −10 °C to 30 °C and above. Every theme has its own colours; Mono stays black.
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
 - The bar shows today's highest and lowest temperature. At the bottom are the next hours, each in its own colour.

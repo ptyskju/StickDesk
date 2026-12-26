@@ -116,7 +116,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ## Weer
 ![Het weer bij verschillende temperaturen, liggend en staand](docs/img/weather-screens.png)
 
-- **Vul eerst je plaats in:** breedtegraad en lengtegraad, op de instellingenpagina bij **Systeem**. De schatting uit de tijdzone van je telefoon wordt niet voor het weer gebruikt.
+- **Vul eerst je plaats in**, op de instellingenpagina bij **Systeem**: typ een plaatsnaam, druk op **Zoek** en kies hem uit de lijst, of vul breedtegraad en lengtegraad in. Zoeken heeft internet nodig, dus open de pagina dan via je eigen wifi; je browser zoekt de naam op bij Open-Meteo. Het horloge toont je keuze bij **Instellingen, Plaats**. De schatting uit de tijdzone van je telefoon wordt niet voor het weer gebruikt.
 - De achtergrondkleur volgt de temperatuur, in acht stappen van onder −10 °C tot 30 °C en hoger. Elk thema heeft eigen kleuren; Zwart-wit blijft zwart.
 - De hond draagt een grijze trui bij 5 °C en lager, en een rode jas onder 0 °C.
 - In de balk staan de hoogste en laagste temperatuur van vandaag, onderaan de komende uren in hun eigen kleur.
