@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.3.3 (26 December 2026)
-- Twin console: while the timer is running, the alarm field counts it down instead. When the timer stops, is paused or finishes, the alarm comes back.
+- Twin console: while the timer is running, the alarm field counts it down instead. A running Pomodoro shows “work” or “break” there. The timer comes first, then Pomodoro, then the alarm. When the timer or Pomodoro stops, is paused or finishes, the next one in line comes back.
 
 ## 1.3.2 (26 December 2026)
 - Timer: more times to choose from: 1, 2, 3, 4, 5, 10, 15, 30, 45, 60 and 90 minutes.
