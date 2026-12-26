@@ -3,7 +3,7 @@
 ## 1.3.1 (26 December 2026)
 A thinking dog, and spelling and wording fixes.
 - Weather: hold KEY1 to update now, also with `ptyskju-variation` (a short press still works). The weather stays on screen while the dog thinks: dots while busy, then a tick or a cross.
-- Weather always moves, also on battery with Motion set to "on charger" and below 20%. Only Motion off stops it.
+- Weather also moves on battery with Motion set to "on charger". Below 20% it stops, like the watch faces, unless the watch is charging.
 - A short animation of the Weather app in the manuals and on the install page.
 - Dutch: "Tijd sync" is now "Tijdsync", and the Infrared screen writes "Tv:" with a colon, like the other languages.
 - Dutch settings page and manual: "één" has its accents where it means the number.

@@ -226,7 +226,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app, pressed or held, always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross.
 - Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, the watch tries less and less often, down to every 2 hours, until you open the app.
 - Turn the app off in the menu and the updates stop too, unless it is your shortcut.
-- Choose °C or °F under **Settings, Temperature**. The weather always moves, also on battery, unless **Motion** is off.
+- Choose °C or °F under **Settings, Temperature**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
 - The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). The watch sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
 
 ## Pomodoro
@@ -274,7 +274,7 @@ Set **Settings, Rotate screen** to 90° or 270°, on the watch or in your browse
 - **Tracker warnings** can miss a tag or be wrong. Don't rely on them alone for your safety.
 - **Themes** colour nine of the eleven faces, the menu and all apps. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings, Sunset, Twin console and Systems.
 - **Red at night** can be turned off in Settings. Pick another theme during the night and it stays off until the next night.
-- **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%. The Weather app always moves, unless Motion is off.
+- **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%. The charger limit does not apply to the Weather app; the 20% rule does.
 - **Battery life** is still being measured. The number on the Battery screen is an estimate.
 - The watch only sees **2.4 GHz** Wi-Fi.
 - Your Wi-Fi password is stored on the watch, unencrypted. Use Erase in the web flasher before you give the watch away.
