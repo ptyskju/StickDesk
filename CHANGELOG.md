@@ -6,7 +6,8 @@ Bug fixes.
 - Twin console with the screen upright: the seconds are now at the bottom of the bar next to the time, and larger. The battery is in the block at the top left, and the date is at the bottom, next to steps, sun and alarm.
 - The rounded corner of the lower panel is no longer cut off, and the bars for steps, sun and alarm are the same height.
 - Six of the eight digit styles are now much larger on this face, and all are evenly spaced.
-- From 10,000 steps, this face shows the whole number instead of cutting it off.
+- Twin console: from 10,000 steps, this face shows the whole number instead of cutting it off.
+- Systems, sideways and upright: the time now fills its space in every digit style, and is centred. Pixel no longer sits against the edge. Upright, sunrise and sunset times such as 16:32 no longer touch the sun icon.
 
 ## 1.2.8 (26 December 2026)
 - Google TV and Chromecast are now in one firmware, so there is nothing to choose on the install page. After an update both are in the menu; turn off the one you don't use on the settings page.

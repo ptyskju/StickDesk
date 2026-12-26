@@ -79,9 +79,10 @@ static void p_console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16]
   const char* sun; const int v=sunNext(u,sun); const char* n[3]={TR("Stappen","Steps","Kroki"),sun,TR("Wekker","Alarm","Budzik")}; const uint32_t pc[3]={k[3],k[0],k[2]};
   for(int i=0;i<3;i++){ int y=176+i*22; R(c,CW+3,y,x1-CW-3,20,pc[i]); T(c,CW+5,y+15,n[i],F16,ink);
     if(!i){ if(u.steps>9999) sprintf(b,"%u",(unsigned)u.steps); else thou(b,u.steps); } else if(i==1) sprintf(b,"%d:%02d",H12(u,v/60),v%60); else if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); Tfit(c,133,y+17,b,36,{&F20,&F18,&F16},!i?th->a2:i==2&&!u.alarmOn?th->mut:th->fg,R_); } }
-static void p_systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m; const int zi=zf==2?2:1,d=(ZH[zf][zi]+1)/2; Fnt& f=zf==2?Zx():Zm(); hhmm(h,m,u); T(c,41,27+d,h,f,th->fg,C_); T(c,41,82+d,m,f,th->a2,C_);
+static void p_systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16]; const uint32_t ink=th->ia; const uint32_t* k=th->m; digits(c,u,84,112);
   pil(c,84,0,51,34,14,true,k[0]); R(c,84,37,51,34,k[1]); pil(c,84,74,51,34,14,true,k[3]); if(u.timeOk){ T(c,89,24,DAY[u.now.tm_wday%7],F20,ink); sprintf(b,"%d %s",u.now.tm_mday,MON[u.now.tm_mon%12]); Tfit(c,89,60,b,44,{&F20,&F18,&F16},ink); }
-  const char* sun; const int v=sunNext(u,sun); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,W(c,b,F20)<30?130:133,97,b,W(c,b,F20)<30?F20:F18,ink,R_); halfsun(c,92,93,4,ink);
+  const char* sun; const int v=sunNext(u,sun); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,W(c,b,F20)<30?130:133,97,b,W(c,b,F20)<30?F20:b[4]?F16:F18,ink,R_);   // vijf tekens raken anders de zon
+   halfsun(c,92,93,4,ink);
   R(c,0,112,30,5,k[2]); R(c,33,112,68,5,th->a1); R(c,104,112,31,5,k[1]);
   const char* n[4]={TR("Stappen","Steps","Kroki"),TR("Accu","Battery","Bateria"),TR("Dag","Day","Doba"),TR("Sec","Sec","Sek.")}; const uint32_t col[4]={k[3],batCol(u,k[0]),k[1],th->a1}; const float p[4]={u.goal?(float)u.steps/u.goal:0,u.bat/100.f,(u.now.tm_hour*60+u.now.tm_min)/1440.f,u.now.tm_sec/59.f};
   for(int i=0;i<4;i++){ int y=121+i*30,o=(int)(p[i]*8+.5f); pil(c,0,y,50,27,12,false,col[i]); T(c,48,y+19,n[i],F16,ink,R_); for(int j=0;j<8;j++) R(c,53+j*5,y,4,27,j<o?col[i]:mix(th->bg,col[i],22)); if(!i) thou(b,u.steps); else if(i==3) sprintf(b,"%02d",u.now.tm_sec); else sprintf(b,"%d%%",i==1?u.bat:(int)(p[i]*100)); Tfit(c,133,y+20,b,38,{&F20,&F18,&F16},th->fg,R_); } }
