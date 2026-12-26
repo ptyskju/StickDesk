@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.2.9 (26 December 2026)
+Bug fixes.
+- Rotate screen: 90° and 270° have swapped names. Your screen stays the way it is after the update; if it was set to 90°, the setting now says 270°, and the other way round.
 - Twin console with the screen upright: the seconds are now at the bottom of the bar next to the time, and larger. The battery is in the block at the top left, and the date is at the bottom, next to steps, sun and alarm.
 - The rounded corner of the lower panel is no longer cut off, and the bars for steps, sun and alarm are the same height.
 - Six of the eight digit styles are now much larger on this face, and all are evenly spaced.
