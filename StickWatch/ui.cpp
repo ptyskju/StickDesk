@@ -212,25 +212,33 @@ static void elbow(Cv& c,int x,int y,int w,int h,int col,int balk,int ro,int ri,b
   c.setClipRect(x,oy,ro,ro); c.fillSmoothRoundRect(x,onder?y+h-2*ro:y,2*ro,2*ro,ro,K(c,v)); c.setClipRect(x+col,iy,ri,ri); c.fillSmoothRoundRect(x+col,onder?by-2*ri:iy,2*ri,2*ri,ri,K(c,th->bg)); c.clearClipRect(); }
 static void pil(Cv& c,int x,int y,int w,int h,int r,bool rechts,uint32_t v){ c.fillSmoothRoundRect(x,y,w,h,r,K(c,v)); R(c,rechts?x:x+w-r,y,r,h,v); }   // blok met een ronde kant
 // Twee panelen: boven de tijd, onder drie waarden met hun titel op de balk. Altijd dezelfde lettermaat, want de grootste past alleen bij smalle tijden.
+static void Tz(Cv& c,int cx,int y,const char* s,Fnt& f,uint32_t col,float z,uint32_t back);
+// Titel van het derde vak: past hij niet (Pomodoro), dan kleiner.
+static void Tsmall(Cv& c,int x,int y,const char* s,int maxW,uint32_t col,uint32_t back){ const int w=W(c,s,F16); if(w<=maxW) T(c,x,y,s,F16,col); else Tz(c,x+maxW/2,y,s,F16,col,(float)maxW/w,back); }
+// Het derde vak van Twin console: eerst een lopende timer, dan een lopende Pomodoro, anders de wekker. Zet de titel in name en de waarde in b; false als er niets aan staat.
+static bool timerOrAlarm(char* b,const Ui& u,const char*& name){
+  if(u.timerRun){ name=TR("Timer","Timer","Minutnik"); sprintf(b,"%u:%02u",(unsigned)(u.timerLeft/60),(unsigned)(u.timerLeft%60)); return true; }
+  if(u.pomoRun){ name="Pomodoro"; strcpy(b,u.pomoBrk?TR("pauze","break","pauza"):TR("werk","work","praca")); return true; }
+  name=TR("Wekker","Alarm","Budzik"); if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); return u.alarmOn; }
 static void console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m;
   R(c,0,0,40,24,k[0]); elbow(c,0,27,113,55,40,9,20,10,true,k[1]); R(c,116,73,60,9,k[3]); R(c,179,73,14,9,th->a1); pil(c,196,73,44,9,4,true,k[1]);
   elbow(c,0,85,50,24,40,16,20,8,false,th->a1); R(c,0,112,40,23,batCol(u,k[3])); R(c,53,85,60,17,k[3]); R(c,116,85,60,17,k[0]); pil(c,179,85,61,17,8,true,k[2]);
   if(u.timeOk){ T(c,35,18,DAY[u.now.tm_wday%7],F18,ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,35,65,b,D23,ink,R_); } sprintf(b,"%02d",u.now.tm_sec); T(c,35,103,b,F18,ink,R_); batTxt(b,u); T(c,u.bat>99?37:35,130,b,F18,ink,R_);
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,141,36+(ZH[zf][1]+1)/2,b,Zm(),th->fg,C_);
   const char* sun; int v=sunNext(u,sun);
-  T(c,57,98,TR("Stappen","Steps","Kroki"),F16,ink); T(c,118,98,sun,F16,ink); T(c,183,98,TR("Wekker","Alarm","Budzik"),F16,ink);
-  thou(b,u.steps); T(c,56,127,b,W(c,b,F25)>58?F20:F25,th->a2); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,119,127,b,F25,th->fg); if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); T(c,182,127,b,F25,u.alarmOn?th->fg:th->mut); }
+  T(c,57,98,TR("Stappen","Steps","Kroki"),F16,ink); T(c,118,98,sun,F16,ink); char third[16]; const char* name; const bool on3=timerOrAlarm(third,u,name); Tsmall(c,182,98,name,56,ink,k[2]);
+  thou(b,u.steps); T(c,56,127,b,W(c,b,F25)>58?F20:F25,th->a2); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,119,127,b,F25,th->fg); Fnt& f3=W(c,third,F25)>57?F20:F25; const int w3=W(c,third,f3); T(c,w3>56?238-w3:182,127,third,f3,on3?th->fg:th->mut); }
 // Tekst rond cx verkleind tot z, op de achtergrond van het thema. Elke pixel is het gemiddelde van wat eronder valt; setTextSize slaat rijen over en geeft rafels.
-static void Tz(Cv& c,int cx,int y,const char* s,Fnt& f,uint32_t col,float z){ enum { SW=144, SH=96, SB=88 }; static Cv g; static bool ok=false; if(!ok){ g.setColorDepth(lgfx::grayscale_8bit); g.setPsram(true); ok=g.createSprite(SW,SH); }
+static void Tz(Cv& c,int cx,int y,const char* s,Fnt& f,uint32_t col,float z,uint32_t back){ enum { SW=144, SH=96, SB=88 }; static Cv g; static bool ok=false; if(!ok){ g.setColorDepth(lgfx::grayscale_8bit); g.setPsram(true); ok=g.createSprite(SW,SH); }
   if(z>=1||!ok){ c.setTextSize(z); T(c,cx,y,s,f,col,C_); c.setTextSize(1); return; }
   g.fillScreen(0); T(g,8,SB,s,f,0xFFFFFF); const uint8_t* p=(const uint8_t*)g.getBuffer(); const float q=1/z; const int n=(int)(W(g,s,f)*z+.5f),x=cx-n/2;
   for(int j=-(int)(SB*z);(j+1)*q<=SH-SB;j++) for(int i=-(int)(8*z);i<n+2&&8+(i+1)*q<=SW;i++){ const float x0=8+i*q,x1=x0+q,y0=SB+j*q,y1=y0+q; float a=0;
     for(int v=(int)y0;v<y1&&v<SH;v++){ const float h=fminf(v+1,y1)-fmaxf(v,y0); for(int k=(int)x0;k<x1&&k<SW;k++) if(p[v*SW+k]) a+=p[v*SW+k]*h*(fminf(k+1,x1)-fmaxf(k,x0)); }
-    const int m=(int)(a*z*z*100/255+.5f); if(m>0) c.drawPixel(x+i,y+j,K(c,mix(th->bg,col,m>100?100:m))); } }
+    const int m=(int)(a*z*z*100/255+.5f); if(m>0) c.drawPixel(x+i,y+j,K(c,mix(back,col,m>100?100:m))); } }
 // Uren boven minuten, zo groot als past in een vak van w x h linksboven, met de zichtbare cijfers in het midden. De maat erboven is te breed, dus die wordt verkleind. Pixel niet: die moet hele pixels houden.
 static void digits(Cv& c,const Ui& u,int w,int h){ static const uint8_t GW[ZCOUNT]={115,92,75,96,94,98,92,99}; const bool px=zf==2,race=zf==0; Fnt& f=race?Zb():Zx(); const int H=px?35:ZH[zf][race?3:2];   // GW: breedste twee cijfers; Race is alleen in deze maat niet schuin
   const float z=px?1:fminf(1,fminf((w-6.f)/GW[zf],(h-15)/2.f/H)); const int d=(int)(H*z+.5f),q=(h-2*d)/3,g=q<14?q:14,y=(h-g)/2+(px?5:0),x=w/2+(px?2:0); char a[4],b[4]; hhmm(a,b,u);
-  Tz(c,x,y,a,f,th->fg,z); Tz(c,x,y+g+d,b,f,th->a2,z); }
+  Tz(c,x,y,a,f,th->fg,z,th->bg); Tz(c,x,y+g+d,b,f,th->a2,z,th->bg); }
 // Uren boven minuten, met vier meters ernaast.
 static void systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16]; const uint32_t ink=th->ia; const uint32_t* k=th->m;
   digits(c,u,91,135); R(c,91,0,6,40,k[1]); R(c,91,43,6,60,k[3]); R(c,91,106,6,29,th->a1);
