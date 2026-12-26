@@ -213,9 +213,10 @@ static int num(Cv& c,int x,int y,int v,Fnt& f,int h,uint32_t ink,Al a=L,bool dra
   if(v<0) R(c,x,y-h/2-h*5/100,mw,h*11/100+1,ink); T(c,x+mw+mg,y,b,f,ink); c.fillArc(x+mw+mg+w+dg+r,y-h+r,r-rt,r,0,360,K(c,ink)); return all; }
 
 // ---- Balk en landschap ------------------------------------------------------------
-// Dezelfde balk als in de andere apps, met het weer van nu als icoon en daaronder of daarnaast de hoogste en laagste temperatuur van vandaag.
+// Dezelfde balk als in de andere apps, met het weer van nu als icoon en daaronder, of staand ernaast, de hoogste en laagste temperatuur van vandaag.
 static void wxBar(Cv& c,const Ui& u){ const uint32_t col=th->m[3],k=on(col); char h[4],m[4],b[12]; hhmm(h,m,u); const WxNow& w=u.wx;
-  if(c.height()>c.width()){ R(c,0,0,PW,HD,col); R(c,0,HD,PW,2,seam()); wxIcon(c,4,1,28,w.c,w.night,k,col); sprintf(b,"%s:%s",h,m); T(c,PR,22,b,F20,k,R_); degTxt(b,u,w.hi); T(c,60,12,b,F16,k,C_); R(c,51,15,18,1,k); degTxt(b,u,w.lo); T(c,60,28,b,F16,k,C_); return; }
+  if(c.height()>c.width()){ R(c,0,0,PW,HD,col); R(c,0,HD,PW,2,seam()); wxIcon(c,2,2,26,w.c,w.night,k,col); sprintf(b,"%s:%s",h,m); char d[20],lo[8]; degTxt(d,u,w.hi); degTxt(lo,u,w.lo); strcpy(strstr(d,"°"),"/"); strcat(d,lo);   // 17/8°, naast elkaar tussen icoon en klok
+    const int x0=30; Fnt *f=&F18,*q=&F20; auto room=[&]{ return PR-W(c,b,*q)-4-x0; }; if(W(c,d,*f)>room()) f=&F16; if(W(c,d,*f)>room()) q=&F18; T(c,PR,22,b,*q,k,R_); T(c,x0+room()/2,21,d,*f,k,C_); return; }
   R(c,0,0,36,135,col); R(c,36,0,2,135,seam()); wxIcon(c,4,5,28,w.c,w.night,k,col); T(c,18,106,h,D23,k,C_); T(c,18,127,m,D23,k,C_); degTxt(b,u,w.hi); T(c,18,54,b,F18,k,C_); R(c,9,59,18,1,k); degTxt(b,u,w.lo); T(c,18,76,b,F18,k,C_); }
 struct Box { int x0,y0,x1,y1,gy; int w() const { return x1-x0; } };   // het landschap, met de grond op gy
 // Lucht, heuvels, grond en wat er valt. u.ms is 0 als Beweging uit staat: dan staat alles stil.
