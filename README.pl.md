@@ -16,7 +16,7 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 
 | | Główny projekt | Ta wersja |
 |---|---|---|
-| **Ustawienia** | Na zegarku i kilka na stronie parowania | Także w przeglądarce, przez Wi-Fi zegarka lub Twoje własne |
+| **Ustawienia** | Na zegarku | Także w przeglądarce, przez Wi-Fi zegarka lub Twoje własne |
 | **Menu i tarcze** | Zawsze wszystko | Wyłączasz funkcje i tarcze, których nie używasz |
 | **Chromecast** | Brak | Odtwarzanie, pauza, przewijanie i zatrzymanie przez Wi-Fi |
 | **Pogoda** | Brak | Pogoda teraz i w najbliższych godzinach, z psem ubranym stosownie do temperatury |
@@ -24,7 +24,6 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 | **Kości** | Brak | Jedna lub dwie kości, moneta albo liczba od 1 do 100 |
 | **Przyciski** | Jeden stały układ | Dwa układy: `default`, jak w głównym projekcie, i `ptyskju-variation` |
 | **Położenie ekranu** | Poziomo, na dwa sposoby | Także [pionowo](#pionowo-na-biurku), z osobnym układem każdej tarczy i aplikacji |
-| **Strona parowania** | Pyta też o budzik, cel kroków, język, zegar i położenie | Pyta tylko o sieć, reszta jest na stronie ustawień |
 | **Tarcze i motywy** | Dziewięć tarcz, osiem motywów | Dwie dodatkowe tarcze, Podwójna konsola i Systemy, oraz motyw LCARS dla wszystkich tarcz, które używają motywu |
 
 ## Instalacja
@@ -100,12 +99,12 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 ## Chromecast
 ![Ekran Chromecast](docs/img/chromecast.png)
 
-Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplikacji, z której to uruchomiono: start/pauza, 10 sekund wstecz, 30 sekund naprzód i zakończenie castingu. Ostatni przycisk wybiera inne urządzenie.
+Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplikacji, z której to uruchomiono: start/pauza, 10 sekund wstecz, 30 sekund naprzód i zakończenie przesyłania. Ostatni przycisk wybiera inne urządzenie.
 
 - Zegarek musi być połączony z tą samą siecią Wi-Fi co Chromecast.
 - Z jedynym urządzeniem łączy się sam. Jeśli jest ich więcej, wybierasz jedno; następnym razem zegarek od razu połączy się z nim.
 - Szary przycisk jest chwilowo niedostępny: nic nie jest odtwarzane albo aplikacja na to nie pozwala. Przewijanie nie działa przy większości transmisji na żywo.
-- **Zakończ casting** zamyka aplikację na Chromecaście.
+- **Zakończ przesył** zamyka aplikację na Chromecaście.
 - Pierwsze połączenie trwa kilka sekund. Potem zegarek pamięta router i Chromecasta i nie musi ich już szukać.
 - Po 45 sekundach bez naciśnięcia przycisku ekran gaśnie, ale połączenie trwa do 10 minut od ostatniego naciśnięcia, także po powrocie do zegara. Naciśnij przycisk lub obróć nadgarstek, aby kontynuować. Zużywa to więcej baterii. Ekrany, które potrzebują radia, np. Skan Wi-Fi, przerywają połączenie.
 - Przez godzinę od użycia połączonego Chromecasta zegarek łączy się z nim zawczasu, gdy go wybudzisz. Nieudana próba nie uruchamia tej godziny, a jeśli łączenie zawczasu się nie powiedzie, ustaje do następnego użycia Chromecasta.

@@ -16,7 +16,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 
 | | Main project | This version |
 |---|---|---|
-| **Settings** | On the watch, plus a few on the Wi-Fi pairing page | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
+| **Settings** | On the watch | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
 | **Menu and watch faces** | All functions and faces always shown | Turn off the functions and faces you don't use |
 | **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
 | **Weather** | Not available | The weather now and in the next hours, with a dog that dresses for it |
@@ -24,7 +24,6 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
 | **Screen position** | Sideways, either way round | Also [upright](#upright-on-your-desk), with its own layout for every face and app |
-| **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
 | **Watch faces and themes** | Nine faces, eight themes | Two more faces, Twin console and Systems, and an LCARS theme for all faces that follow the theme |
 
 ## Install
