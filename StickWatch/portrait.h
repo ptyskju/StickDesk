@@ -114,7 +114,7 @@ static void p_track(Cv& c,const Ui& u){ char b[40]; if(!u.trackFound){ hdr(c,u,I
   const uint32_t ink=on(CRED); c.fillScreen(K(c,CRED)); static const uint8_t rr[5]={46,44,32,29,16}; for(int i=0;i<5;i++) c.fillSmoothCircle(PC,56,rr[i],K(c,i%2?CRED:ink));
   T(c,PC,130,TR("Een tag reist","A tag is","Śledzi Cię"),F20,ink,C_); T(c,PC,152,TR("met je mee","following you","tracker"),F20,ink,C_); trackSeen(b,u); Tfit(c,PC,178,b,PT,{&F18,&F16},ink,C_); Tfit(c,PC,196,u.trackKind,PT,{&F18,&F16},ink,C_);
   R(c,0,208,PW,32,BG); Tfit(c,PC,230,u.busy?TR("zoeken…","searching…","szukam…"):TR("KEY1: zoek hem","KEY1: find it","KEY1: znajdź go"),PT,{&F20,&F18},CRED,C_); }
-static void p_remote(Cv& c,const Ui& u){ hdr(c,u,I_REMOTE,th->m[2]); char b[32]; sprintf(b,TR("Tv %s","TV: %s","TV: %s"),u.tvName?u.tvName:""); if(u.irFlash) T(c,PX,52,TR("verstuurd","sent","wysłano"),F20,OK); else Tfit(c,PX,52,b,PT,{&F20,&F18},FG);
+static void p_remote(Cv& c,const Ui& u){ hdr(c,u,I_REMOTE,th->m[2]); char b[32]; sprintf(b,TR("Tv: %s","TV: %s","TV: %s"),u.tvName?u.tvName:""); if(u.irFlash) T(c,PX,52,TR("verstuurd","sent","wysłano"),F20,OK); else Tfit(c,PX,52,b,PT,{&F20,&F18},FG);
   for(int i=0;i<6;i++){ int x=PX+i%2*61,y=61+i/2*60; bool s=i==u.fn; uint32_t f=s?on(PNK):FG; c.fillSmoothRoundRect(x,y,58,57,7,K(c,s?PNK:BTN)); I(c,x+16,y+8,(Ico)(I_POWER+i),IC25,f); T(c,x+29,y+50,FN[i],F16,f,C_); if(i<5&&(u.learned>>i&1)) c.fillSmoothCircle(x+50,y+8,3,K(c,s?on(PNK):OK)); } }
 #if SW_GTV
 static void p_gtv(Cv& c,const Ui& u){ hdr(c,u,I_GTV,th->m[2]);

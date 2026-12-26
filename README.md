@@ -10,7 +10,7 @@ This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatc
 
 ![The eleven watch faces](docs/img/faces.gif)
 
-## Changes from main project
+## Changes from the main project
 
 Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1.1.0:
 
@@ -183,7 +183,7 @@ While the watch is awake:
 | `default` | restarts the watch | off | 2 seconds: download mode |
 | `ptyskju-variation` | back one screen | | 3 seconds, then release: off |
 
-In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, press is back too, a **double press** turns the watch off, and holding does nothing.
+In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a press also goes back, a **double press** turns the watch off, and holding does nothing.
 
 While the watch is asleep or off, both sets are the same, except for holding:
 

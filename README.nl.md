@@ -20,8 +20,8 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | **Menu en wijzerplaten** | Altijd alles | Zet functies en wijzerplaten uit die je niet gebruikt |
 | **Weer** | Niet aanwezig | Het weer nu en de komende uren, met een hond die zich erop kleedt |
 | **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
-| **Dobbelen** | Niet aanwezig | Een of twee dobbelstenen, een munt of een getal van 1 tot 100 |
-| **Knoppen** | Een vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
+| **Dobbelen** | Niet aanwezig | Eén of twee dobbelstenen, een munt of een getal van 1 tot 100 |
+| **Knoppen** | Eén vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
 | **Stand van het scherm** | Liggend, op twee manieren | Ook [rechtop](#rechtop-op-je-bureau), met een eigen indeling voor elke wijzerplaat en app |
 | **Koppelpagina** | Vraagt ook wekker, stappendoel, taal, klok en plaats | Vraagt alleen het netwerk, de rest staat op de instellingenpagina |
 | **Wijzerplaten en thema's** | Negen wijzerplaten, acht thema's | Twee extra wijzerplaten, Dubbele console en Systemen, en een LCARS-thema voor alle wijzerplaten die het thema volgen |
@@ -37,7 +37,7 @@ Dit is een fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickW
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Wordt de StickS3 niet gevonden? Maak hem bij de knoppenset `ptyskju-variation` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die set zet de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `default` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als het horloge uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan een keer kort op de aan/uit-knop.
+Wordt de StickS3 niet gevonden? Maak hem bij de knoppenset `ptyskju-variation` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die set zet de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `default` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als het horloge uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan één keer kort op de aan/uit-knop.
 
 ## Eerste keer starten
 1. Scan de QR-code op het horloge met je telefoon.
@@ -54,7 +54,7 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 
 - Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, je stappendoel en je plaats voor zonsopkomst en -ondergang. Wijzigingen gelden meteen.
 - **Uiterlijk:** de pagina en alle voorbeelden krijgen de kleuren van het gekozen thema.
-- **Wijzerplaten:** tik op een plaatje om die wijzerplaat nu te tonen. Zet er een uit en het horloge slaat hem over bij het wisselen. Er blijft er altijd minstens één aan.
+- **Wijzerplaten:** tik op een plaatje om die wijzerplaat nu te tonen. Zet er één uit en het horloge slaat hem over bij het wisselen. Er blijft er altijd minstens één aan.
 - **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op het horloge; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de drie Pomodoro-keuzes en de controle op trackers, die doorloopt als je de app Trackers uitzet.
 - **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet het horloge. Zonder internet, zoals vaak op het wifi van het horloge zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon. Staat het scherm rechtop, dan staan de voorbeelden en de tekening van de knoppen dat ook.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
@@ -72,13 +72,13 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 **`ptyskju-variation`**
 - **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Lang indrukken doet niets.
 - **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Dobbelen: volgende keuze. Trackers: tag negeren.
-- **Aan/uit-knop** gaat een scherm terug. Houd hem 3 seconden vast en laat los om het horloge uit te zetten.
+- **Aan/uit-knop** gaat één scherm terug. Houd hem 3 seconden vast en laat los om het horloge uit te zetten.
 
 **`default`** werkt zoals het hoofdproject. De aan/uit-knop herstart dan het horloge, dubbel drukken zet het uit en 2 seconden vasthouden start de downloadstand.
 
 | Waar | KEY1 | Lang KEY1 | KEY2 |
 |---|---|---|---|
-| Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: sneltoets, of zonder sneltoets een ander lettertype) |
+| Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: sneltoets, of zonder sneltoets de volgende cijferstijl) |
 | Menu | openen | openen | volgende |
 | Lijsten | volgende regel | details (wifi) | terug |
 | Infrarood | versturen | terug | volgende functie |
@@ -102,7 +102,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: start/pauze, 10 seconden terug, 30 seconden verder en stoppen met casten. Met de laatste knop kies je een ander apparaat.
 
 - Het horloge moet gekoppeld zijn met hetzelfde wifi-netwerk als de Chromecast.
-- Bij een enkel apparaat verbindt het vanzelf. Zijn er meer, dan kies je er een; de volgende keer gaat het horloge daar meteen naartoe.
+- Bij één enkel apparaat verbindt het vanzelf. Zijn er meer, dan kies je er één; de volgende keer gaat het horloge daar meteen naartoe.
 - Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
 - **Stop casten** sluit de app op de Chromecast.
 - De eerste keer verbinden duurt een paar seconden. Daarna onthoudt het horloge je router en de Chromecast, en hoeft het die niet meer te zoeken.
@@ -139,7 +139,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ![Dobbelen, met twee stenen](docs/img/dice.png)
 
 - **KEY1** gooit. De uitslag is helder; tijdens het rollen en voor de eerste worp is hij gedimd.
-- **Lang KEY1** (`ptyskju-variation`: **KEY2**) kiest de volgende: een steen, twee stenen, munt (K is kop, M is munt) of een getal van 1 tot 100.
+- **Lang KEY1** (`ptyskju-variation`: **KEY2**) kiest de volgende: één steen, twee stenen, munt (K is kop, M is munt) of een getal van 1 tot 100.
 - Het horloge onthoudt je keuze en de laatste uitslag tot het herstart of uitgaat.
 
 ## Uiterlijk
@@ -165,7 +165,7 @@ Zet **Instellingen, Scherm draaien** op 90° of 270°, op het horloge of in je b
 - Pols optillen draait mee. Rechtop is dat nog niet op een pols geprobeerd.
 
 ## Dragen
-- Schijnt de infrarood-led tegen je arm? Draai de StickS3 om in de houder en zet **Scherm draaien** van 0° op 180°, of terug. Pols optillen draait dan mee en werkt alleen als het scherm rechtop staat.
+- Schijnt de infrarood-led tegen je arm? Draai de StickS3 om in de houder en zet **Scherm draaien** van 0° op 180°, of terug. Pols optillen draait dan mee en werkt alleen als het beeld niet ondersteboven staat.
 - **Pols optillen** heeft drie standen: normaal, gevoelig en extra (standaard). Met Nachtrust aan staat het 's nachts uit, net als trackerscans en het verversen van het weer. Kies een lagere stand als het horloge te vaak aangaat.
 - **Stappen** tellen vanaf ongeveer 8 stappen achter elkaar, ook als het horloge slaapt.
 
