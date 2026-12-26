@@ -2,7 +2,7 @@
 
 # StickWatch Ptyskju version
 
-A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist or standing upright on your desk. Eleven watch faces, nine colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote and more, in English, Dutch and Polish.
+A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist or standing upright on your desk. Eleven watch faces, nine colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote, the weather and more, in English, Dutch and Polish.
 
 [Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
 
@@ -19,6 +19,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Settings** | On the watch, plus a few on the Wi-Fi pairing page | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
 | **Menu and watch faces** | All functions and faces always shown | Turn off the functions and faces you don't use |
 | **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
+| **Weather** | Not available | The weather now and in the next hours, with a dog that dresses for it |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
 | **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
@@ -75,10 +76,11 @@ esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0
 
 On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
 
-- Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise and sunset and the three Pomodoro presets. Changes are saved and applied right away.
+- Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the three Pomodoro presets. Changes are saved and applied right away.
 - **Look:** the page and all previews take the colours of the theme you choose.
 - **Watch faces:** tap a picture to show that face now. Switch a face off and the watch skips it when you go to the next one. At least one stays on.
 - **Apps:** turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
+- **Weather** needs your location, at the bottom of the page: latitude and longitude, for example `52.1, 5.3`. See [Weather](#weather).
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
 
@@ -103,6 +105,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **Chromecast** | Play, pause, skip and stop whatever is being cast, over Wi-Fi. See [Chromecast](#chromecast) |
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
+| **Weather** | The weather now and in the next hours, over Wi-Fi. See [Weather](#weather) |
 | **Pomodoro** | Work and break timer with three presets of your own |
 | **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
 | **Steps, Stopwatch, Timer, Alarm, Battery** | The everyday things |
@@ -140,6 +143,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 | Chromecast | send, choose device | next button, next device |
 | Learn | | next button |
 | Memo | record / stop | play |
+| Weather | update now | |
 | Stopwatch | start / stop | lap / reset |
 | Timer | start / pause | other time, while it is not running |
 | Pomodoro | start / stop | next preset, while it is not running |
@@ -163,6 +167,7 @@ The same as the main project, including the power button.
 | Chromecast | send, choose device | back | next button, next device |
 | Learn | next button | next button | back |
 | Memo | record / stop | play | back |
+| Weather | update now | update now | back |
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
 | Pomodoro | start / stop | next preset | back |
@@ -208,6 +213,21 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - Tested on a real Chromecast.
 - For the home button, arrows and volume on a Google TV, use **Google TV** in the menu, which works over Bluetooth. The two take turns: opening Google TV ends the Chromecast connection.
 
+## Weather
+
+![Weather screens at different temperatures, sideways and upright](docs/img/weather-screens.png)
+
+- **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, enter your latitude and longitude. The rough location the watch takes from your phone's time zone isn't used for the weather.
+- The background colour follows the temperature, in eight steps from below −10 °C to 30 °C and above. Every theme has its own colours; Mono stays black.
+- The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
+- The bar shows today's highest and lowest temperature. At the bottom are the next hours, each in its own colour.
+- The watch updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
+- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app always updates right away.
+- Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, the watch tries less and less often, down to every 2 hours, until you open the app.
+- Turn the app off in the menu and the updates stop too, unless it is your shortcut.
+- Choose °C or °F under **Settings, Temperature**. **Motion** also decides whether the dog walks.
+- The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). The watch sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
+
 ## Pomodoro
 
 ![The Pomodoro timer](docs/img/pomodoro-timeline.png)
@@ -247,7 +267,7 @@ Set **Settings, Rotate screen** to 90° or 270°, on the watch or in your browse
 
 - **Tested on** one StickS3, with a Samsung UE47ES7200 (infrared, up to about 3 m), an LG TV (infrared), a Google TV and a Chromecast. The other TV brands use known codes but have not been tried.
 - **Wearing it:** if the infrared LED points at your arm, turn the StickS3 around in its holder and change **Rotate screen** from 0° to 180°, or back. This also turns raise to wake, which only works when the screen is the right way up.
-- **Raise to wake** has three levels: normal, sensitive and extra (the default). It is off at night while Night mode is on. Choose a lower level if it wakes too often.
+- **Raise to wake** has three levels: normal, sensitive and extra (the default). It is off at night while Night mode is on, like tracker scans and weather updates. Choose a lower level if it wakes too often.
 - **Steps** are counted from about 8 steps in a row, also while the watch sleeps.
 - **Infrared:** point the side with the IR LED at the TV. Changing the TV brand in Settings sends that brand's power code right away, so you can see whether it matches.
 - **Tracker warnings** can miss a tag or be wrong. Don't rely on them alone for your safety.

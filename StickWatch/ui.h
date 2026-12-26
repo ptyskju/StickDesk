@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.2.8"
+#define SW_VERSION "1.3.0"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -24,10 +24,10 @@ extern uint8_t gLang;
 #define SW_BUILD (SW_GTV&&SW_CAST?"":SW_GTV?" · Google TV":SW_CAST?" · Chromecast":"")
 
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
-                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_BOOT };
+                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 17, SET_NEW = 5, SET_COUNT = 16 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
-enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_LANG, SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };
+enum { MENU_COUNT = 18, SET_NEW = 5, SET_COUNT = 17 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
+enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_TEMP, SET_LANG, SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };
 static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_DEFAULT, KEYS_PTYSKJU, KEYS_COUNT };       // knoppensets: zoals het oorspronkelijke project, of KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
@@ -41,11 +41,18 @@ struct Dev  { char name[24]; char kind[26]; int8_t rssi; bool warn; };
 enum { CS_WIFI, CS_SEARCH, CS_LIST, CS_CONNECT, CS_ON, CS_NOWIFI, CS_NONE, CS_LOST };   // stand van het scherm Chromecast; vanaf CS_NOWIFI is het mislukt
 enum { CAST_LIST = 12 };
 
+// Het weer. Temperaturen in tienden °C; het scherm rekent om.
+enum : uint8_t { WX_CLEAR, WX_PARTLY, WX_CLOUDY, WX_FOG, WX_DRIZZLE, WX_RAIN, WX_SNOW, WX_STORM, WX_NIGHT = 16 };   // WX_NIGHT komt erbij als het donker is
+enum : uint8_t { WXS_OK, WXS_PLACE, WXS_PAIR, WXS_WAIT, WXS_FAIL };   // te zien: het weer, geen plaats ingevuld, geen wifi gekoppeld, bezig, mislukt
+enum : uint8_t { LOC_NONE, LOC_GUESS, LOC_OWN };         // de plaats: geen, geraden uit de tijdzone bij het koppelen, of zelf ingevuld. Het weer gebruikt alleen de laatste
+enum { WX_STRIP = 6 };                                   // uren in de strook
+struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; uint8_t atH, atM; };   // old: niet meer bijgewerkt sinds atH:atM
+
 struct Ui {
   tm now; bool timeOk, h12, trackOn;
   uint8_t bat; bool charging; float daysLeft; float mAhScreen, mAhRadio, mAhSleep;
   uint32_t steps, goal; uint16_t hist[24];
-  uint8_t face, menu, theme, font, bg; uint16_t hide; uint32_t ms;   // ms: tijd voor de animaties, 0 = stilstaand
+  uint8_t face, menu, theme, font, bg; uint32_t hide; uint32_t ms;   // ms: tijd voor de animaties, 0 = stilstaand
   // wifi
   Net nets[24]; uint8_t netCount, sel; bool busy; int8_t pmf;      // pmf: -1 onbekend, 0 uit, 1 optioneel, 2 verplicht
   uint8_t chanLoad[13], chanAps[13]; int8_t myChan; uint8_t chanNow, chanBest;
@@ -70,6 +77,8 @@ struct Ui {
   uint32_t pomoLeft, pomoTotal; bool pomoRun, pomoBrk; uint8_t pomoSel; Pomo pomo;
   // dobbelen: munt is 1 kop, 2 munt; diceTurn is de cosinus van de draaiende munt, onder nul zie je de andere kant
   uint8_t dice, diceVal[2]; bool diceLit; float diceTurn;
+  // weer
+  WxNow wx; uint8_t wxState; bool wxBusy, fahr;
   // instellingen
   uint8_t keys, setSel; const char* setVal[SET_COUNT];
   // koppelen
@@ -81,8 +90,8 @@ typedef lgfx::LGFX_Sprite Cv;
 enum { THEME_COUNT = 9, THEME_RED = 6 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
 const char* themeName(int i); const char* fontName(int i); int fontCount(); const char* faceName(int i);
 const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op het horloge en op de webpagina
-enum { MENU_GTV = 5, MENU_CAST = 6, MENU_MISSING = (SW_GTV ? 0 : 1 << MENU_GTV) | (SW_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
-int menuStep(uint16_t hide, int from, int dir);   // volgend (1) of vorig (-1) zichtbaar menu-item
+enum { MENU_GTV = 5, MENU_CAST = 6, MENU_WEATHER = 10, MENU_MISSING = (SW_GTV ? 0 : 1 << MENU_GTV) | (SW_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
+int menuStep(uint32_t hide, int from, int dir);   // volgend (1) of vorig (-1) zichtbaar menu-item
 enum { FACE_ALL = (1 << FACE_COUNT) - 1 };         // alle wijzerplaten verborgen: mag niet
 int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerplaat; from als er geen andere is
 enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
