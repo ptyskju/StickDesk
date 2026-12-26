@@ -65,10 +65,11 @@ def previews():   # the height of each file shows how many pictures it holds, se
     folder = ROOT / "docs/previews" / re.search(r"PREV=(\d+)", (ROOT / "web/settings.html").read_text())[1]
     for lang in ("en", "nl", "pl"):
         for theme in range(int(re.search(r"THEME_COUNT = (\d+)", ui)[1])):
-            file = folder / f"{lang}-{theme}.webp"
-            head = file.read_bytes()[:25] if file.exists() else b""
-            if head[12:16] != b"VP8L" or (int.from_bytes(head[21:25], "little") >> 14 & 0x3FFF) + 1 != (faces + apps) * 135:
-                sys.exit(f"{file.relative_to(ROOT)} does not fit the watch faces and apps: raise PREV in web/settings.html and run python3 tools/preview.py")
+            for name, height in ("", 135), ("-tall", 240):
+                file = folder / f"{lang}-{theme}{name}.webp"
+                head = file.read_bytes()[:25] if file.exists() else b""
+                if head[12:16] != b"VP8L" or (int.from_bytes(head[21:25], "little") >> 14 & 0x3FFF) + 1 != (faces + apps) * height:
+                    sys.exit(f"{file.relative_to(ROOT)} does not fit the watch faces and apps: raise PREV in web/settings.html and run python3 tools/preview.py")
     print("the previews are complete")
 
 

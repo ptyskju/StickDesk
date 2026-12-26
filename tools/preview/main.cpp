@@ -1,5 +1,5 @@
 // Draws every watch face and every app with the watch's own code (StickWatch/ui.cpp) and writes the raw pixels to stdout.
-//   render LANGUAGE THEME      one 240 x 135 RGB picture per face, then one per menu item except Settings
+//   render LANGUAGE THEME WIDTH HEIGHT      one RGB picture per face, then one per menu item except Settings; 240 x 135 or, with the screen turned upright, 135 x 240
 #include "ui.h"
 #include "unpack.h"
 #include <stdio.h>
@@ -18,13 +18,13 @@ static Ui u;
 static void net(int i, const char* s, int rssi, int ch, int auth) { strcpy(u.nets[i].ssid, s); u.nets[i].rssi = rssi; u.nets[i].ch = ch; u.nets[i].auth = auth; }
 static void dev(int i, const char* n, const char* k, int rssi) { strcpy(u.devs[i].name, n); strcpy(u.devs[i].kind, k); u.devs[i].rssi = rssi; }
 
-static void demo() {   // made-up values, the same moment as the pictures in docs/img
+static void demo(bool tall) {   // made-up values, the same moment as the pictures in docs/img
   u.now.tm_hour = 16; u.now.tm_min = 51; u.now.tm_sec = 36; u.now.tm_wday = 2; u.now.tm_mday = 22; u.now.tm_mon = 11; u.now.tm_year = 126;
   u.timeOk = u.trackOn = true; u.bat = 82; u.daysLeft = 19; u.mAhScreen = 4.4f; u.mAhRadio = 2.6f; u.mAhSleep = 2.1f;
   u.steps = 6482; u.goal = 8000; u.sunriseMin = 527; u.sunsetMin = 992;
   static const uint16_t hist[] = {0, 0, 0, 0, 0, 0, 120, 640, 910, 260, 180, 420, 1150, 380, 240, 610, 1572}; memcpy(u.hist, hist, sizeof hist);
-  net(0, TR("Thuis", "Home", "Dom"), -47, 6, 5); net(1, "Library", -63, 1, 3); net(2, "Coffee bar", -71, 11, 3); u.netCount = 3;
-  dev(0, TR("Koptelefoon", "Headphones", "Słuchawki"), "Audio", -52); dev(1, TR("Fietslamp", "Bike light", "Lampka rowerowa"), "Bluetooth LE", -68); dev(2, "Thermometer", TR("Sensor", "Sensor", "Czujnik"), -80); u.devCount = 3;
+  net(0, TR("Thuis", "Home", "Dom"), -47, 6, 5); net(1, "Library", -63, 1, 3); net(2, "Coffee bar", -71, 11, 3); net(3, "Guest", -76, 11, 0); net(4, "Office", -83, 1, 6); u.netCount = tall ? 5 : 3;   // the upright screen has room for more
+  dev(0, TR("Koptelefoon", "Headphones", "Słuchawki"), "Audio", -52); dev(1, TR("Fietslamp", "Bike light", "Lampka rowerowa"), "Bluetooth LE", -68); dev(2, "Thermometer", TR("Sensor", "Sensor", "Czujnik"), -80); dev(3, TR("Toetsenbord", "Keyboard", "Klawiatura"), "Bluetooth LE", -84); dev(4, TR("Weegschaal", "Scale", "Waga"), "Bluetooth LE", -91); u.devCount = tall ? 5 : 3;
   static const uint8_t load[13] = {38, 30, 14, 9, 28, 62, 34, 12, 8, 22, 47, 25, 6}, aps[13] = {4, 0, 0, 0, 0, 6, 0, 0, 0, 0, 3, 0, 0}; memcpy(u.chanLoad, load, 13); memcpy(u.chanAps, aps, 13); u.myChan = 6; u.chanBest = 10;
   u.guardCh = 6; u.guardSecs = 72;
   u.tvName = "Samsung"; u.fn = 1; u.gfn = 1; u.gtvState = 2;
@@ -40,13 +40,14 @@ static void demo() {   // made-up values, the same moment as the pictures in doc
 int main(int n, char** a) {
   static const Screen APPS[] = {S_WIFI, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_GTV, S_CAST, S_REMOTE, S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_POMO, S_DICE, S_BATT};   // the order of the menu
   static_assert(sizeof APPS / sizeof *APPS == MENU_COUNT - 1, "add the new menu item here");
-  if (n != 3) return 1;
-  gLang = atoi(a[1]); demo(); u.theme = atoi(a[2]); if (u.theme >= THEME_COUNT) return 2;
-  Cv c; c.setColorDepth(16); if (!c.createSprite(240, 135)) return 1;
+  if (n != 5) return 1;
+  const int w = atoi(a[3]), h = atoi(a[4]);
+  gLang = atoi(a[1]); demo(h > w); u.theme = atoi(a[2]); if (u.theme >= THEME_COUNT) return 2;
+  Cv c; c.setColorDepth(16); if (!c.createSprite(w, h)) return 1;
   uiInit();
   static lgfx::rgb888_t row[240];
   for (int i = 0; i < FACE_COUNT + MENU_COUNT - 1; i++) {
     u.face = i; uiDraw(c, i < FACE_COUNT ? S_FACE : APPS[i - FACE_COUNT], u);
-    for (int y = 0; y < 135; y++) { c.readRect(0, y, 240, 1, row); for (auto& p : row) { putchar(p.r); putchar(p.g); putchar(p.b); } }
+    for (int y = 0; y < h; y++) { c.readRect(0, y, w, 1, row); for (int x = 0; x < w; x++) { putchar(row[x].r); putchar(row[x].g); putchar(row[x].b); } }
   }
 }

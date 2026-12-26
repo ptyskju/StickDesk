@@ -2,7 +2,7 @@
 
 # StickWatch Ptyskju version
 
-Smartwatch na **M5Stack StickS3**, noszony poziomo na nadgarstku. Jedenaście tarcz, dziewięć motywów kolorystycznych, ruchome tła, defensywne narzędzia Wi-Fi i Bluetooth, pilot do telewizora i nie tylko. Po polsku, angielsku i niderlandzku.
+Smartwatch na **M5Stack StickS3**, noszony poziomo na nadgarstku albo ustawiony pionowo na biurku. Jedenaście tarcz, dziewięć motywów kolorystycznych, ruchome tła, defensywne narzędzia Wi-Fi i Bluetooth, pilot do telewizora i nie tylko. Po polsku, angielsku i niderlandzku.
 
 [English](README.md) · [Nederlands](README.nl.md)
 
@@ -21,6 +21,7 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 | **Pomodoro** | Brak | Minutnik pracy i przerw z trzema opcjami, które zmieniasz w przeglądarce |
 | **Kości** | Brak | Jedna lub dwie kości, moneta albo liczba od 1 do 100 |
 | **Przyciski** | Jeden stały układ | Dwa układy: `default`, jak w głównym projekcie, i `ptyskju-variation` |
+| **Położenie ekranu** | Poziomo, na dwa sposoby | Także [pionowo](#pionowo-na-biurku), z osobnym układem każdej tarczy i aplikacji |
 | **Strona parowania** | Pyta też o budzik, cel kroków, język, zegar i położenie | Pyta tylko o sieć, reszta jest na stronie ustawień |
 | **Tarcze i motywy** | Dziewięć tarcz, osiem motywów | Dwie dodatkowe tarcze, Podwójna konsola i Systemy, oraz motyw LCARS dla wszystkich tarcz, które używają motywu |
 | **Budowanie oprogramowania** | Ręcznie | Przez GitHub Actions, które publikują też stronę instalacyjną |
@@ -60,7 +61,7 @@ Na zegarku otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze
 - **Wygląd:** strona i wszystkie podglądy przyjmują kolory wybranego motywu.
 - **Tarcze:** dotknij obrazka, aby od razu pokazać tę tarczę. Wyłączoną tarczę zegarek pomija przy przełączaniu. Co najmniej jedna zawsze zostaje włączona.
 - **Aplikacje:** wyłącz funkcje, których nie używasz. Znikną z menu na zegarku; same Ustawienia zostają zawsze. Ustawienia danej aplikacji są tuż pod nią: marka TV, cel kroków, trzy opcje Pomodoro i kontrola trackerów w tle, która działa dalej także po wyłączeniu aplikacji Trackery.
-- **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie zegarek. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego zegarka, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie.
+- **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie zegarek. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego zegarka, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie. Gdy ekran jest ustawiony pionowo, podglądy i rysunek przycisków też są pionowe.
 - Strona działa, dopóki na zegarku jest otwarty ekran parowania. Zamyka się on 5 minut po ostatniej zmianie.
 
 **Przez własne Wi-Fi:** gdy zegarek jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1. W wierszu pojawi się adres IP zegarka; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym wierszu jeszcze raz.
@@ -69,7 +70,7 @@ Na zegarku otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze
 - Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Zapisanych sieci i haseł nie da się tam zobaczyć ani zmienić.
 
 ## Przyciski
-KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, KEY2 jest po prawej, a przycisk zasilania po lewej. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W obu układach **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara, chyba że wybierzesz skrót.
+KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W obu układach **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara, chyba że wybierzesz skrót.
 
 **Skrót:** w obu układach **przytrzymanie KEY2** może otwierać z dowolnego ekranu wybraną aplikację. Przytrzymaj ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; zegarek pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu.
 
@@ -121,7 +122,7 @@ Tylko w wersji Chromecast. Steruje przez Wi-Fi tym, co jest przesyłane, niezale
 - **KEY1** uruchamia i zatrzymuje. Po zatrzymaniu odliczanie rusza od tego samego miejsca.
 - **Przytrzymanie KEY1** (`ptyskju-variation`: **KEY2**, gdy odliczanie stoi) wybiera następną opcję: 25/5, 50/10 lub 90/15 minut pracy i przerwy. Czas zaczyna się wtedy od nowa.
 - **KEY2** (`ptyskju-variation`: przycisk zasilania) wraca do menu.
-- Przerwa zaczyna się sama. Po przerwie zegarek czeka na KEY1. Pasek pokazuje po lewej pracę, a po prawej przerwę.
+- Przerwa zaczyna się sama. Po przerwie zegarek czeka na KEY1. Ramka wokół czasu wypełnia się od góry zgodnie z ruchem wskazówek zegara: najpierw praca, potem przerwa w osobnym kolorze.
 - Trzy opcje zmienisz na stronie ustawień w części **Aplikacje**, Pomodoro: od 1 do 99 minut.
 
 ## Kości
@@ -139,8 +140,23 @@ Tylko w wersji Chromecast. Steruje przez Wi-Fi tym, co jest przesyłane, niezale
 - **Animacja** działa tylko przy włączonym ekranie i zużywa nieco więcej baterii. Możesz ją wyłączyć albo zezwolić na nią tylko przy ładowaniu. Poniżej 20% zatrzymuje się sama.
 - **Czerwień nocą** zmienia ekran na czerwony od 23 do 7. Jeśli w nocy wybierzesz inny motyw, wyłączy się do następnej nocy.
 
+## Pionowo na biurku
+![Dwanaście pionowych ekranów: tarcze, menu i aplikacje](docs/img/upright.png)
+
+Ustaw **Ustawienia, Obrót ekranu** na 90° lub 270°, na zegarku albo w przeglądarce. Każda tarcza, menu i każda aplikacja mają wtedy własny układ pionowy. Przyciski działają tak samo jak wcześniej:
+
+| Obrót ekranu | KEY1 | KEY2 | Zasilanie |
+|---|---|---|---|
+| **0°** poziomo | na prawo od ekranu | na górze | na dole |
+| **90°** pionowo | nad ekranem | po lewej | po prawej |
+| **180°** poziomo | na lewo od ekranu | na dole | na górze |
+| **270°** pionowo | pod ekranem | po prawej | po lewej |
+
+- Przy zasilaniu z USB zegar pozostaje włączony, a po minucie bez naciśnięcia przycisku przygasa. Na baterii ekran wyłącza się jak zwykle.
+- Budzenie gestem też się obraca. W pionie nikt go jeszcze nie sprawdził na nadgarstku.
+
 ## Noszenie
-- Dioda podczerwieni świeci Ci w rękę? Odwróć StickS3 w uchwycie i przestaw **Obrót ekranu**. Budzenie gestem obraca się razem z nim i działa tylko wtedy, gdy obraz jest ustawiony prosto.
+- Dioda podczerwieni świeci Ci w rękę? Odwróć StickS3 w uchwycie i zmień **Obrót ekranu** z 0° na 180° lub z powrotem. Budzenie gestem obraca się razem z nim i działa tylko wtedy, gdy obraz jest ustawiony prosto.
 - **Budzenie gestem** ma trzy poziomy: normalne, czułe i maks. (domyślny). Gdy włączony jest Tryb nocny, w nocy nie działa. Wybierz niższy poziom, jeśli zegarek włącza się zbyt często.
 - **Kroki** są liczone od około 8 kroków z rzędu, także gdy zegarek śpi.
 
