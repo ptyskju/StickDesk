@@ -6,6 +6,7 @@ Spelling and wording fixes.
 - Dutch settings page and manual: "één" has its accents where it means the number.
 - Dutch manual: corrected when raise to wake works, and what holding KEY2 does on the clock without a shortcut.
 - Dutch and Polish manuals: added the missing Chromecast row to the comparison with the main project.
+- New screens in the pictures: Systems, Pomodoro and the weather dog on the banner, and Systems on the install page and the link preview.
 - English manual and install page: small grammar fixes.
 
 ## 1.3.0 (26 December 2026)
