@@ -100,12 +100,12 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 ## Chromecast
 ![Ekran Chromecast](docs/img/chromecast.png)
 
-Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplikacji, z której to uruchomiono: start/pauza, 10 sekund wstecz, 30 sekund naprzód i zakończenie castingu. Ostatni przycisk wybiera inne urządzenie.
+Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplikacji, z której to uruchomiono: start/pauza, 10 sekund wstecz, 30 sekund naprzód i zakończenie przesyłania. Ostatni przycisk wybiera inne urządzenie.
 
 - Zegarek musi być połączony z tą samą siecią Wi-Fi co Chromecast.
 - Z jedynym urządzeniem łączy się sam. Jeśli jest ich więcej, wybierasz jedno; następnym razem zegarek od razu połączy się z nim.
 - Szary przycisk jest chwilowo niedostępny: nic nie jest odtwarzane albo aplikacja na to nie pozwala. Przewijanie nie działa przy większości transmisji na żywo.
-- **Zakończ casting** zamyka aplikację na Chromecaście.
+- **Zakończ przesył** zamyka aplikację na Chromecaście.
 - Pierwsze połączenie trwa kilka sekund. Potem zegarek pamięta router i Chromecasta i nie musi ich już szukać.
 - Po 45 sekundach bez naciśnięcia przycisku ekran gaśnie, ale połączenie trwa do 10 minut od ostatniego naciśnięcia, także po powrocie do zegara. Naciśnij przycisk lub obróć nadgarstek, aby kontynuować. Zużywa to więcej baterii. Ekrany, które potrzebują radia, np. Skan Wi-Fi, przerywają połączenie.
 - Przez godzinę od użycia połączonego Chromecasta zegarek łączy się z nim zawczasu, gdy go wybudzisz. Nieudana próba nie uruchamia tej godziny, a jeśli łączenie zawczasu się nie powiedzie, ustaje do następnego użycia Chromecasta.
