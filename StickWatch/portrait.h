@@ -77,9 +77,8 @@ static void p_console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16]
   c.fillSmoothRoundRect(0,176,2*CW,64,16,K(c,th->a1)); R(c,CW,176,CW,64,th->bg); R(c,0,224,16,16,th->a1);   // alleen linksboven rond, net als de hoek erboven
   if(u.timeOk){ Tfit(c,29,195,DAY[u.now.tm_wday%7],25,{&F18,&F16},ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,29,216,b,D23,ink,R_); T(c,29,233,MON[u.now.tm_mon%12],F16,ink,R_); }
   const char* sun; const int v=sunNext(u,sun); char third[16]; const char* name; const bool on3=timerOrAlarm(third,u,name); const char* n[3]={TR("Stappen","Steps","Kroki"),sun,name}; const uint32_t pc[3]={k[3],k[0],k[2]};
-  for(int i=0;i<3;i++){ int y=176+i*22; const int xe=i==2&&!u.timerRun&&u.pomoRun?80:x1;   // de titel Pomo is kort en het woord ernaast lang
-    R(c,CW+3,y,xe-CW-3,20,pc[i]); T(c,CW+5,y+15,n[i],F16,ink);
-    if(!i){ if(u.steps>9999) sprintf(b,"%u",(unsigned)u.steps); else thou(b,u.steps); } else if(i==1) sprintf(b,"%d:%02d",H12(u,v/60),v%60); else strcpy(b,third); Tfit(c,133,y+17,b,xe==x1?36:51,{&F20,&F18,&F16},!i?th->a2:i==2&&!on3?th->mut:th->fg,R_); } }
+  for(int i=0;i<3;i++){ int y=176+i*22; R(c,CW+3,y,x1-CW-3,20,pc[i]); T(c,CW+5,y+15,n[i],F16,ink);
+    if(!i){ if(u.steps>9999) sprintf(b,"%u",(unsigned)u.steps); else thou(b,u.steps); } else if(i==1) sprintf(b,"%d:%02d",H12(u,v/60),v%60); else strcpy(b,third); Tfit(c,133,y+17,b,36,{&F20,&F18,&F16},!i?th->a2:i==2&&!on3?th->mut:th->fg,R_); } }
 static void p_systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16]; const uint32_t ink=th->ia; const uint32_t* k=th->m; digits(c,u,84,112);
   pil(c,84,0,51,34,14,true,k[0]); R(c,84,37,51,34,k[1]); pil(c,84,74,51,34,14,true,k[3]); if(u.timeOk){ T(c,89,24,DAY[u.now.tm_wday%7],F20,ink); sprintf(b,"%d %s",u.now.tm_mday,MON[u.now.tm_mon%12]); Tfit(c,89,60,b,44,{&F20,&F18,&F16},ink); }
   const char* sun; const int v=sunNext(u,sun); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,W(c,b,F20)<30?130:133,97,b,W(c,b,F20)<30?F20:b[4]?F16:F18,ink,R_);   // vijf tekens raken anders de zon

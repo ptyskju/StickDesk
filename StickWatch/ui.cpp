@@ -215,7 +215,7 @@ static void pil(Cv& c,int x,int y,int w,int h,int r,bool rechts,uint32_t v){ c.f
 // Het derde vak van Twin console: eerst een lopende timer, dan een lopende Pomodoro, anders de wekker. Zet de titel in name en de waarde in b; false als er niets aan staat.
 static bool timerOrAlarm(char* b,const Ui& u,const char*& name){
   if(u.timerRun){ name=TR("Timer","Timer","Minutnik"); sprintf(b,"%u:%02u",(unsigned)(u.timerLeft/60),(unsigned)(u.timerLeft%60)); return true; }
-  if(u.pomoRun){ name="Pomo"; strcpy(b,u.pomoBrk?TR("pauze","break","przerwa"):TR("werk","work","praca")); return true; }
+  if(u.pomoRun){ name="Pomo"; strcpy(b,u.pomoBrk?TR("pauze","break","pauza"):TR("werk","work","praca")); return true; }
   name=TR("Wekker","Alarm","Budzik"); if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off","wył.")); return u.alarmOn; }
 static void console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m;
   R(c,0,0,40,24,k[0]); elbow(c,0,27,113,55,40,9,20,10,true,k[1]); R(c,116,73,60,9,k[3]); R(c,179,73,14,9,th->a1); pil(c,196,73,44,9,4,true,k[1]);
