@@ -72,8 +72,8 @@ static void p_woord(Cv& c,const Ui& u){ backdrop(c,u); const Words w=words(u); c
 // Boven de accu en de seconden naast de uren en minuten, onder de datum naast de drie waarden.
 static void p_console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m; const int CW=33,x1=95;
   R(c,0,0,CW,28,batCol(u,k[0])); elbow(c,0,31,84,141,CW,9,20,10,true,k[1]); R(c,87,163,24,9,k[3]); pil(c,114,163,21,9,4,true,th->a1);
-  batTxt(b,u); T(c,u.bat>99?31:30,20,b,F16,ink,R_); sprintf(b,"%02d",u.now.tm_sec); T(c,29,54,b,D23,ink,R_);
-  const bool big=W(c,"88",Zx())<=98&&W(c,"00",Zx())<=98; Fnt& f=big?Zx():Zm(); const int d=(ZH[zf][big?2:1]+1)/2; hhmm(h,m,u); T(c,85,40+d,h,f,th->fg,C_); T(c,85,118+d,m,f,th->fg,C_);
+  batTxt(b,u); T(c,u.bat>99?31:30,20,b,F16,ink,R_); sprintf(b,"%02d",u.now.tm_sec); T(c,29,160,b,D23,ink,R_);
+  const bool px=zf==2; Fnt& f=px?Zb():Zx(); const int x=px?87:84,z=px?42:ZH[zf][2],q=(163-2*z)/3,g=q<16?q:16,y1=(163-g)/2+(px?6:0),y2=y1+g+z; hhmm(h,m,u); T(c,x,y1,h,f,th->fg,C_); T(c,x,y2,m,f,th->fg,C_);   // z: hoogte van de cijfers, g: ruimte ertussen
   c.fillSmoothRoundRect(0,176,2*CW,64,16,K(c,th->a1)); R(c,CW,176,CW,64,th->bg); R(c,0,224,16,16,th->a1);   // alleen linksboven rond, net als de hoek erboven
   if(u.timeOk){ Tfit(c,29,195,DAY[u.now.tm_wday%7],25,{&F18,&F16},ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,29,216,b,D23,ink,R_); T(c,29,233,MON[u.now.tm_mon%12],F16,ink,R_); }
   const char* sun; const int v=sunNext(u,sun); const char* n[3]={TR("Stappen","Steps","Kroki"),sun,TR("Wekker","Alarm","Budzik")}; const uint32_t pc[3]={k[3],k[0],k[2]};
