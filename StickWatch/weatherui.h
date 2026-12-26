@@ -203,6 +203,13 @@ static uint32_t pxCol(char ch){ uint32_t v; switch(ch){
 static void spr(Cv& c,const Spr& s,int x,int y,int32_t one=-1){ const char* p=s.px; for(int j=0;j<s.h;j++) for(int i=0;i<s.w;){ const char ch=p[i+j*s.w]; int n=1; while(i+n<s.w&&p[i+n+j*s.w]==ch) n++; if(ch!='.') R(c,x+i*2,y+j*2,n*2,2,one>=0?(uint32_t)one:pxCol(ch)); i+=n; } }   // twee keer vergroot
 static void walk(Cv& c,int x,int gy,const Ui& u){ const bool f=u.ms/220&1; const int t=cel(u.wx.t),y=gy-54+2*f; spr(c,f?SP_WALK_B:SP_WALK_A,x,y); if(t<0) spr(c,SP_WALK_JACKET,x,y); else if(t<=5) spr(c,SP_WALK_SWEATER,x,y); }   // poten op gy
 
+// Tekstwolkje van de hond na een verzoek om nieuw weer: puntjes zolang het ophalen loopt, dan een vinkje of kruisje. x en gy als bij walk(); de punt wijst naar zijn bek, met gap pixels vanaf x en dus wat lucht ertussen, en gaat met zijn stappen mee. bx, by: linksboven van het wolkje.
+static void say(Cv& c,int x,int gy,int gap,int bx,int by,const Ui& u){ if(!u.wxMark) return; const int tx=x+gap,ty=gy-54+2*(u.ms/220&1)+20; const uint32_t wit=mono()?FG:0xFFFFFF,ink=mono()?BG:0x101418;
+  c.fillTriangle(bx+4,by+15,bx+16,by+22,tx,ty,K(c,wit)); c.fillSmoothRoundRect(bx,by,36,25,9,K(c,wit)); const int m=bx+18,n=by+12;
+  if(u.wxMark==WXM_BUSY){ const int at=u.ms?u.ms/250%3:1; for(int i=0;i<3;i++) c.fillSmoothCircle(m-9+i*9,n,i==at?4:3,K(c,i==at?ink:mix(wit,ink,45))); return; }
+  const uint32_t k=th->one?ink:u.wxMark==WXM_OK?0x1C7340:0xC22733;
+  if(u.wxMark==WXM_OK){ seg(c,m-7,n,m-2,n+5,1.6f,k); seg(c,m-2,n+5,m+7,n-5,1.6f,k); } else { seg(c,m-5,n-5,m+5,n+5,1.6f,k); seg(c,m+5,n-5,m-5,n+5,1.6f,k); } }
+
 // ---- Getallen ------------------------------------------------------------------
 static int deg(const Ui& u,int t){ return u.fahr?(int)lroundf(t*.18f+32):cel(t); }
 static void degTxt(char* b,const Ui& u,int t){ const int v=deg(u,t); sprintf(b,"%s%d°",v<0?"−":"",abs(v)); }
@@ -235,15 +242,15 @@ static void strip(Cv& c,const Ui& u,int x0,int x1,int y,int h,int n){ R(c,x0,y-2
 
 // ---- De schermen -----------------------------------------------------------------
 static void wxText(char* b,size_t n,const Ui& u){ const WxNow& w=u.wx; const char* s; switch(w.c){ case WX_CLEAR: s=w.night?TR("Helder","Clear","Bezchmurnie"):TR("Zonnig","Sunny","Słonecznie"); break; case WX_PARTLY: s=TR("Half bewolkt","Partly cloudy","Trochę chmur"); break; case WX_CLOUDY: s=TR("Bewolkt","Cloudy","Pochmurno"); break; case WX_FOG: s=TR("Mist","Fog","Mgła"); break; case WX_DRIZZLE: s=TR("Lichte regen","Light rain","Lekki deszcz"); break; case WX_RAIN: s=TR("Regen","Rain","Deszcz"); break; case WX_SNOW: s=TR("Sneeuw","Snow","Śnieg"); break; default: s=TR("Onweer","Thunderstorm","Burza"); }
-  if(u.wxBusy) snprintf(b,n,"%s…",s); else if(w.old) snprintf(b,n,"%s · %d:%02d",s,H12(u,w.atH),w.atM); else snprintf(b,n,"%s",s); }   // met de tijd erbij: zo oud zijn de gegevens
+  if(u.wxBusy&&!u.wxMark) snprintf(b,n,"%s…",s); else if(w.old) snprintf(b,n,"%s · %d:%02d",s,H12(u,w.atH),w.atM); else snprintf(b,n,"%s",s); }   // met de tijd erbij: zo oud zijn de gegevens
 static bool wxNone(const Ui& u,const char*& a,const char*& b){ switch(u.wxState){   // nog geen weer om te laten zien
     case WXS_PLACE: a=TR("Waar ben je?","Where are you?","Gdzie jesteś?"); b=TR("Vul je plaats in op de webpagina, via Web","Enter your location on the web page, via Web","Wpisz położenie na stronie, przez Web"); return true;
     case WXS_PAIR: a=TR("Geen wifi","No Wi-Fi","Brak Wi-Fi"); b=TR("Kies Wifi koppelen in de instellingen","Choose Pair Wi-Fi in the settings","Wybierz Połącz z Wi-Fi w ustawieniach"); return true;
     case WXS_WAIT: a=TR("Weer ophalen…","Getting weather…","Pobieram…"); b=TR("een paar seconden","a few seconds","kilka sekund"); return true;
     case WXS_FAIL: a=TR("Niet gelukt","Didn't work","Nie udało się"); b=TR("Druk op KEY1 om het opnieuw te proberen","Press KEY1 to try again","Naciśnij KEY1, aby spróbować ponownie"); return true; default: return false; } }
 static void weather(Cv& c,const Ui& u){ const char *a,*b; char s[40]; if(wxNone(u,a,b)){ rail(c,u,I_WEATHER,th->m[3]); T(c,138,56,a,F25,FG,C_); wrap(c,138,82,b,F18,MUT,187,20,C_,3); return; }
-  const uint32_t ink=wink(tempCol(u.wx.t)); scene(c,u,{38,0,240,96,88}); wxText(s,sizeof s,u); if(W(c,s,F18)<=108) sky(c,u,44,5);   /* geen wolken onder een lange tekst */ Tfit(c,234,21,s,134,{&F20,&F18,&F16},ink,R_); num(c,236,78,deg(u,u.wx.t),Z0M,49,ink,R_); walk(c,42,91,u); strip(c,u,38,240,98,37,6); wxBar(c,u); }
+  const uint32_t ink=wink(tempCol(u.wx.t)); scene(c,u,{38,0,240,96,88}); wxText(s,sizeof s,u); if(W(c,s,F18)<=108) sky(c,u,44,5);   /* geen wolken onder een lange tekst */ Tfit(c,234,21,s,134,{&F20,&F18,&F16},ink,R_); num(c,236,78,deg(u,u.wx.t),Z0M,49,ink,R_); walk(c,42,91,u); say(c,42,91,77,125,27,u); strip(c,u,38,240,98,37,6); wxBar(c,u); }
 static void p_weather(Cv& c,const Ui& u){ const char *a,*b; char s[40]; if(wxNone(u,a,b)){ hdr(c,u,I_WEATHER,th->m[3]); pwait(c,a,b,110); return; }
   const uint32_t ink=wink(tempCol(u.wx.t)); const int v=deg(u,u.wx.t); scene(c,u,{0,32,PW,200,191}); wxText(s,sizeof s,u); Tfit(c,PC,53,s,PT,{&F25,&F20,&F18,&F16},ink,C_);
   if(abs(v)<100&&num(c,0,0,v,D102,74,0,L,false)<=131) num(c,PC,134,v,D102,74,ink,C_); else num(c,PC,122,v,Z0M,49,ink,C_);
-  walk(c,33,194,u); strip(c,u,0,PW,202,38,4); wxBar(c,u); }
+  walk(c,33,194,u); say(c,33,194,79,97,122,u); strip(c,u,0,PW,202,38,4); wxBar(c,u); }

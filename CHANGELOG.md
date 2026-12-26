@@ -1,7 +1,8 @@
 # Changelog
 
 ## 1.3.1 (26 December 2026)
-Spelling and wording fixes.
+A thinking dog, and spelling and wording fixes.
+- Weather: hold KEY1 to update now, also with `ptyskju-variation` (a short press still works). The weather stays on screen while the dog thinks: dots while busy, then a tick or a cross.
 - Dutch: "Tijd sync" is now "Tijdsync", and the Infrared screen writes "Tv:" with a colon, like the other languages.
 - Dutch settings page and manual: "één" has its accents where it means the number.
 - Dutch manual: corrected when raise to wake works, and what holding KEY2 does on the clock without a shortcut.

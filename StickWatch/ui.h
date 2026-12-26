@@ -43,6 +43,7 @@ enum { CAST_LIST = 12 };
 
 // Het weer. Temperaturen in tienden °C; het scherm rekent om.
 enum : uint8_t { WX_CLEAR, WX_PARTLY, WX_CLOUDY, WX_FOG, WX_DRIZZLE, WX_RAIN, WX_SNOW, WX_STORM, WX_NIGHT = 16 };   // WX_NIGHT komt erbij als het donker is
+enum : uint8_t { WXM_NONE, WXM_BUSY, WXM_OK, WXM_FAIL };   // wxMark: wat de hond zegt na een verzoek om nieuw weer
 enum : uint8_t { WXS_OK, WXS_PLACE, WXS_PAIR, WXS_WAIT, WXS_FAIL };   // te zien: het weer, geen plaats ingevuld, geen wifi gekoppeld, bezig, mislukt
 enum : uint8_t { LOC_NONE, LOC_GUESS, LOC_OWN };         // de plaats: geen, geraden uit de tijdzone bij het koppelen, of zelf ingevuld. Het weer gebruikt alleen de laatste
 enum { PLACE_LEN = 40 };                                 // ruimte voor de plaatsnaam, met de afsluitende 0
@@ -79,7 +80,7 @@ struct Ui {
   // dobbelen: munt is 1 kop, 2 munt; diceTurn is de cosinus van de draaiende munt, onder nul zie je de andere kant
   uint8_t dice, diceVal[2]; bool diceLit; float diceTurn;
   // weer
-  WxNow wx; uint8_t wxState; bool wxBusy, fahr;
+  WxNow wx; uint8_t wxState; bool wxBusy, fahr; uint8_t wxMark;
   // instellingen
   uint8_t keys, setSel; const char* setVal[SET_COUNT];
   // koppelen

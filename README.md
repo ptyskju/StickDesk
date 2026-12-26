@@ -142,7 +142,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 | Chromecast | send, choose device | next button, next device |
 | Learn | | next button |
 | Memo | record / stop | play |
-| Weather | update now | |
+| Weather | update now (press or hold) | |
 | Stopwatch | start / stop | lap / reset |
 | Timer | start / pause | other time, while it is not running |
 | Pomodoro | start / stop | next preset, while it is not running |
@@ -221,7 +221,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
 - The bar shows today's highest and lowest temperature. At the bottom are the next hours, each in its own colour.
 - The watch updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
-- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app always updates right away.
+- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app, pressed or held, always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross.
 - Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, the watch tries less and less often, down to every 2 hours, until you open the app.
 - Turn the app off in the menu and the updates stop too, unless it is your shortcut.
 - Choose °C or °F under **Settings, Temperature**. **Motion** also decides whether the dog walks.

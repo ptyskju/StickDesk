@@ -121,7 +121,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - De hond draagt een grijze trui bij 5 °C en lager, en een rode jas onder 0 °C.
 - In de balk staan de hoogste en laagste temperatuur van vandaag, onderaan de komende uren in hun eigen kleur.
 - Het horloge ververst het weer elke 30 minuten, ook als het slaapt. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
-- Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app werkt het weer altijd meteen bij.
+- Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app, kort of lang, werkt het weer altijd meteen bij: het weer blijft in beeld en de hond toont puntjes zolang het bezig is, daarna een vinkje of een kruisje.
 - Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert het horloge het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
 - Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
 - °C of °F kies je bij **Instellingen, Temperatuur**. Staat **Beweging** uit, dan staat ook de hond stil.
