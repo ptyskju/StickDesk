@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.8 (26 December 2026)
+- Google TV and Chromecast are now in one firmware, so there is nothing to choose on the install page. After an update both are in the menu; turn off the one you don't use on the settings page.
+- The two take turns: opening Google TV ends the Chromecast connection.
+- The download is now one file, `stickwatch.bin`, instead of `stickwatch-googletv.bin` and `stickwatch-chromecast.bin`.
+
 ## 1.2.7 (26 December 2026)
 - Upright screen, for example on your desk: **Rotate screen** now has 0°, 90°, 180° and 270°. At 90° and 270° all eleven watch faces, the menu, every app and all messages have their own upright layout, in all themes, digit styles and languages. The buttons keep their functions.
 - An update keeps your current position. Apart from Pomodoro, the sideways screens have not changed.
