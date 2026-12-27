@@ -18,7 +18,7 @@ esp-web-install-button:not(:defined) .no{display:none}
 .act{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}.gh{font-weight:600;font-size:24px;padding:8px 0}.top p.note{font-size:21px;margin:20px 0 0}
 h3{font-weight:600;font-size:28px;line-height:1.1;margin:44px 0 16px}.shots.four{grid-template-columns:repeat(4,1fr)}.shots.six{grid-template-columns:repeat(6,1fr)}
 *{box-sizing:border-box}
-body{margin:0;background:#C9D3D6;color:#14161A;font:21px/1.4 "Barlow Condensed",system-ui,sans-serif}
+body{margin:0;background:#FFF6DF;color:#14161A;font:21px/1.4 "Barlow Condensed",system-ui,sans-serif}
 main,footer{max-width:1040px;margin:auto;padding:0 20px}
 h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:1;margin:0;text-wrap:balance}
 h1{font-size:clamp(56px,11vw,112px)}h1 span{display:block;font-size:.42em;margin-top:6px}h2{font-size:40px;margin-bottom:20px}
@@ -33,7 +33,8 @@ section{padding:56px 0 0}ol{padding-left:1.3em;margin:0;max-width:40em}li{margin
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 20px}figure{margin:0}figcaption{margin-top:8px}
 .wide{display:block;width:100%;height:auto;border-radius:12px;margin:24px 0}.help{max-width:40em}.help dt{font-weight:600;margin-top:16px}.help dd{margin:4px 0 0}
 .lead{margin:-8px 0 16px}
-a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
+.band{margin-top:64px;padding:56px 0 64px;box-shadow:0 0 0 100vmax var(--b);clip-path:inset(0 -100vmax);background:var(--b)}.band+.band{margin-top:0}.dark{--b:#14161A;color:#FFF3D6}.dark h2,.dark h3{color:#F2C230}.yellow{--b:#F2C230}.yellow li::marker{font-weight:800}
+a{color:inherit}.foot{margin-top:72px;background:#14161A;color:#FFF3D6}footer{padding-top:40px;padding-bottom:40px}
 @media(max-width:900px){.top main{grid-template-columns:minmax(0,1fr)}.top main>div:first-child{padding:32px 20px}.line{min-height:0;height:clamp(170px,40vw,300px);overflow:hidden}.line div{place-items:start center;padding:18px 7% 0}}
 @media(max-width:760px){.shots,.shots.four{grid-template-columns:1fr 1fr;gap:20px 12px}.shots.six{grid-template-columns:repeat(3,1fr)}h2{font-size:34px}}
 </style>
@@ -61,7 +62,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <figure><img loading="lazy" src="img/up-night-red.png" width="405" height="720" alt="Block in dim red, upright"><figcaption>Red at night</figcaption></figure>
 </div></section>
 <section class="help"><h2>Upright or on its side</h2><p>StickDesk starts upright. Turn it with <b>Settings, Rotate screen</b>: every clock face, the menu and every app also have a sideways layout. The back is magnetic, so it sticks to anything steel. On USB power the clock stays on, and dims after a minute.</p><img class="wide" loading="lazy" src="img/upright.png" width="1732" height="1008" alt="Twelve upright screens: clock faces, the menu and apps"></section>
-<section><h2>Seventeen apps</h2><p class="lead">Shown on their side here, and each one works upright too. Hide the ones you don't use. Not pictured: the Battery screen.</p>
+<section class="band dark"><h2>Seventeen apps</h2><p class="lead">Shown on their side here, and each one works upright too. Hide the ones you don't use. Not pictured: the Battery screen.</p>
 <h3>Every day</h3><div class="shots four">
 <figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/weather.png"><img loading="lazy" src="img/weather.gif" width="720" height="405" alt="Weather app: a labrador walks through sun and rain, then updates the weather and puts on a red jacket for the snow"></picture><figcaption>Weather, with a dressed-up dog</figcaption></figure>
 <figure><img loading="lazy" src="img/pomodoro-timeline.png" width="720" height="405" alt="Pomodoro timer with three presets"><figcaption>Pomodoro with three presets</figcaption></figure>
@@ -82,12 +83,12 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <figure><img loading="lazy" src="img/channels.png" width="720" height="405" alt="Airtime per Wi-Fi channel"><figcaption>Finds the quietest Wi-Fi channel</figcaption></figure>
 <figure><img loading="lazy" src="img/bt-scan.png" width="720" height="405" alt="List of nearby Bluetooth devices"><figcaption>Lists Bluetooth LE devices nearby</figcaption></figure>
 </div></section>
-<section><h2>How to install</h2><ol>
+<section class="band yellow"><h2>How to install</h2><ol>
 <li>Connect the StickS3 to your computer with a USB data cable.</li>
 <li>Press <b>Install on StickS3</b> and pick the port named USB JTAG/serial debug unit.</li>
 <li>On a first install, choose to erase the device. For an update, leave it unticked to keep your settings.</li>
 <li>Press the power button once if the screen stays black. Then scan the QR code on StickDesk to connect it to your Wi-Fi.</li></ol></section>
-<section class="help"><h2>Set it up in your browser</h2><p>Change StickDesk's settings from your phone or computer. Changes are saved and applied right away, and the page takes the colours of the theme you choose.</p><img class="wide" loading="lazy" src="img/settings-page.webp" width="1677" height="1183" alt="Settings page on a phone: colour themes, clock faces and apps, each with a preview"><dl>
+<section class="help"><h2>Set it up in your browser</h2><p>Change StickDesk's settings from your phone or computer. Changes are saved and applied right away, and the page takes the colours of the theme you choose.</p><img class="wide" loading="lazy" src="img/settings-page.webp" width="1616" height="1129" alt="Settings page on a phone: colour themes, clock faces and apps, each with a preview"><dl>
 <dt>What is on it</dt><dd>Theme and digits, the clock faces and what each one shows, the apps you use, alarm time and days, step goal, the three Pomodoro presets, buttons, brightness, raise to wake, sound and location. The previews need internet; without it you see simple placeholders.</dd>
 <dt>Open it without home Wi-Fi</dt><dd>On StickDesk, open <b>Settings, Pair Wi-Fi</b> and scan the QR code. Then tap <b>Settings</b> at the top of the page, or go to 192.168.4.1/settings.</dd>
 <dt>Open it over your home Wi-Fi</dt><dd>Once StickDesk is on your Wi-Fi, open <b>Settings, Web</b> and press KEY1. Type the address shown on StickDesk into your browser, on the same network.</dd>
@@ -101,6 +102,6 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <dt>Does it show notifications from my phone?</dt><dd>No, it doesn't connect to your phone for that. You only need a phone or computer for the setup.</dd>
 <dt>What does it send over the internet?</dt><dd>It gets the time from the internet. If you use the weather, it sends the location you entered, rounded to about 1 km, to <a href="https://open-meteo.com/">Open-Meteo</a>.</dd></dl></section>
 </main>
-<footer>StickDesk 1.5.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. Not affiliated with M5Stack.</footer>
+<div class="foot"><footer>StickDesk 1.5.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. Not affiliated with M5Stack.</footer></div>
 </body>
 </html>

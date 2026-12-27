@@ -35,7 +35,7 @@ De taal wijzig je later bij Instellingen, Taal.
 
 ## Instellen in je browser
 
-![De instellingenpagina: thema's, wijzerplaten en apps, elk met een voorbeeld](docs/img/settings-page.webp)
+![De instellingenpagina: thema's, wijzerplaten en apps, elk met een voorbeeld](docs/img/settings-page-readme.webp)
 
 Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de pagina bovenaan op **Instellingen** (of ga naar `http://192.168.4.1/settings`).
 

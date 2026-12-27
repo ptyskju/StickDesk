@@ -93,7 +93,7 @@ If the screen stays black after installing, press the power button once. What th
 
 ## Settings in your browser
 
-![The settings page: colour themes, clock faces and apps, each with a preview](docs/img/settings-page.webp)
+![The settings page: colour themes, clock faces and apps, each with a preview](docs/img/settings-page-readme.webp)
 
 On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
 

@@ -35,7 +35,7 @@ Język zmienisz później w **Ustawienia, Język**. Jeśli StickDesk działa ter
 
 ## Ustawienia w przeglądarce
 
-![Strona ustawień: motywy, tarcze i aplikacje, każda z podglądem](docs/img/settings-page.webp)
+![Strona ustawień: motywy, tarcze i aplikacje, każda z podglądem](docs/img/settings-page-readme.webp)
 
 Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze strony dotknij **Ustawienia** (albo przejdź do `http://192.168.4.1/settings`).
 
