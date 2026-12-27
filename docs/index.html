@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://ptyskju.github.io/StickWatch-Ptyskju-version/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161A'/%3E%3Cpath d='M16 7v10l7 4' fill='none' stroke='%23F2C230' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website"><meta property="og:url" content="https://ptyskju.github.io/StickWatch-Ptyskju-version/"><meta property="og:title" content="StickDesk"><meta property="og:description" content="Open-source firmware that turns an M5Stack StickS3 into a desk gadget: clock, weather, Pomodoro timer and TV remote. Install it from your browser.">
-<meta property="og:image" content="https://ptyskju.github.io/StickWatch-Ptyskju-version/img/social.png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="StickDesk on a StickS3 standing upright on a desk"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://ptyskju.github.io/StickWatch-Ptyskju-version/img/social.png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="Four StickS3 devices running StickDesk: a clock face, the weather, a Pomodoro timer and dice"><meta name="twitter:card" content="summary_large_image">
 <script type="module" src="esp-web-tools/install-button.js"></script>
 <style>
 @font-face{font-family:"Barlow Condensed";font-weight:400;font-display:swap;src:url(fonts/barlow-condensed-latin-400-normal.woff2) format("woff2")}
@@ -22,9 +22,9 @@ body{margin:0;background:#C9D3D6;color:#14161A;font:21px/1.4 "Barlow Condensed",
 main,footer{max-width:1040px;margin:auto;padding:0 20px}
 h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:1;margin:0;text-wrap:balance}
 h1{font-size:clamp(56px,11vw,112px)}h1 span{display:block;font-size:.42em;margin-top:6px}h2{font-size:40px;margin-bottom:20px}
-.top{--h:500px;--g:calc(var(--h)*.2143);background:linear-gradient(to top,#C98F5E calc(var(--g) - 10px),#DDA675 0 var(--g),#CFE0DC 0);color:#14161A}.top main{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;padding-top:0;padding-bottom:0}.top main>div:first-child{padding:48px 0 calc(var(--g) + 28px)}
+.top{background:#14161A;color:#FFF3D6}.top main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);max-width:none;padding:0}.top main>div:first-child{align-self:center;padding:48px 32px 48px max(20px,calc(50vw - 500px))}.top h1{color:#F2C230;font-size:clamp(56px,8vw,104px)}.top h1 span{color:#FFF3D6}
 .top p{font-size:26px;line-height:1.3;margin:16px 0 28px;max-width:30em}
-.art{align-self:end}.art img{display:block;height:var(--h);width:auto;max-width:none}
+.line{display:grid;grid-template-columns:repeat(4,1fr);min-height:560px}.line div{display:grid;place-items:center;padding:32px 6%;background:#F2C230}.line div:nth-child(2){background:#FFD75A}.line div:nth-child(3){background:#E0A91C}.line img{display:block;width:100%;max-width:190px;height:auto}
 .shots img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
 button.go{font:800 26px/1 "Barlow Condensed",sans-serif;background:#F2C230;color:#14161A;border:0;border-radius:12px;padding:20px 34px;cursor:pointer}
 button.go:hover{background:#FFD75A}button.go:focus-visible,a:focus-visible{outline:3px solid #EB5F17;outline-offset:3px}
@@ -34,7 +34,8 @@ section{padding:56px 0 0}ol{padding-left:1.3em;margin:0;max-width:40em}li{margin
 .wide{display:block;width:100%;height:auto;border-radius:12px;margin:24px 0}.help{max-width:40em}.help dt{font-weight:600;margin-top:16px}.help dd{margin:4px 0 0}
 .lead{margin:-8px 0 16px}
 a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
-@media(max-width:760px){.top{--h:320px;overflow:hidden}.top main{grid-template-columns:minmax(0,1fr);gap:0}.top main>div:first-child{padding:36px 0 0}.shots,.shots.four{grid-template-columns:1fr 1fr;gap:20px 12px}.shots.six{grid-template-columns:repeat(3,1fr)}h2{font-size:34px}}
+@media(max-width:900px){.top main{grid-template-columns:minmax(0,1fr)}.top main>div:first-child{padding:32px 20px}.line{min-height:0;height:clamp(170px,40vw,300px);overflow:hidden}.line div{place-items:start center;padding:18px 7% 0}}
+@media(max-width:760px){.shots,.shots.four{grid-template-columns:1fr 1fr;gap:20px 12px}.shots.six{grid-template-columns:repeat(3,1fr)}h2{font-size:34px}}
 </style>
 </head>
 <body>
@@ -42,7 +43,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <div><h1>StickDesk <span>for the M5Stack StickS3</span></h1><p>A small desk gadget with eleven clock faces, the weather, a Pomodoro timer and remotes for your TV. You set it up in your browser.</p>
 <div class="act"><esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">To install, open this page in Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button><a class="gh" href="https://github.com/ptyskju/StickWatch-Ptyskju-version">View on GitHub</a></div>
 <p class="note">Free and open source. No account and no phone app needed.</p></div>
-<div class="art"><img src="img/hero.webp" width="1280" height="1120" alt="StickDesk standing upright on a desk, next to a monitor and a mug"></div>
+<div class="line"><div><img src="img/dev-systems.webp" width="512" height="992" alt="Systems clock face with steps, battery and the date"></div><div><img src="img/dev-weather.webp" width="512" height="992" alt="Weather: snow, minus 3 degrees, and a dog in a red coat"></div><div><img src="img/dev-pomodoro.webp" width="512" height="992" alt="Pomodoro timer with 15:30 left"></div><div><img src="img/dev-dice.webp" width="512" height="992" alt="Two dice"></div></div>
 </main></div>
 <main>
 <section><h2>Eleven clock faces</h2><p class="lead">In nine colour themes, with eight digit styles and five moving backgrounds. Horizon follows the real sunrise and sunset. On every face except Nixie you choose the pieces, such as temperature, wind, week number or the next alarm.</p><div class="shots six">
@@ -59,7 +60,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <figure><img loading="lazy" src="img/up-analog.png" width="405" height="720" alt="Analog, upright"><figcaption>Analog</figcaption></figure>
 <figure><img loading="lazy" src="img/up-night-red.png" width="405" height="720" alt="Block in dim red, upright"><figcaption>Red at night</figcaption></figure>
 </div></section>
-<section class="help"><h2>Upright or on its side</h2><p>Set <b>Settings, Rotate screen</b> to 90° or 270° and every clock face, the menu and every app switch to their own upright layout. The back is magnetic, so it sticks to anything steel. On USB power the clock stays on, and dims after a minute.</p><img class="wide" loading="lazy" src="img/upright.png" width="1732" height="1008" alt="Twelve upright screens: clock faces, the menu and apps"></section>
+<section class="help"><h2>Upright or on its side</h2><p>StickDesk starts upright. Turn it with <b>Settings, Rotate screen</b>: every clock face, the menu and every app also have a sideways layout. The back is magnetic, so it sticks to anything steel. On USB power the clock stays on, and dims after a minute.</p><img class="wide" loading="lazy" src="img/upright.png" width="1732" height="1008" alt="Twelve upright screens: clock faces, the menu and apps"></section>
 <section><h2>Seventeen apps</h2><p class="lead">Shown on their side here, and each one works upright too. Hide the ones you don't use. Not pictured: the Battery screen.</p>
 <h3>Every day</h3><div class="shots four">
 <figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/weather.png"><img loading="lazy" src="img/weather.gif" width="720" height="405" alt="Weather app: a labrador walks through sun and rain, then updates the weather and puts on a red jacket for the snow"></picture><figcaption>Weather, with a dressed-up dog</figcaption></figure>
@@ -93,7 +94,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <dt>Good to know</dt><dd>The page turns itself off after 5 minutes without use. It has no password: while it is on, anyone on your Wi-Fi can change the settings, but not see your Wi-Fi passwords.</dd></dl></section>
 <section class="help"><h2>Where it comes from</h2><p>StickDesk started as a fork of <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>, which came first and is where much of this code comes from. StickWatch turns the same StickS3 into a smartwatch. If you want to wear it, go there.</p></section>
 <section class="help"><h2>Questions and problems</h2><dl>
-<dt>The StickS3 isn't in the list</dt><dd>If StickDesk uses the button set <code>ptyskju-variation</code>: plug it in, wake it with KEY1 or turn it on with the power button, then try again. Otherwise: turn it off, hold the power button on the side for about 2 seconds until the green LED blinks, then try again.</dd>
+<dt>The StickS3 isn't in the list</dt><dd>If StickDesk uses the button set <code>desk</code>: plug it in, wake it with KEY1 or turn it on with the power button, then try again. Otherwise: turn it off, hold the power button on the side for about 2 seconds until the green LED blinks, then try again.</dd>
 <dt>I want the factory firmware back</dt><dd>Install the factory firmware for StickS3 from M5Stack's website, <a href="https://burner.m5stack.com/">burner.m5stack.com</a>.</dd>
 <dt>Does this work on other M5Stack devices?</dt><dd>No. It is made for the StickS3 only.</dd>
 <dt>How long does the battery last?</dt><dd>That is still being measured. The number on the Battery screen is an estimate.</dd>

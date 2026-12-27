@@ -1,4 +1,7 @@
-![StickDesk, gadżet na biurko dla M5Stack StickS3](docs/img/banner.png)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/banner-phone.png">
+  <img src="docs/img/banner.png" alt="StickDesk, gadżet na biurko dla M5Stack StickS3">
+</picture>
 
 # StickDesk
 
@@ -21,7 +24,7 @@ GitHub Action buduje stronę przy każdym scaleniu z `main` albo ręcznie przez 
 
 Instalacja zastępuje oprogramowanie na StickS3. Fabryczne przywrócisz na stronie M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Komputer nie widzi StickS3? Przy układzie `ptyskju-variation` podłącz StickDesk kablem USB, wybudź go przyciskiem KEY1 lub włącz i spróbuj ponownie. Ten układ blokuje tryb pobierania uruchamiany przyciskiem. Według M5Stack blokada znika dopiero, gdy układ zasilania całkiem straci prąd, więc nie pomoże wybranie `default` ani instalacja innego oprogramowania. W pozostałych przypadkach przytrzymaj boczny przycisk zasilania, aż zacznie migać zielona dioda: około 2 sekund. Działa to, gdy StickDesk jest wyłączony lub uśpiony. Jeśli po instalacji ekran pozostaje czarny, naciśnij raz krótko przycisk zasilania.
+Komputer nie widzi StickS3? Przy układzie `desk` podłącz StickDesk kablem USB, wybudź go przyciskiem KEY1 lub włącz i spróbuj ponownie. Ten układ blokuje tryb pobierania uruchamiany przyciskiem. Według M5Stack blokada znika dopiero, gdy układ zasilania całkiem straci prąd, więc nie pomoże wybranie `classic` ani instalacja innego oprogramowania. W pozostałych przypadkach przytrzymaj boczny przycisk zasilania, aż zacznie migać zielona dioda: około 2 sekund. Działa to, gdy StickDesk jest wyłączony lub uśpiony. Jeśli po instalacji ekran pozostaje czarny, naciśnij raz krótko przycisk zasilania.
 
 ## Pierwsze uruchomienie
 1. Zeskanuj telefonem kod QR ze StickDesk.
@@ -54,7 +57,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 
 **Skrót:** w obu układach **przytrzymanie KEY2** może otwierać z dowolnego ekranu wybraną aplikację. Przytrzymaj ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; StickDesk pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu.
 
-**Kropki** pokazują, że możesz przechodzić dalej: każde naciśnięcie przesuwa aktywną kropkę o jedno miejsce. Do pięciu pozycji każda ma swoją kropkę. Gdy jest ich więcej, aktywna kropka wraca na środek, a rząd przesuwa się razem z nią, więc możesz krążyć bez końca. Zobaczysz je w menu, Ustawieniach, Pogodzie, Nauce i na listach. W `ptyskju-variation` także w szczegółach Wi-Fi, gdzie KEY2 przechodzi do następnej sieci.
+**Kropki** pokazują, że możesz przechodzić dalej: każde naciśnięcie przesuwa aktywną kropkę o jedno miejsce. Do pięciu pozycji każda ma swoją kropkę. Gdy jest ich więcej, aktywna kropka wraca na środek, a rząd przesuwa się razem z nią, więc możesz krążyć bez końca. Zobaczysz je w menu, Ustawieniach, Pogodzie, Nauce i na listach. W `desk` także w szczegółach Wi-Fi, gdzie KEY2 przechodzi do następnej sieci.
 
 **Przytrzymanie KEY1 lub KEY2** wypełnia cienką linię na dole ekranu. Trwa to pół sekundy: gdy linia jest pełna, możesz puścić. Brak linii oznacza, że przytrzymanie tego przycisku nie robi na tym ekranie nic szczególnego.
 
@@ -62,12 +65,12 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 
 ![Ustawienia jako kafelki, z kropkami na pasku](docs/img/settings.png)
 
-**`ptyskju-variation`**
+**`desk`**
 - **KEY1** wybiera, przełącza, uruchamia i zatrzymuje, a na zegarze otwiera menu. Przytrzymaj go w Ustawieniach, aby przejść do następnej strony.
 - **KEY2** przechodzi do następnej tarczy, pozycji menu, ustawienia lub opcji. Memo: odtwarzanie. Stoper: okrążenie lub zerowanie. Minutnik i Pomodoro: inny czas, gdy odliczanie stoi. Kości: następna opcja. Trackery: ignorowanie trackera.
 - **Przycisk zasilania** cofa o jeden ekran. Przytrzymaj go 3 sekundy i puść, aby wyłączyć StickDesk.
 
-**`default`** działa jak StickWatch 1.1.0. Przycisk zasilania restartuje wtedy StickDesk, dwa naciśnięcia go wyłączają, a przytrzymanie przez 2 sekundy uruchamia tryb pobierania.
+**`classic`** działa jak StickWatch 1.1.0. Przycisk zasilania restartuje wtedy StickDesk, dwa naciśnięcia go wyłączają, a przytrzymanie przez 2 sekundy uruchamia tryb pobierania.
 
 | Gdzie | KEY1 | Przytrzymaj KEY1 | KEY2 |
 |---|---|---|---|
@@ -87,7 +90,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 | Trackery | szukaj | ignoruj tracker | wstecz |
 | Ustawienia | zmień | wstecz | następne |
 
-**Przycisk zasilania w `ptyskju-variation`:** przytrzymanie nigdy nie uruchamia trybu pobierania, także gdy StickDesk śpi lub jest wyłączony; instalator w przeglądarce robi to sam przez USB. Gdy StickDesk śpi (ekran wyłączony), naciśnięcie tego przycisku w obu układach go restartuje; trwające Pomodoro działa dalej. Szybciej wybudzisz go przyciskiem KEY1 lub KEY2. Jeśli układ zasilania ma oprogramowanie starsze niż 6 (na dole strony ustawień, `PM1 hardware.firmware`), StickDesk wyłącza nie przytrzymanie, lecz **dwukrotne naciśnięcie**.
+**Przycisk zasilania w `desk`:** przytrzymanie nigdy nie uruchamia trybu pobierania, także gdy StickDesk śpi lub jest wyłączony; instalator w przeglądarce robi to sam przez USB. Gdy StickDesk śpi (ekran wyłączony), naciśnięcie tego przycisku w obu układach go restartuje; trwające Pomodoro działa dalej. Szybciej wybudzisz go przyciskiem KEY1 lub KEY2. Jeśli układ zasilania ma oprogramowanie starsze niż 6 (na dole strony ustawień, `PM1 hardware.firmware`), StickDesk wyłącza nie przytrzymanie, lecz **dwukrotne naciśnięcie**.
 
 ## Chromecast
 ![Ekran Chromecast](docs/img/chromecast.png)
@@ -113,7 +116,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **Najpierw wpisz położenie** na stronie ustawień w części **System**: wpisz miejscowość, naciśnij **Szukaj** i wybierz ją z listy albo podaj szerokość i długość geograficzną. Wyszukiwanie wymaga internetu, więc otwórz wtedy stronę przez własne Wi-Fi; nazwę sprawdza w Open-Meteo przeglądarka, nie StickDesk. StickDesk pokazuje wybór w **Ustawienia, Położenie**. Przybliżenie na podstawie strefy czasowej telefonu nie jest używane do pogody.
 - Kolor tła zależy od temperatury, w ośmiu stopniach od poniżej −10 °C do 30 °C i więcej. Każdy motyw ma własne kolory; motyw czarno-biały pozostaje czarny.
 - Pies nosi szary sweter przy 5 °C i mniej, a czerwoną kurtkę poniżej 0 °C.
-- **Więcej ekranów:** przytrzymaj **KEY1** (`ptyskju-variation`: naciśnij **KEY2**), aby zobaczyć najwyższą i najniższą temperaturę dnia, odczuwalną, wiatr, szansę na deszcz lub śnieg i wrócić do temperatury. Każdy ekran pokazuje duże liczby, radę i jeszcze jedną informację. Kropki na pasku pokazują, gdzie jesteś.
+- **Więcej ekranów:** przytrzymaj **KEY1** (`desk`: naciśnij **KEY2**), aby zobaczyć najwyższą i najniższą temperaturę dnia, odczuwalną, wiatr, szansę na deszcz lub śnieg i wrócić do temperatury. Każdy ekran pokazuje duże liczby, radę i jeszcze jedną informację. Kropki na pasku pokazują, gdzie jesteś.
 
   ![Najwyższa i najniższa, odczuwalna, wiatr i deszcz, w poziomie i w pionie](docs/img/weather-more.png)
 
@@ -130,8 +133,8 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 ![Minutnik Pomodoro](docs/img/pomodoro-timeline.png)
 
 - **KEY1** uruchamia i zatrzymuje. Po zatrzymaniu odliczanie rusza od tego samego miejsca.
-- **Przytrzymanie KEY1** (`ptyskju-variation`: **KEY2**, gdy odliczanie stoi) wybiera następną opcję: 25/5, 50/10 lub 90/15 minut pracy i przerwy. Czas zaczyna się wtedy od nowa.
-- **KEY2** (`ptyskju-variation`: przycisk zasilania) wraca do menu.
+- **Przytrzymanie KEY1** (`desk`: **KEY2**, gdy odliczanie stoi) wybiera następną opcję: 25/5, 50/10 lub 90/15 minut pracy i przerwy. Czas zaczyna się wtedy od nowa.
+- **KEY2** (`desk`: przycisk zasilania) wraca do menu.
 - Przerwa zaczyna się sama. Po przerwie StickDesk czeka na KEY1. Ramka wokół czasu wypełnia się od góry zgodnie z ruchem wskazówek zegara: najpierw praca, potem przerwa w osobnym kolorze.
 - Trzy opcje zmienisz na stronie ustawień w części **Aplikacje**, Pomodoro: od 1 do 99 minut.
 
@@ -139,7 +142,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 ![Kości, dwie sztuki](docs/img/dice.png)
 
 - **KEY1** rzuca. Wynik jest jasny; podczas rzutu i przed pierwszym rzutem jest przygaszony.
-- **Przytrzymanie KEY1** (`ptyskju-variation`: **KEY2**) wybiera następną opcję: jedna kość, dwie kości, moneta (O to orzeł, R to reszka) lub liczba od 1 do 100.
+- **Przytrzymanie KEY1** (`desk`: **KEY2**) wybiera następną opcję: jedna kość, dwie kości, moneta (O to orzeł, R to reszka) lub liczba od 1 do 100.
 - StickDesk pamięta opcję i ostatni wynik do restartu lub wyłączenia.
 
 ## Wygląd
@@ -153,7 +156,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 ## Pionowo na biurku
 ![Dwanaście pionowych ekranów: tarcze, menu i aplikacje](docs/img/upright.png)
 
-Ustaw **Ustawienia, Obrót ekranu** na 90° lub 270°, na StickDesk albo w przeglądarce. Każda tarcza, menu i każda aplikacja mają wtedy własny układ pionowy. Przyciski działają tak samo jak wcześniej:
+Po nowej instalacji obraz jest ustawiony pionowo, na 90°. Aktualizacja zachowuje dotychczasowe położenie. Inne wybierzesz w **Ustawienia, Obrót ekranu**, na StickDesk albo w przeglądarce. Każda tarcza, menu i każda aplikacja mają osobny układ pionowy i poziomy. Przyciski zawsze działają tak samo:
 
 | Obrót ekranu | KEY1 | KEY2 | Zasilanie |
 |---|---|---|---|

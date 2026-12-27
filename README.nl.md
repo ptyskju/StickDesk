@@ -1,4 +1,7 @@
-![StickDesk, een bureaugadget voor de M5Stack StickS3](docs/img/banner.png)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/banner-phone.png">
+  <img src="docs/img/banner.png" alt="StickDesk, een bureaugadget voor de M5Stack StickS3">
+</picture>
 
 # StickDesk
 
@@ -21,7 +24,7 @@ De pagina wordt door de GitHub Action gebouwd bij elke merge naar `main`, of met
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Wordt de StickS3 niet gevonden? Maak hem bij de knoppenset `ptyskju-variation` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die set zet de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `default` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als StickDesk uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan één keer kort op de aan/uit-knop.
+Wordt de StickS3 niet gevonden? Maak hem bij de knoppenset `desk` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die set zet de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `classic` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als StickDesk uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan één keer kort op de aan/uit-knop.
 
 ## Eerste keer starten
 1. Scan de QR-code op StickDesk met je telefoon.
@@ -54,7 +57,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 
 **Sneltoets:** **lang KEY2** kan in beide sets vanaf elk scherm een app naar keuze openen. Druk in die app nog eens lang om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
 
-**Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk zet de actieve stip een plek verder. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `ptyskju-variation` ook bij de wifi-details, waar KEY2 naar het volgende netwerk gaat.
+**Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk zet de actieve stip een plek verder. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `desk` ook bij de wifi-details, waar KEY2 naar het volgende netwerk gaat.
 
 **Lang drukken op KEY1 of KEY2** laat onderaan het scherm een dunne lijn vollopen. Dat duurt een halve seconde: is de lijn vol, dan kun je loslaten. Zie je geen lijn, dan doet lang drukken met die knop daar niets bijzonders.
 
@@ -62,12 +65,12 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 
 ![Instellingen als tegels, met stippen in de balk](docs/img/settings.png)
 
-**`ptyskju-variation`**
+**`desk`**
 - **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Houd hem bij Instellingen ingedrukt om naar de volgende pagina te springen.
 - **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Dobbelen: volgende keuze. Trackers: tag negeren.
 - **Aan/uit-knop** gaat één scherm terug. Houd hem 3 seconden vast en laat los om StickDesk uit te zetten.
 
-**`default`** werkt zoals StickWatch 1.1.0. De aan/uit-knop herstart dan StickDesk, dubbel drukken zet hem uit en 2 seconden vasthouden start de downloadstand.
+**`classic`** werkt zoals StickWatch 1.1.0. De aan/uit-knop herstart dan StickDesk, dubbel drukken zet hem uit en 2 seconden vasthouden start de downloadstand.
 
 | Waar | KEY1 | Lang KEY1 | KEY2 |
 |---|---|---|---|
@@ -87,7 +90,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 | Trackers | zoeken | tag negeren | terug |
 | Instellingen | wijzigen | terug | volgende |
 
-**Aan/uit-knop bij `ptyskju-variation`:** vasthouden start nooit de downloadstand, ook niet als StickDesk slaapt of uit staat; de webflasher regelt dat zelf via USB. Slaapt StickDesk (scherm uit), dan herstart een druk op deze knop in beide sets StickDesk; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** StickDesk uit.
+**Aan/uit-knop bij `desk`:** vasthouden start nooit de downloadstand, ook niet als StickDesk slaapt of uit staat; de webflasher regelt dat zelf via USB. Slaapt StickDesk (scherm uit), dan herstart een druk op deze knop in beide sets StickDesk; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** StickDesk uit.
 
 ## Chromecast
 ![Het scherm Chromecast](docs/img/chromecast.png)
@@ -113,7 +116,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - **Vul eerst je plaats in**, op de instellingenpagina bij **Systeem**: typ een plaatsnaam, druk op **Zoek** en kies hem uit de lijst, of vul breedtegraad en lengtegraad in. Zoeken heeft internet nodig, dus open de pagina dan via je eigen wifi; je browser zoekt de naam op bij Open-Meteo. StickDesk toont je keuze bij **Instellingen, Plaats**. De schatting uit de tijdzone van je telefoon wordt niet voor het weer gebruikt.
 - De achtergrondkleur volgt de temperatuur, in acht stappen van onder −10 °C tot 30 °C en hoger. Elk thema heeft eigen kleuren; Zwart-wit blijft zwart.
 - De hond draagt een grijze trui bij 5 °C en lager, en een rode jas onder 0 °C.
-- **Meer schermen:** houd **KEY1** ingedrukt (`ptyskju-variation`: druk op **KEY2**) voor de hoogste en laagste temperatuur van vandaag, de gevoelstemperatuur, de wind, de kans op regen of sneeuw, en terug naar de temperatuur. Elk scherm toont grote getallen, een advies en nog een feit. De stippen in de balk laten zien waar je bent.
+- **Meer schermen:** houd **KEY1** ingedrukt (`desk`: druk op **KEY2**) voor de hoogste en laagste temperatuur van vandaag, de gevoelstemperatuur, de wind, de kans op regen of sneeuw, en terug naar de temperatuur. Elk scherm toont grote getallen, een advies en nog een feit. De stippen in de balk laten zien waar je bent.
 
   ![Hoogste en laagste, gevoelstemperatuur, wind en regen, liggend en staand](docs/img/weather-more.png)
 
@@ -130,8 +133,8 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ![De Pomodoro-timer](docs/img/pomodoro-timeline.png)
 
 - **KEY1** start en stopt. Na een stop gaat hij verder waar hij was.
-- **Lang KEY1** (`ptyskju-variation`: **KEY2** als hij stilstaat) kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
-- **KEY2** (`ptyskju-variation`: de aan/uit-knop) gaat terug naar het menu.
+- **Lang KEY1** (`desk`: **KEY2** als hij stilstaat) kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
+- **KEY2** (`desk`: de aan/uit-knop) gaat terug naar het menu.
 - De pauze begint vanzelf. Na de pauze wacht StickDesk op KEY1. De ring om de tijd vult zich van bovenaf met de klok mee: eerst het werk, dan de pauze in een eigen kleur.
 - De drie keuzes wijzig je op de instellingenpagina bij **Apps**, Pomodoro: 1 tot 99 minuten.
 
@@ -139,7 +142,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ![Dobbelen, met twee stenen](docs/img/dice.png)
 
 - **KEY1** gooit. De uitslag is helder; tijdens het rollen en voor de eerste worp is hij gedimd.
-- **Lang KEY1** (`ptyskju-variation`: **KEY2**) kiest de volgende: één steen, twee stenen, munt (K is kop, M is munt) of een getal van 1 tot 100.
+- **Lang KEY1** (`desk`: **KEY2**) kiest de volgende: één steen, twee stenen, munt (K is kop, M is munt) of een getal van 1 tot 100.
 - StickDesk onthoudt je keuze en de laatste uitslag tot het herstart of uitgaat.
 
 ## Uiterlijk
@@ -152,7 +155,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ## Rechtop op je bureau
 ![Twaalf staande schermen: wijzerplaten, het menu en apps](docs/img/upright.png)
 
-Zet **Instellingen, Scherm draaien** op 90° of 270°, op StickDesk of in je browser. Elke wijzerplaat, het menu en elke app krijgen dan een eigen staande indeling. De knoppen doen hetzelfde als eerst:
+Na een nieuwe installatie staat het beeld rechtop, op 90°. Bij een update blijft je eigen stand bewaard. Een andere stand kies je bij **Instellingen, Scherm draaien**, op StickDesk of in je browser. Elke wijzerplaat, het menu en elke app hebben een eigen indeling voor rechtop en liggend. De knoppen doen steeds hetzelfde:
 
 | Scherm draaien | KEY1 | KEY2 | Aan/uit |
 |---|---|---|---|

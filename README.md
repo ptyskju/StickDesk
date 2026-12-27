@@ -1,4 +1,7 @@
-![StickDesk: a desk gadget for the M5Stack StickS3](docs/img/banner.png)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/banner-phone.png">
+  <img src="docs/img/banner.png" alt="StickDesk: a desk gadget for the M5Stack StickS3">
+</picture>
 
 # StickDesk
 
@@ -56,7 +59,7 @@ The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or di
 
 ![Twelve upright screens: clock faces, the menu and apps](docs/img/upright.png)
 
-Set **Settings, Rotate screen** to 90° or 270°, on StickDesk or in your browser. Every clock face, the menu and every app have their own upright layout. New installs start sideways. The buttons do the same either way:
+A new install starts upright, at 90°. An update keeps the position you had. For another position, change **Settings, Rotate screen** on StickDesk or in your browser. Every clock face, the menu and every app have their own layout for upright and sideways. The buttons do the same either way:
 
 | Rotate screen | KEY1 | KEY2 | Power |
 |---|---|---|---|
@@ -75,10 +78,10 @@ This replaces the firmware on your StickS3. You can always put the factory firmw
 
 If the StickS3 isn't found:
 
-- **With the button set `ptyskju-variation`:** wake StickDesk with KEY1, or turn it on with the power button, while it is on the USB cable. It stays awake on USB. Try again.
-- **With the button set `default`, or other firmware:** hold the power button on the side for about 2 seconds until the green LED blinks. That works while StickDesk is off or asleep. It is then in download mode.
+- **With the button set `desk`:** wake StickDesk with KEY1, or turn it on with the power button, while it is on the USB cable. It stays awake on USB. Try again.
+- **With the button set `classic`, or other firmware:** hold the power button on the side for about 2 seconds until the green LED blinks. That works while StickDesk is off or asleep. It is then in download mode.
 
-`ptyskju-variation` locks download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `default` or install other firmware. If the firmware ever fails to start and USB doesn't find StickDesk, unplug it, let the battery run completely empty, and then hold the power button as above.
+`desk` locks download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `classic` or install other firmware. If the firmware ever fails to start and USB doesn't find StickDesk, unplug it, let the battery run completely empty, and then hold the power button as above.
 
 If the screen stays black after installing, press the power button once. What the power button does while StickDesk is awake depends on the button set, see [Power button](#power-button).
 
@@ -116,7 +119,7 @@ There are two button sets. Choose one on StickDesk under **Settings, Buttons**, 
 
 **Shortcut:** **hold KEY2** can open an app of your choice from any screen, in both sets. Hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
 
-**Dots** show that you can step through something: every press moves the active dot one further. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
+**Dots** show that you can step through something: every press moves the active dot one further. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `desk` also in the Wi-Fi details, where KEY2 goes to the next network.
 
 **Holding KEY1 or KEY2** fills a thin line at the bottom of the screen. It takes half a second: once the line is full, you can let go. No line means that holding that button does nothing special on that screen.
 
@@ -124,7 +127,7 @@ There are two button sets. Choose one on StickDesk under **Settings, Buttons**, 
 
 ![Settings in tiles, with dots in the bar](docs/img/settings.png)
 
-### ptyskju-variation
+### desk
 
 - **KEY1** selects, switches, starts and stops. On the clock it opens the menu. In Settings, hold it to jump to the next page.
 - **KEY2** goes to the next clock face you haven't turned off, menu item, setting or option.
@@ -151,7 +154,7 @@ There are two button sets. Choose one on StickDesk under **Settings, Buttons**, 
 
 The colour theme and digit style are in Settings.
 
-### default
+### classic
 
 The same buttons as StickWatch 1.1.0, including the power button.
 
@@ -179,19 +182,19 @@ While StickDesk is awake:
 
 | Button set | Press | Double press | Hold |
 |---|---|---|---|
-| `default` | restarts StickDesk | off | 2 seconds: download mode |
-| `ptyskju-variation` | back one screen | | 3 seconds, then release: off |
+| `classic` | restarts StickDesk | off | 2 seconds: download mode |
+| `desk` | back one screen | | 3 seconds, then release: off |
 
-In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a press also goes back, a **double press** turns StickDesk off, and holding does nothing.
+In `desk`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a press also goes back, a **double press** turns StickDesk off, and holding does nothing.
 
 While StickDesk is asleep or off, both sets are the same, except for holding:
 
-| Watch is | Press | Hold, `default` | Hold, `ptyskju-variation` |
+| StickDesk is | Press | Hold, `classic` | Hold, `desk` |
 |---|---|---|---|
 | Asleep (screen off) | restarts StickDesk, a running Pomodoro continues | 2 seconds: download mode | nothing |
 | Off | on | 2 seconds: download mode | nothing |
 
-In `ptyskju-variation`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). To wake StickDesk, use KEY1 or KEY2: that is faster than a restart.
+In `desk`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). To wake StickDesk, use KEY1 or KEY2: that is faster than a restart.
 
 ## Chromecast
 
@@ -220,7 +223,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location StickDesk takes from your phone's time zone isn't used for the weather.
 - The background colour follows the temperature, in eight steps from below −10 °C to 30 °C and above. Every theme has its own colours; Mono stays black.
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
-- **More screens:** press **KEY2** (`default`: **hold KEY1**) for today's high and low, what it feels like, the wind, the chance of rain or snow, and back to the temperature. Each shows big numbers, a piece of advice and one more fact. The dots in the bar show where you are.
+- **More screens:** press **KEY2** (`classic`: **hold KEY1**) for today's high and low, what it feels like, the wind, the chance of rain or snow, and back to the temperature. Each shows big numbers, a piece of advice and one more fact. The dots in the bar show where you are.
 
   ![High and low, feels like, wind and rain, sideways and upright](docs/img/weather-more.png)
 
@@ -238,8 +241,8 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 ![The Pomodoro timer](docs/img/pomodoro-timeline.png)
 
 - **KEY1** starts and stops. After a stop it continues where it was.
-- **Hold KEY1** (`ptyskju-variation`: press **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
-- **KEY2** (`ptyskju-variation`: the power button) goes back to the menu.
+- **Hold KEY1** (`desk`: press **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
+- **KEY2** (`desk`: the power button) goes back to the menu.
 - The break starts by itself when the work time is up. After the break StickDesk waits until you press KEY1. The ring around the time fills clockwise from the top: first the work, then the break in its own colour.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Apps**, Pomodoro: 1 to 99 minutes each.
 - StickDesk sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
@@ -249,7 +252,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 ![Dice, with two dice rolled](docs/img/dice.png)
 
 - **KEY1** rolls. A result is bright; while it rolls, and before your first roll, it is dimmed.
-- **Hold KEY1** (`ptyskju-variation`: press **KEY2**) for the next option: one die, two dice, a coin (H for heads, T for tails) or a number from 1 to 100.
+- **Hold KEY1** (`desk`: press **KEY2**) for the next option: one die, two dice, a coin (H for heads, T for tails) or a number from 1 to 100.
 - StickDesk remembers the option and the last result until it restarts or turns off.
 
 ## Good to know

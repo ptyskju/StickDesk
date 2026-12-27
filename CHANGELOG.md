@@ -7,6 +7,8 @@ A new name: **StickDesk**. It is now a desk gadget first, no longer a watch.
 - The new name is on the start screen, the settings page and the install page, and in the name of its own Wi-Fi and in Bluetooth. Updating from the install page keeps your settings. Your TV may keep showing the old name for a remote you paired earlier.
 - "Watch faces" are now called clock faces.
 - The code moved from the folder `StickWatch` to `StickDesk`, and the download is now called `stickdesk.bin`.
+- A new install now starts upright, with **Rotate screen** at 90°. An update keeps the position you had.
+- The button sets have new names: `default` is now `classic`, and `ptyskju-variation` is now `desk`. They work the same, and an update keeps your choice.
 - StickDesk started as a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch). That project came first, and the manuals and the install page say so.
 
 ## 1.4.0 (27 December 2026)
