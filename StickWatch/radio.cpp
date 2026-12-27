@@ -170,7 +170,7 @@ enum : uint8_t { G_LOOK, G_FACES, G_APPS, G_ALARM, G_KEYS, G_SCREEN, G_SYSTEM };
 static const Fld FLD[]={
   {"theme",&PairCfg::theme,THEME_COUNT,SET_THEME,G_LOOK,false}, {"font",&PairCfg::font,0,SET_FONT,G_LOOK,false}, {"bg",&PairCfg::bg,BG_COUNT,SET_BG,G_LOOK,false}, {"motion",&PairCfg::motion,3,SET_MOTION,G_LOOK,false}, {"nred",&PairCfg::nred,2,SET_NRED,G_LOOK,true},
   {"face",&PairCfg::face,FACE_COUNT,FLD_FACE,G_FACES,false},
-  {"trackers",&PairCfg::trackers,2,SET_TRACK,G_APPS,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,G_APPS,false}, {"fahr",&PairCfg::fahr,2,SET_TEMP,G_APPS,false}, {"wx",&PairCfg::wxEvery,WX_EVERY,FLD_WX,G_APPS,false},
+  {"trackers",&PairCfg::trackers,2,SET_TRACK,G_APPS,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,G_APPS,false}, {"fahr",&PairCfg::fahr,2,SET_TEMP,G_APPS,false}, {"wind",&PairCfg::wind,WU_COUNT,SET_WIND,G_APPS,false}, {"wx",&PairCfg::wxEvery,WX_EVERY,FLD_WX,G_APPS,false},
   {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,G_ALARM,true}, {"sound",&PairCfg::sound,3,SET_SOUND,G_ALARM,false},
   {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,G_KEYS,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,G_KEYS,false},
   {"light",&PairCfg::light,4,SET_LIGHT,G_SCREEN,false}, {"off",&PairCfg::off,3,SET_OFF,G_SCREEN,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,G_SCREEN,false}, {"night",&PairCfg::night,2,SET_NIGHT,G_SCREEN,true}, {"rot",&PairCfg::rot,4,SET_ROT,G_SCREEN,false},

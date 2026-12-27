@@ -204,11 +204,11 @@ static void spr(Cv& c,const Spr& s,int x,int y,int32_t one=-1){ const char* p=s.
 static void walk(Cv& c,int x,int gy,const Ui& u){ const bool f=u.ms/220&1; const int t=cel(u.wx.t),y=gy-54+2*f; spr(c,f?SP_WALK_B:SP_WALK_A,x,y); if(t<0) spr(c,SP_WALK_JACKET,x,y); else if(t<=5) spr(c,SP_WALK_SWEATER,x,y); }   // poten op gy
 
 // Tekstwolkje van de hond na een verzoek om nieuw weer: puntjes zolang het ophalen loopt, dan een vinkje of kruisje. x en gy als bij walk(); de punt wijst naar zijn bek, met wat lucht ertussen, en gaat met zijn stappen mee. Rechts van x is 119 pixels nodig.
-static void say(Cv& c,int x,int gy,const Ui& u){ if(!u.wxMark) return; const int bx=x+83,by=gy-64,tx=x+77,ty=gy-54+2*(u.ms/220&1)+20; const uint32_t wit=mono()?FG:0xFFFFFF,ink=mono()?BG:0x101418;
-  c.fillTriangle(bx+4,by+15,bx+16,by+22,tx,ty,K(c,wit)); c.fillSmoothRoundRect(bx,by,36,25,9,K(c,wit)); const int m=bx+18,n=by+12;
+static void mark(Cv& c,int bx,int by,const Ui& u){ const uint32_t wit=mono()?FG:0xFFFFFF,ink=mono()?BG:0x101418; c.fillSmoothRoundRect(bx,by,36,25,9,K(c,wit)); const int m=bx+18,n=by+12;
   if(u.wxMark==WXM_BUSY){ const int at=u.ms?u.ms/250%3:1; for(int i=0;i<3;i++) c.fillSmoothCircle(m-9+i*9,n,i==at?4:3,K(c,i==at?ink:mix(wit,ink,45))); return; }
   const uint32_t k=th->one?ink:u.wxMark==WXM_OK?0x1C7340:0xC22733;
   if(u.wxMark==WXM_OK){ seg(c,m-7,n,m-2,n+5,1.6f,k); seg(c,m-2,n+5,m+7,n-5,1.6f,k); } else { seg(c,m-5,n-5,m+5,n+5,1.6f,k); seg(c,m+5,n-5,m-5,n+5,1.6f,k); } }
+static void say(Cv& c,int x,int gy,const Ui& u){ if(!u.wxMark) return; const int bx=x+83,by=gy-64; c.fillTriangle(bx+4,by+15,bx+16,by+22,x+77,gy-54+2*(u.ms/220&1)+20,K(c,mono()?FG:0xFFFFFF)); mark(c,bx,by,u); }
 
 // ---- Getallen ------------------------------------------------------------------
 static int deg(const Ui& u,int t){ return u.fahr?(int)lroundf(t*.18f+32):cel(t); }
@@ -248,9 +248,47 @@ static bool wxNone(const Ui& u,const char*& a,const char*& b){ switch(u.wxState)
     case WXS_PAIR: a=TR("Geen wifi","No Wi-Fi","Brak Wi-Fi"); b=TR("Kies Wifi koppelen in de instellingen","Choose Pair Wi-Fi in the settings","Wybierz Połącz z Wi-Fi w ustawieniach"); return true;
     case WXS_WAIT: a=TR("Weer ophalen…","Getting weather…","Pobieram…"); b=TR("een paar seconden","a few seconds","kilka sekund"); return true;
     case WXS_FAIL: a=TR("Niet gelukt","Didn't work","Nie udało się"); b=TR("Druk op KEY1 om het opnieuw te proberen","Press KEY1 to try again","Naciśnij KEY1, aby spróbować ponownie"); return true; default: return false; } }
-static void weather(Cv& c,const Ui& u){ const char *a,*b; char s[40]; if(wxNone(u,a,b)){ rail(c,u,I_WEATHER,th->m[3]); T(c,138,56,a,F25,FG,C_); wrap(c,138,82,b,F18,MUT,187,20,C_,3); return; }
+// ---- Gevoel, wind en neerslag -------------------------------------------------------
+// Een groot getal, een advies en een feit, op een vlak waarvan de kleur zegt hoe erg het is. De kleuren zijn die van de temperatuur, dus elk thema heeft de zijne.
+int wxStep(const WxNow& w,int page){ do page=(page+1)%WXP_COUNT; while(page&&!(w.has>>page&1)); return page; }
+static int windIn(const Ui& u,int kmh){ return u.windUnit==WU_MS?(int)lroundf(kmh/3.6f):u.windUnit==WU_MPH?(int)lroundf(kmh/1.609344f):kmh; }
+static void pageIcon(Cv& c,int m,int x,int y,bool snow,uint32_t k,uint32_t b){   // 28 x 28
+  if(m==WXP_FEEL){ seg(c,x+14,y+6,x+14,y+19,4.5f,k); c.fillSmoothCircle(x+14,y+21,7,K(c,k)); seg(c,x+14,y+7,x+14,y+19,1.6f,b); c.fillSmoothCircle(x+14,y+21,4,K(c,b)); seg(c,x+14,y+14,x+14,y+20,1.4f,k); c.fillSmoothCircle(x+14,y+21,2,K(c,k)); }
+  else if(m==WXP_WIND){ seg(c,x+3,y+10,x+18,y+10,1.3f,k); c.fillArc(x+18,y+6,3,5,-90,90,K(c,k)); c.fillArc(x+18,y+6,3,5,180,270,K(c,k)); seg(c,x+3,y+15,x+24,y+15,1.3f,k); seg(c,x+6,y+20,x+16,y+20,1.3f,k); c.fillArc(x+16,y+24,3,5,-90,90,K(c,k)); }
+  else if(snow){ for(int i=0;i<3;i++){ const float a=i*(float)M_PI/3+(float)M_PI/6,X=cosf(a)*11,Y=sinf(a)*11; seg(c,x+14-X,y+14-Y,x+14+X,y+14+Y,1.3f,k); } }
+  else { c.fillSmoothCircle(x+14,y+17,8,K(c,k)); c.fillTriangle(x+14,y+1,x+7,y+13,x+21,y+13,K(c,k)); } }
+static void pageBar(Cv& c,const Ui& u,bool snow){ const uint32_t col=th->m[3],k=on(col),dim=mix(col,k,38); char h[4],m[4],b[8]; hhmm(h,m,u); const bool tall=c.height()>c.width(); int n=0,at=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; }
+  if(tall){ R(c,0,0,PW,HD,col); R(c,0,HD,PW,2,seam()); sprintf(b,"%s:%s",h,m); T(c,PR,22,b,F20,k,R_); } else { R(c,0,0,36,135,col); R(c,36,0,2,135,seam()); T(c,18,106,h,D23,k,C_); T(c,18,127,m,D23,k,C_); }
+  pageIcon(c,u.wxPage,tall?2:4,tall?1:5,snow,k,col); for(int i=0;i<n;i++) c.fillSmoothCircle(tall?56-(n-1)*5+i*10:18,tall?15:45+i*10,i==at?3:2,K(c,i==at?k:dim)); }
+struct Say { const char *name,*unit,*tip; char fact[56],brief[40]; int v; uint8_t b; bool snow; };   // brief: het feit voor het smalle, staande scherm; b: stap in RAMP
+static void pageText(const Ui& u,Say& s){ const WxNow& w=u.wx; char a[12],b[12]; s.snow=false; s.unit="";
+  if(u.wxPage==WXP_FEEL){ const int f=cel(w.feel),d=f-cel(w.t); s.name=TR("Voelt als","Feels like","Odczuwalna"); s.v=deg(u,w.feel); s.b=band(f);
+    s.tip=f<-10?TR("Blijf lekker binnen","Stay in if you can","Zostań w domu"):f>=35?TR("Zoek de schaduw op","Stay in the shade","Szukaj cienia"):d<=-3?TR("Kouder dan het lijkt","Colder than it looks","Zimniej, niż się wydaje"):d>=3?TR("Warmer dan het lijkt","Warmer than it looks","Cieplej, niż się wydaje"):f<0?TR("Muts op, sjaal om","Hat and gloves on","Załóż ciepłą czapkę"):f<10?TR("Warme jas aan","Wear a warm coat","Załóż ciepłą kurtkę"):f<18?TR("Neem een jas mee","Take a jacket","Weź kurtkę"):f<27?TR("Precies goed","Just right","W sam raz"):TR("Drink genoeg water","Drink some water","Pij dużo wody");
+    degTxt(a,u,w.t); snprintf(s.brief,sizeof s.brief,TR("Lucht %s","Air is %s","Powietrze %s"),a); if(w.hum<=100) snprintf(s.fact,sizeof s.fact,TR("Lucht %s, vocht %d%%","Air %s, humidity %d%%","Powietrze %s, wilg. %d%%"),a,w.hum); else strcpy(s.fact,s.brief); }
+  else if(u.wxPage==WXP_WIND){ static const char* const D[3][8]={{"N","NO","O","ZO","Z","ZW","W","NW"},{"N","NE","E","SE","S","SW","W","NW"},{"N","NE","E","SE","S","SW","W","NW"}}; const char* from=w.dir<8?D[gLang==LANG_NL?0:gLang==LANG_PL?2:1][w.dir]:nullptr; const int g=w.gust?w.gust:w.wind*3/2,e=g*3/5>w.wind?g*3/5:w.wind;   // vlagen tellen mee in de kleur
+    s.name="Wind"; if(gLang==LANG_PL) s.name="Wiatr"; s.unit=setOpt(SET_WIND,u.windUnit); s.v=windIn(u,w.wind); s.b=e<20?4:e<39?5:e<62?6:7;
+    s.tip=g>=90?TR("Blijf binnen","Stay indoors","Zostań w domu"):g>=62?TR("Pas op voor takken","Mind the branches","Uważaj na gałęzie"):w.wind>=29||g>=45?TR("Hou je hoed vast","Hold on to your hat","Trzymaj kapelusz"):w.wind>=12?TR("Een frisse bries","A fresh breeze","Rześki wiatr"):w.wind>=6?TR("Een zacht briesje","A light breeze","Lekki wietrzyk"):TR("Bijna windstil","Hardly a breath","Prawie nie wieje");
+    const int q=windIn(u,w.gust); if(w.gust&&from){ snprintf(s.fact,sizeof s.fact,TR("Vlagen %d %s uit %s","Gusts %d %s from %s","Porywy %d %s, z %s"),q,s.unit,from); snprintf(s.brief,sizeof s.brief,TR("Vlagen %d, uit %s","Gusts %d, from %s","Porywy %d, z %s"),q,from); }
+    else { if(w.gust) snprintf(s.fact,sizeof s.fact,TR("Vlagen %d %s","Gusts %d %s","Porywy %d %s"),q,s.unit); else if(from) snprintf(s.fact,sizeof s.fact,TR("Uit %s","From the %s","Z kierunku %s"),from); else s.fact[0]=0; snprintf(s.brief,sizeof s.brief,"%s",s.fact); } }
+  else { const bool now=w.c>=WX_DRIZZLE,sn=s.snow=w.c==WX_SNOW||(!now&&cel(w.t)<=0); s.name=sn?TR("Sneeuw","Snow","Śnieg"):TR("Regen","Rain","Deszcz"); s.unit="%"; s.v=w.rain; s.b=now||w.rain>=80?(w.rain>=80?1:2):w.rain>=30?2:3;
+    s.tip=now||w.rain>=60?(sn?TR("Trek laarzen aan","Put your boots on","Załóż ciepłe buty"):TR("Neem een paraplu mee","Take the umbrella","Weź parasol")):w.rain>=30?(sn?TR("Kans op sneeuw","Snow is possible","Może spaść śnieg"):TR("Misschien word je nat","You may get wet","Możesz zmoknąć")):w.turn==WXT_TOWET?TR("Nu nog droog","Dry for now","Na razie sucho"):sn?TR("Het blijft droog","It stays dry","Będzie sucho"):TR("Laat de paraplu thuis","No umbrella needed","Zostaw parasol");
+    sprintf(b,"%d:00",H12(u,w.turnH)); switch(w.turn){
+      case WXT_TODRY: snprintf(s.fact,sizeof s.fact,TR("Weer droog rond %s","Dry again around %s","Znów sucho ok. %s"),b); snprintf(s.brief,sizeof s.brief,TR("Droog rond %s","Dry by %s","Sucho od %s"),b); break;
+      case WXT_TOWET: snprintf(s.fact,sizeof s.fact,sn?TR("Sneeuw rond %s","Snow around %s","Śnieg ok. %s"):TR("Regen rond %s","Rain around %s","Deszcz ok. %s"),b); strcpy(s.brief,s.fact); break;
+      case WXT_WET: strcpy(s.fact,TR("Het houdt nog uren aan","No end in sight yet","Szybko nie przejdzie")); strcpy(s.brief,TR("Nog uren zo","No end in sight","Potrwa godziny")); break;
+      default: strcpy(s.fact,TR("De komende uren droog","Dry for the next hours","Kilka godzin bez opadów")); strcpy(s.brief,TR("Blijft droog","Stays dry","Bez opadów")); } }
+  if(w.old){ char t[56]; sprintf(a,"%d:%02d",H12(u,w.atH),w.atM); snprintf(t,sizeof t,"%s · %s",a,s.brief); strcpy(s.fact,t); snprintf(s.brief,sizeof s.brief,TR("Stand van %s","As of %s","Stan z %s"),a); } }   // zo oud zijn de gegevens; staand is er alleen plaats voor de tijd
+static void page(Cv& c,const Ui& u){ Say s; pageText(u,s); const bool tall=c.height()>c.width(),feel=u.wxPage==WXP_FEEL; const uint32_t bg=RAMP[th-THEMES][s.b],k=wink(bg),low=th->one?mix(BG,FG,mono()?18:4):0x101418,txt=th->one?FG:0xF4F1EA; uint32_t hi=th->one?FG:bg; for(int i=0;i<10&&contrast(hi,low)<4.5f;i++) hi=mix(hi,0xFFFFFF,15);
+  char b[8]; sprintf(b,"%d",s.v); auto wide=[&](Fnt& f,int h){ return feel?num(c,0,0,s.v,f,h,0,L,false):W(c,b,f); }; const int room=tall?PW-6:104; const bool big=wide(D102,74)<=room; Fnt& f=big?D102:Z0M; const int h=big?74:49;   // lange getallen kleiner
+  if(tall){ R(c,0,32,PW,120,bg); R(c,0,152,PW,88,low); const int y=(feel?118:112)-(big?0:12); if(feel) num(c,PC,y,s.v,f,h,k,C_); else { T(c,PC,y,b,f,k,C_); T(c,PC,142,s.unit,F20,k,C_); }
+    Fnt& q=wraps(c,s.tip,F25,PT)<=2&&&fitWord(c,s.tip,PT,F25,F20)==&F25?F25:F20; wrap(c,PX,177,s.tip,q,txt,PT,24,L,2); Tfit(c,PX,229,s.brief,PT,{&F18,&F16},hi); if(u.wxMark) mark(c,95,211,u); }
+  else { R(c,38,0,202,104,bg); R(c,38,104,202,31,low); const int x=big?(feel?142:144):140,y=big?89:77; if(feel) num(c,x,y,s.v,f,h,k,R_); else T(c,x,y,b,f,k,R_);
+    const int uw=s.unit[0]?W(c,s.unit,F18):0; if(uw) T(c,234,21,s.unit,F18,k,R_); Tfit(c,149,21,s.name,85-(uw?uw+4:0),{&F18,&F16},k); Fnt& q=fitWord(c,s.tip,86,F20,F18); wrap(c,149,50,s.tip,q,k,86,20,L,3); Tfit(c,46,126,s.fact,188,{&F20,&F18,&F16},hi); if(u.wxMark) mark(c,200,107,u); }
+  pageBar(c,u,s.snow); }
+
+static void weather(Cv& c,const Ui& u){ const char *a,*b; char s[40]; if(wxNone(u,a,b)){ rail(c,u,I_WEATHER,th->m[3]); T(c,138,56,a,F25,FG,C_); wrap(c,138,82,b,F18,MUT,187,20,C_,3); return; } if(u.wxPage){ page(c,u); return; }
   const uint32_t ink=wink(tempCol(u.wx.t)); scene(c,u,{38,0,240,96,88}); wxText(s,sizeof s,u); if(W(c,s,F18)<=108) sky(c,u,44,5);   /* geen wolken onder een lange tekst */ Tfit(c,234,21,s,134,{&F20,&F18,&F16},ink,R_); num(c,236,78,deg(u,u.wx.t),Z0M,49,ink,R_); walk(c,42,91,u); say(c,42,91,u); strip(c,u,38,240,98,37,6); wxBar(c,u); }
-static void p_weather(Cv& c,const Ui& u){ const char *a,*b; char s[40]; if(wxNone(u,a,b)){ hdr(c,u,I_WEATHER,th->m[3]); pwait(c,a,b,110); return; }
+static void p_weather(Cv& c,const Ui& u){ const char *a,*b; char s[40]; if(wxNone(u,a,b)){ hdr(c,u,I_WEATHER,th->m[3]); pwait(c,a,b,110); return; } if(u.wxPage){ page(c,u); return; }
   const uint32_t ink=wink(tempCol(u.wx.t)); const int v=deg(u,u.wx.t); scene(c,u,{0,32,PW,200,191}); wxText(s,sizeof s,u); Tfit(c,PC,53,s,PT,{&F25,&F20,&F18,&F16},ink,C_);
   if(abs(v)<100&&num(c,0,0,v,D102,74,0,L,false)<=131) num(c,PC,134,v,D102,74,ink,C_); else num(c,PC,122,v,Z0M,49,ink,C_);
   static int dx=33; const int to=u.wxMark?14:33; dx=!u.ms||abs(to-dx)<=5?to:dx<to?dx+5:dx-5;   // rechts van hem is te weinig plaats voor het wolkje: hij stapt eerst opzij en praat dan

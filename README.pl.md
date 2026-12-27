@@ -19,7 +19,7 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 | **Ustawienia** | Na zegarku | Także w przeglądarce, przez Wi-Fi zegarka lub Twoje własne |
 | **Menu i tarcze** | Zawsze wszystko | Wyłączasz funkcje i tarcze, których nie używasz |
 | **Chromecast** | Brak | Odtwarzanie, pauza, przewijanie i zatrzymanie przez Wi-Fi |
-| **Pogoda** | Brak | Pogoda teraz i w najbliższych godzinach, z psem ubranym stosownie do temperatury |
+| **Pogoda** | Brak | Pogoda teraz i w najbliższych godzinach, z psem ubranym stosownie do temperatury, a także odczuwalna, wiatr i deszcz |
 | **Pomodoro** | Brak | Minutnik pracy i przerw z trzema opcjami, które zmieniasz w przeglądarce |
 | **Kości** | Brak | Jedna lub dwie kości, moneta albo liczba od 1 do 100 |
 | **Przyciski** | Jeden stały układ | Dwa układy: `default`, jak w głównym projekcie, i `ptyskju-variation` |
@@ -86,7 +86,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 | Chromecast | wyślij, wybierz urządzenie | wstecz | następna funkcja, następne urządzenie |
 | Nauka przycisku | następny przycisk | następny przycisk | wstecz |
 | Memo | nagraj / stop | odtwórz | wstecz |
-| Pogoda | odśwież teraz | odśwież teraz | wstecz |
+| Pogoda | odśwież teraz | dalej: odczuwalna, wiatr, deszcz | wstecz |
 | Stoper | start / stop | okrążenie / wyzeruj | wstecz |
 | Minutnik | start / pauza | inny czas | wstecz |
 | Pomodoro | start / stop | następna opcja | wstecz |
@@ -120,12 +120,17 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **Najpierw wpisz położenie** na stronie ustawień w części **System**: wpisz miejscowość, naciśnij **Szukaj** i wybierz ją z listy albo podaj szerokość i długość geograficzną. Wyszukiwanie wymaga internetu, więc otwórz wtedy stronę przez własne Wi-Fi; nazwę sprawdza w Open-Meteo przeglądarka, nie zegarek. Zegarek pokazuje wybór w **Ustawienia, Położenie**. Przybliżenie na podstawie strefy czasowej telefonu nie jest używane do pogody.
 - Kolor tła zależy od temperatury, w ośmiu stopniach od poniżej −10 °C do 30 °C i więcej. Każdy motyw ma własne kolory; motyw czarno-biały pozostaje czarny.
 - Pies nosi szary sweter przy 5 °C i mniej, a czerwoną kurtkę poniżej 0 °C.
+- **Więcej ekranów:** przytrzymaj **KEY1** (`ptyskju-variation`: naciśnij **KEY2**), aby zobaczyć temperaturę odczuwalną, wiatr, szansę na deszcz lub śnieg i wrócić do temperatury. Każdy ekran pokazuje jedną dużą liczbę, radę i jeszcze jedną informację. Kropki na pasku pokazują, gdzie jesteś.
+
+  ![Temperatura odczuwalna, wiatr i deszcz, w poziomie i w pionie](docs/img/weather-more.png)
+
+- Kolor tych ekranów mówi, jak bardzo jest źle: dla wiatru od zielonego do czerwonego, dla deszczu od suchej pogody do bardzo prawdopodobnych opadów. Odczuwalna ma kolory temperatury. Szansa na deszcz dotyczy bieżącej godziny; „znów sucho” oznacza co najmniej dwie suche godziny z rzędu.
 - Na pasku widać najwyższą i najniższą temperaturę dnia, a na dole najbliższe godziny, każdą w jej własnym kolorze.
 - Zegarek odświeża pogodę co 30 minut, także gdy śpi. Na stronie ustawień w części **Aplikacje** możesz wybrać co 15 minut, co godzinę, co 3 godziny albo tylko po otwarciu. Częstsze odświeżanie zużywa więcej baterii.
-- Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji, naciśnięty lub przytrzymany, zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk.
+- Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk. Na pozostałych ekranach pogody pojawiają się one na dole.
 - Bez Wi-Fi zegarek korzysta z ostatniej prognozy, najwyżej przez około dobę. Godzina obok opisu, np. „Deszcz · 14:05”, oznacza, że od tego czasu nie było aktualizacji. Jeśli nie ma w pobliżu Twojego Wi-Fi, zegarek próbuje coraz rzadziej, w końcu co 2 godziny, dopóki nie otworzysz aplikacji.
 - Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem.
-- °C lub °F wybierasz w **Ustawienia, Temperatura**. Pogoda jest animowana także na baterii, gdy **Animacja** jest ograniczona do ładowania. Zatrzymuje się poniżej 20% baterii lub po wyłączeniu animacji.
+- °C lub °F wybierasz w **Ustawienia, Temperatura**, a km/h, m/s lub mph w **Ustawienia, Wiatr**. Pogoda jest animowana także na baterii, gdy **Animacja** jest ograniczona do ładowania. Zatrzymuje się poniżej 20% baterii lub po wyłączeniu animacji.
 - Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Zegarek wysyła tam Twoje położenie, zaokrąglone do około 1 km, i nic więcej o Tobie. Jak każda strona, serwis widzi też Twój adres IP.
 
 ## Pomodoro

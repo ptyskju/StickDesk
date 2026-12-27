@@ -19,7 +19,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Settings** | On the watch | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
 | **Menu and watch faces** | All functions and faces always shown | Turn off the functions and faces you don't use |
 | **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
-| **Weather** | Not available | The weather now and in the next hours, with a dog that dresses for it |
+| **Weather** | Not available | The weather now and in the next hours, with a dog that dresses for it, plus feels-like, wind and rain |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
 | **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
@@ -103,7 +103,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **Chromecast** | Play, pause, skip and stop whatever is being cast, over Wi-Fi. See [Chromecast](#chromecast) |
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
-| **Weather** | The weather now and in the next hours, over Wi-Fi. See [Weather](#weather) |
+| **Weather** | The weather now and in the next hours, plus feels-like, wind and rain, over Wi-Fi. See [Weather](#weather) |
 | **Pomodoro** | Work and break timer with three presets of your own |
 | **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
 | **Steps, Stopwatch, Timer, Alarm, Battery** | The everyday things |
@@ -141,7 +141,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 | Chromecast | send, choose device | next button, next device |
 | Learn | | next button |
 | Memo | record / stop | play |
-| Weather | update now (press or hold) | |
+| Weather | update now (press or hold) | next: feels-like, wind, rain |
 | Stopwatch | start / stop | lap / reset |
 | Timer | start / pause | other time, while it is not running |
 | Pomodoro | start / stop | next preset, while it is not running |
@@ -165,7 +165,7 @@ The same as the main project, including the power button.
 | Chromecast | send, choose device | back | next button, next device |
 | Learn | next button | next button | back |
 | Memo | record / stop | play | back |
-| Weather | update now | update now | back |
+| Weather | update now | next: feels-like, wind, rain | back |
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
 | Pomodoro | start / stop | next preset | back |
@@ -220,12 +220,17 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location the watch takes from your phone's time zone isn't used for the weather.
 - The background colour follows the temperature, in eight steps from below −10 °C to 30 °C and above. Every theme has its own colours; Mono stays black.
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
+- **More screens:** press **KEY2** (`default`: **hold KEY1**) for what it feels like, the wind, the chance of rain or snow, and back to the temperature. Each shows one big number, a piece of advice and one more fact. The dots in the bar show where you are.
+
+  ![Feels like, wind and rain, sideways and upright](docs/img/weather-more.png)
+
+- The colour of those screens tells you how bad it is: for wind from green to red, for rain from dry to very likely. Feels-like uses the temperature colours. The chance of rain is for the current hour; "dry again" means at least two dry hours in a row.
 - The bar shows today's highest and lowest temperature. At the bottom are the next hours, each in its own colour.
 - The watch updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
-- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app, pressed or held, always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross.
+- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross. On the other weather screens they appear at the bottom.
 - Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, the watch tries less and less often, down to every 2 hours, until you open the app.
 - Turn the app off in the menu and the updates stop too, unless it is your shortcut.
-- Choose °C or °F under **Settings, Temperature**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
+- Choose °C or °F under **Settings, Temperature**, and km/h, m/s or mph under **Settings, Wind speed**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
 - The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). The watch sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
 
 ## Pomodoro
