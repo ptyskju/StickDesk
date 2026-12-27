@@ -61,7 +61,7 @@ static void look(){ u.theme=redNow()?THEME_RED:cfg.theme; u.font=cfg.font; u.bg=
 static bool moving(){ return cfg.motion&&(onUsb||(u.bat>=20&&(cfg.motion==1||scr==S_WEATHER))); }   // het weer beweegt ook met "aan de lader" op de accu, maar niets onder 20%
 static uint32_t animMs(){ return (uint32_t)(nowMs()%3600000LL)+1; }   // de tijd voor de animaties
 static int faceMs(){ return moving()?uiAnimated(u,cfg.rot&1):0; }   // ms per beeld van de wijzerplaat, 0 = staat stil
-static void nextTheme(){ if(redNow()) redPause=true; else cfg.theme=(cfg.theme+1)%THEME_COUNT; }
+static void nextTheme(){ if(redNow()) redPause=true; else cfg.theme=cfg.theme==THEME_NEON?0:cfg.theme==0?THEME_NEON+1:(cfg.theme+1)%THEME_COUNT==0?THEME_NEON:cfg.theme+1; }   // Neon staat vooraan, net als op de instellingenpagina; de nummers zelf liggen vast in het geheugen
 static bool nightNow(){ time_t t=time(nullptr); tm l; localtime_r(&t,&l); return cfg.night&&(l.tm_hour>=23||l.tm_hour<7); }
 
 // USB telt als aanwezig zolang de voedingschip 5 V ziet of een computer via USB met de chip praat.
