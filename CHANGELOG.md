@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.5 (27 December 2026)
+- The menu has dots too, next to the arrows.
+- Every press now moves the dots: per menu item, setting, network or device, no longer per page. The active dot glides to the next one, also on battery. With **Motion** off it jumps.
+
 ## 1.3.4 (27 December 2026)
 - Weather: four more screens, for today's **high and low**, what it **feels like**, the **wind** and the chance of **rain** or snow. Each has big numbers, a short piece of advice and one more fact, such as gusts or when it gets dry again. The colour tells you how bad it is.
 - The high and low are no longer in the bar of the main weather screen. That now shows the dots, like the other screens.

@@ -322,7 +322,7 @@ static void tick(){
     case S_GTV: if(gtvTick(u)){ dirty=true; lastTouch=gtvT0=t; } { bool slow=u.gtvState==1&&t-gtvT0>8000; if(slow!=u.gtvSlow){ u.gtvSlow=slow; dirty=true; } } if(h&&u.gtvFlash){ u.gtvFlash--; dirty=true; } break;
     case S_CAST: if(h&&u.castFlash){ u.castFlash--; dirty=true; } break;
     case S_WIFI: if(u.busy&&wifiScanPoll(u)){ u.busy=false; dirty=true; lastTouch=t; radioBill(); WiFi.mode(WIFI_OFF); } break;
-    case S_WDETAIL: if(u.busy&&t-scrT0>60&&!u.slide){ radioStart(); u.pmf=pmfMeasure(u.nets[u.sel]); radioOff(); radioBill(); u.busy=false; dirty=true; } break;
+    case S_WDETAIL: if(u.busy&&t-scrT0>60&&!u.glide){ radioStart(); u.pmf=pmfMeasure(u.nets[u.sel]); radioOff(); radioBill(); u.busy=false; dirty=true; } break;
     case S_GUARD: { bool was=u.guardAlert; if(guardTick(u)){ dirty=true; if(u.guardAlert&&(!was||u.guardSecs%5==0)) beep(2600,120); if(u.guardAlert&&!was&&dark){ dark=false; M5.Display.setBrightness(LIGHT[cfg.light]); lastTouch=t; } } } break;
     case S_BLE: if(u.busy&&!bleBusy()){ u.busy=false; bleFill(u); bleStop(); radioBill(); dirty=true; lastTouch=t; } else if(h) dirty=true; break;
     case S_TRACK: if(follow){ int r=bleFollowRssi(4000); u.trackRssi=r>-127?r:0; if(r>-127&&t-beepT>(uint32_t)constrain(map(r,-95,-45,1400,130),130,1400)){ beepT=t; beep(r>-60?2800:2000,40); } if(h) dirty=true; } else if(u.busy&&!bleBusy()){ stepsUpdate(); trkMerge(); trkUi(); bleStop(); radioBill(); u.busy=false; dirty=true; lastTouch=t; } break;
@@ -407,9 +407,10 @@ void loop(){
   if(scr!=S_WEATHER) u.wxMark=WXM_NONE;
   if(wxTick()){ dirty=true; if(scr==S_WEATHER){ wxUi(); lastTouch=t; } } else if(onUsb&&!wxRun&&!castOn&&webSt!=WEB_ON&&(scr==S_FACE||scr==S_WEATHER||scr==S_POMO)&&wxAuto()&&nowS()>=wxNext) wxBegin(false);   // aan de lader slaapt het horloge niet
   if(t-awake>=5000){ account((t-awake)/1000.f,(dark?28:28+LIGHT[cfg.light]*0.09f)+(moving()&&(scr==S_FACE?uiAnimated(u):scr==S_WEATHER&&u.wxState==WXS_OK&&!u.wxPage)?8:0),rt.mScreen); awake=t; }
-  static Screen dotScr=S_BOOT; static int dotAt=0; static uint32_t dotT=0; enum { SLIDE=160 }; if(dotT&&(t-dotT>=SLIDE||t-lastDraw>=30)) dirty=true;   // de stippen schuiven een plek op, zie dots()
+  static Screen dotScr=S_BOOT; static int dotAt=0; static uint32_t dotT=0; enum { GLIDE=280 }; if(dotT&&(t-dotT>=GLIDE||t-lastDraw>=25)) dirty=true;   // de actieve stip is onderweg, zie dots()
   if(dirty&&!dark){ dirty=false; lastDraw=t; u.ms=moving()?(uint32_t)(nowMs()%3600000LL)+1:0;
-    int at; const int n=uiPages(scr,u,canvas.height()>canvas.width(),at); if(n>DOTS&&scr==dotScr&&at!=dotAt&&u.ms) dotT=t; if(n<=DOTS||scr!=dotScr||t-dotT>=SLIDE) dotT=0; dotScr=scr; dotAt=at; u.slide=dotT?100-(t-dotT)*100/SLIDE:0;
+    int at; const int n=uiDots(scr,u,at); if(scr==dotScr&&at!=dotAt&&cfg.motion){ dotT=t; u.dotFrom=dotAt; }   // kost bijna niets, dus ook op de accu; niet als Beweging uit staat
+    if(n<2||scr!=dotScr||t-dotT>=GLIDE) dotT=0; dotScr=scr; dotAt=at; u.glide=dotT?1+(t-dotT)*99/GLIDE:0;
     uiDraw(canvas,scr,u); uint32_t d=millis(); canvas.pushSprite(0,0); drawMs=d-t; pushMs=millis()-d; frames++; }
   if(dark&&castOn&&cfg.wrist&&!nightNow()){ static uint32_t p=0; int16_t v[3]; if(t-p>=100){ p=t; if(imuPoll(v)){ lightUp(); if(scr==S_CAST) lastTouch-=37000; } } }   // slaapt niet, dus de polsbeweging zelf lezen; Chromecast dan 8 s tonen in plaats van 45
   if(!onUsb&&u.bat<2&&scr!=S_PAIR&&scr!=S_ALARM&&!usbNow()){ deepSleep(); }   // een wekker mag eerst uitklinken

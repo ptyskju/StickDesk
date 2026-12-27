@@ -69,7 +69,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 
 **Sneltoets:** **lang KEY2** kan in beide sets vanaf elk scherm een app naar keuze openen. Druk in die app nog eens lang om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; het horloge toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
 
-**Stippen in de balk** betekenen dat er meer pagina's zijn. Tot en met vijf pagina's is er een stip per pagina. Bij meer blijft de stip van de huidige pagina in het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze bij Instellingen, Weer, Leren en lange lijsten. In `ptyskju-variation` ook bij de wifi-details, waar KEY2 naar het volgende netwerk gaat.
+**Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk zet de actieve stip een plek verder. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `ptyskju-variation` ook bij de wifi-details, waar KEY2 naar het volgende netwerk gaat.
 
 ![Instellingen als tegels, met stippen in de balk](docs/img/settings.png)
 

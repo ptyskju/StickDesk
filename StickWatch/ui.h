@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.3.4"
+#define SW_VERSION "1.3.5"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -93,7 +93,7 @@ struct Ui {
   // weer
   WxNow wx; uint8_t wxState; bool wxBusy, fahr; uint8_t wxMark, wxPage, windUnit;
   // instellingen
-  uint8_t slide;                                          // de stippen schuiven nog: zoveel % van een stap te gaan
+  uint8_t glide; int8_t dotFrom;                          // de actieve stip is onderweg: hoe ver, 1 t/m 100 (0 = staat stil), en waar hij vandaan komt
   uint8_t keys, setSel; const char* setVal[SET_COUNT];
   // koppelen
   char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; // 0 qr 1 telefoon verbonden 2 testen 3 gelukt 4 mislukt
@@ -109,7 +109,7 @@ int menuStep(uint32_t hide, int from, int dir);   // volgend (1) of vorig (-1) z
 enum { FACE_ALL = (1 << FACE_COUNT) - 1 };         // alle wijzerplaten verborgen: mag niet
 int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerplaat; from als er geen andere is
 enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
-int uiPages(Screen s, const Ui& u, bool tall, int& at);  // aantal pagina's van dit scherm en welke er staat; onder de 2 zijn er geen stippen
-enum { DOTS = 5 };                                       // zoveel stippen passen er; bij meer pagina's schuiven ze door
+int uiDots(Screen s, const Ui& u, int& at);  // aantal dingen waar je hier doorheen loopt en welke er staat; onder de 2 zijn er geen stippen
+enum { DOTS = 5 };                                       // zoveel stippen passen er; is er meer, dan schuiven ze door
 bool uiAnimated(const Ui& u); void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);

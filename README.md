@@ -124,7 +124,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 
 **Shortcut:** **hold KEY2** can open an app of your choice from any screen, in both sets. Hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; the watch itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
 
-**Dots in the bar** mean there are more pages. With up to five pages there is one dot per page. With more, the dot for the current page stays in the middle and the row moves along as you go round, so you can keep going. You see them in Settings, Weather, Learn and long lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
+**Dots** show that you can step through something: every press moves the active dot one further. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
 
 ![Settings in tiles, with dots in the bar](docs/img/settings.png)
 
