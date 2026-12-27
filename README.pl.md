@@ -35,7 +35,7 @@ Język zmienisz później w **Ustawienia, Język**. Jeśli StickDesk działa ter
 
 ## Ustawienia w przeglądarce
 
-![Strona ustawień: motywy, tarcze i aplikacje, każda z podglądem](docs/img/settings-page-readme.webp)
+![Strona ustawień: motywy, tarcze i aplikacje, każda z podglądem](docs/img/settings-page.webp)
 
 Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze strony dotknij **Ustawienia** (albo przejdź do `http://192.168.4.1/settings`).
 
@@ -154,7 +154,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **Czerwień nocą** zmienia ekran na czerwony od 23 do 7. Jeśli w nocy wybierzesz inny motyw, wyłączy się do następnej nocy.
 
 ## Pionowo na biurku
-![Dwanaście pionowych ekranów: tarcze, menu i aplikacje](docs/img/upright.png)
+![Sześć aplikacji w pionie](docs/img/upright.png)
 
 Po nowej instalacji obraz jest ustawiony pionowo, na 90°. Aktualizacja zachowuje dotychczasowe położenie. Inne wybierzesz w **Ustawienia, Obrót ekranu**, na StickDesk albo w przeglądarce. Każda tarcza, menu i każda aplikacja mają osobny układ pionowy i poziomy. Przyciski zawsze działają tak samo:
 

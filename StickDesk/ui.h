@@ -113,7 +113,7 @@ struct Ui {
   int sunsetMin, sunriseMin;
 };
 typedef lgfx::LGFX_Sprite Cv;
-enum { THEME_COUNT = 10, THEME_RED = 6, THEME_DESK = 9 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
+enum { THEME_COUNT = 9, THEME_NEON = 1, THEME_RED = 6 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
 const char* themeName(int i); const char* fontName(int i); int fontCount(); const char* faceName(int i);
 const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op StickDesk en op de webpagina
 enum { MENU_GTV = 5, MENU_CAST = 6, MENU_WEATHER = 10, MENU_MISSING = (DESK_GTV ? 0 : 1 << MENU_GTV) | (DESK_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen

@@ -11,7 +11,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 ![The eleven clock faces, upright](docs/img/faces-upright.png)
 
-- **Eleven clock faces** in ten colour themes. [You choose what each one shows](#settings-in-your-browser).
+- **Eleven clock faces** in nine colour themes. [You choose what each one shows](#settings-in-your-browser).
 - **Seventeen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
 - **Three TV remotes:** Google TV over Bluetooth, Chromecast over Wi-Fi, and infrared.
 - **Defensive Wi-Fi and Bluetooth tools:** they warn about deauth floods and about trackers that travel with you. They only listen and scan.
@@ -26,7 +26,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 |---|---|
 | **Clock faces** | Rev counter, Block, Analog, Nixie, Horizon (follows the real sunrise and sunset), Digital, Rings, Sunset, Words, and two in the style of the LCARS panels from Star Trek: Twin console and Systems |
 | **Your own pieces** | On every face except Nixie, choose what it shows: steps, temperature, wind, week number, the next alarm and more. See [Settings in your browser](#settings-in-your-browser) |
-| **Themes and digits** | Ten colour themes, with the yellow and black StickDesk as the default, and eight digit styles. Red at night switches to a dim red theme from 11 pm to 7 am |
+| **Themes and digits** | Nine colour themes, with Neon as the default, and eight digit styles. Red at night switches to a dim red theme from 11 pm to 7 am |
 | **Moving backgrounds** | Stars, Waves, Snow, Code rain and Aurora on four of the faces. Sunset and Horizon move by themselves |
 | **Wi-Fi scan** | Nearby networks and how well each is secured, including protection against fake deauth frames (PMF) |
 | **Wi-Fi guard** | Listens for deauth floods and warns you |
@@ -49,7 +49,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 ![Moving backgrounds, sideways](docs/img/motion.gif)
 
-![Ten colour themes](docs/img/themes.png)
+![Nine colour themes](docs/img/themes.png)
 
 ![Eight digit styles](docs/img/digits.png)
 
@@ -57,7 +57,7 @@ The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or di
 
 ## Upright on your desk
 
-![Twelve upright screens: clock faces, the menu and apps](docs/img/upright.png)
+![Six apps, upright](docs/img/upright.png)
 
 A new install starts upright, at 90°. An update keeps the position you had. For another position, change **Settings, Rotate screen** on StickDesk or in your browser. Every clock face, the menu and every app have their own layout for upright and sideways. The buttons do the same either way:
 
@@ -93,7 +93,7 @@ If the screen stays black after installing, press the power button once. What th
 
 ## Settings in your browser
 
-![The settings page: colour themes, clock faces and apps, each with a preview](docs/img/settings-page-readme.webp)
+![The settings page: colour themes, clock faces and apps, each with a preview](docs/img/settings-page.webp)
 
 On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
 

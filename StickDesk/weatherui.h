@@ -280,8 +280,7 @@ static const uint32_t RAMP[THEME_COUNT][BANDS]={
  {0xB9B2EE,0x9FBBF2,0xAEDAF3,0xA9DFD2,0xC6E3A2,0xF6E088,0xF8BE82,0xF19C8C},   // Papier
  {0x0C0000,0x140302,0x1C0403,0x240604,0x2D0705,0x370906,0x420B07,0x4E0E09},   // Nachtrood: warmer is iets lichter, maar donker genoeg voor de nacht
  {0,0,0,0,0,0,0,0},                                                           // Zwart-wit: blijft zwart
- {0x6A4A9C,0x5A74DC,0x99B4FF,0x9AD0D0,0xBBD996,0xFFCC66,0xFF9A2E,0xE8674A},   // LCARS
- {0x3F4A8C,0x2F62B8,0x7CC4F2,0x8CCFB8,0xC9D66A,0xF2C230,0xFF9A2E,0xC9401C}};  // StickDesk
+ {0x6A4A9C,0x5A74DC,0x99B4FF,0x9AD0D0,0xBBD996,0xFFCC66,0xFF9A2E,0xE8674A}};  // LCARS
 static int cel(int t){ return (int)lroundf(t/10.f); }   // tienden naar hele graden, zoals op het scherm
 static bool mono(){ return th==&THEMES[7]; }
 static uint32_t tempCol(int t){ return RAMP[th-THEMES][band(cel(t))]; }

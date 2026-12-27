@@ -35,7 +35,7 @@ De taal wijzig je later bij Instellingen, Taal.
 
 ## Instellen in je browser
 
-![De instellingenpagina: thema's, wijzerplaten en apps, elk met een voorbeeld](docs/img/settings-page-readme.webp)
+![De instellingenpagina: thema's, wijzerplaten en apps, elk met een voorbeeld](docs/img/settings-page.webp)
 
 Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de pagina bovenaan op **Instellingen** (of ga naar `http://192.168.4.1/settings`).
 
@@ -153,7 +153,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - **Nachtrood** maakt het scherm van 23 tot 7 uur rood. Kies je 's nachts zelf een thema, dan blijft het uit tot de volgende nacht.
 
 ## Rechtop op je bureau
-![Twaalf staande schermen: wijzerplaten, het menu en apps](docs/img/upright.png)
+![Zes apps, rechtop](docs/img/upright.png)
 
 Na een nieuwe installatie staat het beeld rechtop, op 90°. Bij een update blijft je eigen stand bewaard. Een andere stand kies je bij **Instellingen, Scherm draaien**, op StickDesk of in je browser. Elke wijzerplaat, het menu en elke app hebben een eigen indeling voor rechtop en liggend. De knoppen doen steeds hetzelfde:
 

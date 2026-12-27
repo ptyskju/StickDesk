@@ -8,7 +8,7 @@ A new name: **StickDesk**. It is now a desk gadget first, no longer a watch.
 - "Watch faces" are now called clock faces.
 - The code moved from the folder `StickWatch` to `StickDesk`, and the download is now called `stickdesk.bin`.
 - A new install now starts upright, with **Rotate screen** at 90°. An update keeps the position you had.
-- New colour theme: StickDesk, in yellow and black. A new install starts with it; an update keeps the theme you had. The start screen has the same colours.
+- A new install now starts with the **Neon** theme. An update keeps the theme you had. The start screen has the same colours.
 - The Wi-Fi pairing page now takes the colours of the theme you chose, like the settings page.
 - The button sets have new names: `default` is now `classic`, and `ptyskju-variation` is now `desk`. They work the same, and an update keeps your choice.
 - StickDesk started as a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch). That project came first, and the manuals and the install page say so.
