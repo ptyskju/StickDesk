@@ -59,7 +59,7 @@ Na zegarku otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze
 - **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie zegarek. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego zegarka, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie. Gdy ekran jest ustawiony pionowo, podglądy i rysunek przycisków też są pionowe.
 - Strona działa, dopóki na zegarku jest otwarty ekran parowania. Zamyka się on 5 minut po ostatniej zmianie.
 
-**Przez własne Wi-Fi:** gdy zegarek jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1. W wierszu pojawi się adres IP zegarka; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym wierszu jeszcze raz.
+**Przez własne Wi-Fi:** gdy zegarek jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1. Na kafelku pojawi się adres IP zegarka; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym kafelku jeszcze raz.
 
 - Strona wyłącza się sama 5 minut po ostatnim otwarciu lub zmianie oraz gdy otworzysz funkcję, która potrzebuje radia, np. Skan Wi-Fi. Przez ten czas zegarek nie zasypia, co zużywa baterię.
 - Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Zapisanych sieci i haseł nie da się tam zobaczyć ani zmienić.
@@ -69,8 +69,12 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 
 **Skrót:** w obu układach **przytrzymanie KEY2** może otwierać z dowolnego ekranu wybraną aplikację. Przytrzymaj ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; zegarek pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu.
 
+**Kropki na pasku** oznaczają, że jest więcej stron. Do pięciu stron każda ma swoją kropkę. Gdy jest ich więcej, kropka bieżącej strony zostaje na środku, a rząd przesuwa się razem z Tobą, więc możesz krążyć bez końca. Zobaczysz je w Ustawieniach, Pogodzie, Nauce i na długich listach. W `ptyskju-variation` także w szczegółach Wi-Fi, gdzie KEY2 przechodzi do następnej sieci.
+
+![Ustawienia jako kafelki, z kropkami na pasku](docs/img/settings.png)
+
 **`ptyskju-variation`**
-- **KEY1** wybiera, przełącza, uruchamia i zatrzymuje, a na zegarze otwiera menu. Przytrzymanie nic nie robi.
+- **KEY1** wybiera, przełącza, uruchamia i zatrzymuje, a na zegarze otwiera menu. Przytrzymaj go w Ustawieniach, aby przejść do następnej strony.
 - **KEY2** przechodzi do następnej tarczy, pozycji menu, ustawienia lub opcji. Memo: odtwarzanie. Stoper: okrążenie lub zerowanie. Minutnik i Pomodoro: inny czas, gdy odliczanie stoi. Kości: następna opcja. Trackery: ignorowanie trackera.
 - **Przycisk zasilania** cofa o jeden ekran. Przytrzymaj go 3 sekundy i puść, aby wyłączyć zegarek.
 
@@ -86,7 +90,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 | Chromecast | wyślij, wybierz urządzenie | wstecz | następna funkcja, następne urządzenie |
 | Nauka przycisku | następny przycisk | następny przycisk | wstecz |
 | Memo | nagraj / stop | odtwórz | wstecz |
-| Pogoda | odśwież teraz | odśwież teraz | wstecz |
+| Pogoda | odśwież teraz | dalej: najwyższa i najniższa, odczuwalna, wiatr, deszcz | wstecz |
 | Stoper | start / stop | okrążenie / wyzeruj | wstecz |
 | Minutnik | start / pauza | inny czas | wstecz |
 | Pomodoro | start / stop | następna opcja | wstecz |
@@ -120,12 +124,17 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **Najpierw wpisz położenie** na stronie ustawień w części **System**: wpisz miejscowość, naciśnij **Szukaj** i wybierz ją z listy albo podaj szerokość i długość geograficzną. Wyszukiwanie wymaga internetu, więc otwórz wtedy stronę przez własne Wi-Fi; nazwę sprawdza w Open-Meteo przeglądarka, nie zegarek. Zegarek pokazuje wybór w **Ustawienia, Położenie**. Przybliżenie na podstawie strefy czasowej telefonu nie jest używane do pogody.
 - Kolor tła zależy od temperatury, w ośmiu stopniach od poniżej −10 °C do 30 °C i więcej. Każdy motyw ma własne kolory; motyw czarno-biały pozostaje czarny.
 - Pies nosi szary sweter przy 5 °C i mniej, a czerwoną kurtkę poniżej 0 °C.
-- Na pasku widać najwyższą i najniższą temperaturę dnia, a na dole najbliższe godziny, każdą w jej własnym kolorze.
+- **Więcej ekranów:** przytrzymaj **KEY1** (`ptyskju-variation`: naciśnij **KEY2**), aby zobaczyć najwyższą i najniższą temperaturę dnia, odczuwalną, wiatr, szansę na deszcz lub śnieg i wrócić do temperatury. Każdy ekran pokazuje duże liczby, radę i jeszcze jedną informację. Kropki na pasku pokazują, gdzie jesteś.
+
+  ![Najwyższa i najniższa, odczuwalna, wiatr i deszcz, w poziomie i w pionie](docs/img/weather-more.png)
+
+- Kolor tych ekranów mówi, jak bardzo jest źle: dla wiatru od zielonego do czerwonego, dla deszczu od suchej pogody do bardzo prawdopodobnych opadów. Odczuwalna ma kolory temperatury. Szansa na deszcz dotyczy bieżącej godziny; „znów sucho” oznacza co najmniej dwie suche godziny z rzędu.
+- Na dole głównego ekranu widać najbliższe godziny, każdą w jej własnym kolorze.
 - Zegarek odświeża pogodę co 30 minut, także gdy śpi. Na stronie ustawień w części **Aplikacje** możesz wybrać co 15 minut, co godzinę, co 3 godziny albo tylko po otwarciu. Częstsze odświeżanie zużywa więcej baterii.
-- Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji, naciśnięty lub przytrzymany, zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk.
+- Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk. Na pozostałych ekranach pogody pojawiają się one na dole.
 - Bez Wi-Fi zegarek korzysta z ostatniej prognozy, najwyżej przez około dobę. Godzina obok opisu, np. „Deszcz · 14:05”, oznacza, że od tego czasu nie było aktualizacji. Jeśli nie ma w pobliżu Twojego Wi-Fi, zegarek próbuje coraz rzadziej, w końcu co 2 godziny, dopóki nie otworzysz aplikacji.
 - Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem.
-- °C lub °F wybierasz w **Ustawienia, Temperatura**. Pogoda jest animowana także na baterii, gdy **Animacja** jest ograniczona do ładowania. Zatrzymuje się poniżej 20% baterii lub po wyłączeniu animacji.
+- °C lub °F wybierasz w **Ustawienia, Temperatura**, a km/h, m/s lub mph w **Ustawienia, Wiatr**. Pogoda jest animowana także na baterii, gdy **Animacja** jest ograniczona do ładowania. Zatrzymuje się poniżej 20% baterii lub po wyłączeniu animacji.
 - Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Zegarek wysyła tam Twoje położenie, zaokrąglone do około 1 km, i nic więcej o Tobie. Jak każda strona, serwis widzi też Twój adres IP.
 
 ## Pomodoro

@@ -82,7 +82,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
 
-**Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The row shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
+**Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The tile shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
 
 - It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. The watch stays awake while it is on, which costs battery.
 - There is no password: while it is on, anyone on your Wi-Fi can change the watch's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
@@ -103,7 +103,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **Chromecast** | Play, pause, skip and stop whatever is being cast, over Wi-Fi. See [Chromecast](#chromecast) |
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
-| **Weather** | The weather now and in the next hours, over Wi-Fi. See [Weather](#weather) |
+| **Weather** | The weather now and in the next hours, plus high and low, feels-like, wind and rain, over Wi-Fi. See [Weather](#weather) |
 | **Pomodoro** | Work and break timer with three presets of your own |
 | **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
 | **Steps, Stopwatch, Timer, Alarm, Battery** | The everyday things |
@@ -124,9 +124,13 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 
 **Shortcut:** **hold KEY2** can open an app of your choice from any screen, in both sets. Hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; the watch itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
 
+**Dots in the bar** mean there are more pages. With up to five pages there is one dot per page. With more, the dot for the current page stays in the middle and the row moves along as you go round, so you can keep going. You see them in Settings, Weather, Learn and long lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
+
+![Settings in tiles, with dots in the bar](docs/img/settings.png)
+
 ### ptyskju-variation
 
-- **KEY1** selects, switches, starts and stops. On the clock it opens the menu. Holding it does nothing.
+- **KEY1** selects, switches, starts and stops. On the clock it opens the menu. In Settings, hold it to jump to the next page.
 - **KEY2** goes to the next watch face you haven't turned off, menu item, setting or option.
 - **Power button** goes back one screen. Hold it to turn the watch off.
 
@@ -134,14 +138,14 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 |---|---|---|
 | Clock | menu | next watch face |
 | Menu | open | next |
-| Settings | change | next |
+| Settings | change, hold: next page | next |
 | Wi-Fi scan | details | next network, also in the details |
 | BT scan | scan again | next device |
 | Infrared, Google TV | send | next button (Google TV not connecting for 8 seconds: pair again) |
 | Chromecast | send, choose device | next button, next device |
 | Learn | | next button |
 | Memo | record / stop | play |
-| Weather | update now (press or hold) | |
+| Weather | update now (press or hold) | next: high and low, feels-like, wind, rain |
 | Stopwatch | start / stop | lap / reset |
 | Timer | start / pause | other time, while it is not running |
 | Pomodoro | start / stop | next preset, while it is not running |
@@ -165,7 +169,7 @@ The same as the main project, including the power button.
 | Chromecast | send, choose device | back | next button, next device |
 | Learn | next button | next button | back |
 | Memo | record / stop | play | back |
-| Weather | update now | update now | back |
+| Weather | update now | next: high and low, feels-like, wind, rain | back |
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
 | Pomodoro | start / stop | next preset | back |
@@ -220,12 +224,17 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location the watch takes from your phone's time zone isn't used for the weather.
 - The background colour follows the temperature, in eight steps from below −10 °C to 30 °C and above. Every theme has its own colours; Mono stays black.
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
-- The bar shows today's highest and lowest temperature. At the bottom are the next hours, each in its own colour.
+- **More screens:** press **KEY2** (`default`: **hold KEY1**) for today's high and low, what it feels like, the wind, the chance of rain or snow, and back to the temperature. Each shows big numbers, a piece of advice and one more fact. The dots in the bar show where you are.
+
+  ![High and low, feels like, wind and rain, sideways and upright](docs/img/weather-more.png)
+
+- The colour of those screens tells you how bad it is: for wind from green to red, for rain from dry to very likely. Feels-like uses the temperature colours. The chance of rain is for the current hour; "dry again" means at least two dry hours in a row.
+- At the bottom of the main screen are the next hours, each in its own colour.
 - The watch updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
-- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app, pressed or held, always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross.
+- With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross. On the other weather screens they appear at the bottom.
 - Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, the watch tries less and less often, down to every 2 hours, until you open the app.
 - Turn the app off in the menu and the updates stop too, unless it is your shortcut.
-- Choose °C or °F under **Settings, Temperature**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
+- Choose °C or °F under **Settings, Temperature**, and km/h, m/s or mph under **Settings, Wind speed**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
 - The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). The watch sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
 
 ## Pomodoro

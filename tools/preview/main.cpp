@@ -35,7 +35,7 @@ static void demo(bool tall) {   // made-up values, the same moment as the pictur
   u.timerLeft = 192; u.timerTotal = 300; u.timerRun = u.alarmOn = true; u.alarmH = 7; u.alarmDays = 0x3E;
   u.pomo = {{25, 50, 90}, {5, 10, 15}}; u.pomoTotal = 1500; u.pomoLeft = 930; u.pomoRun = true;
   u.dice = DICE_2; u.diceVal[0] = 5; u.diceVal[1] = 3; u.diceLit = true; u.diceTurn = 1; u.ms = 1;
-  u.wx = {-30, -10, -80, {-30, -40, -40, -50, -60, -60}, WX_SNOW};
+  u.wx = {-30, -10, -80, {-30, -40, -40, -50, -60, -60}, WX_SNOW}; u.wx.has = (1 << WXP_COUNT) - 1;
 }
 
 int main(int n, char** a) {
