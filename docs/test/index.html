@@ -4,38 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Test firmware for StickWatch Ptyskju version</title>
+<title>Test firmware for StickDesk</title>
 <script type="module" src="../esp-web-tools/install-button.js"></script>
 <style>
 @font-face{font-family:"Barlow Condensed";font-weight:400;font-display:swap;src:url(../fonts/barlow-condensed-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#C9D3D6;color:#14161A;font:21px/1.4 "Barlow Condensed",system-ui,sans-serif}
+body{margin:0;background:#0B0620;color:#F3EDFF;font:21px/1.4 "Barlow Condensed",system-ui,sans-serif}
 main{max-width:760px;margin:auto;padding:0 20px 56px}
-.top{background:#14161A;color:#fff;border-top:10px solid #F2C230}.top main{padding-top:36px;padding-bottom:32px}
-h1,h2{font-weight:800;line-height:1;margin:0;text-wrap:balance}h1{font-size:clamp(48px,9vw,80px)}h2{font-size:36px;margin:48px 0 12px}
+.top{background:#1D0E4A;color:#F3EDFF;border-top:10px solid #FF3D9A}.top main{padding-top:36px;padding-bottom:32px}
+h1,h2{font-weight:800;line-height:1;margin:0;text-wrap:balance}h1{font-size:clamp(48px,9vw,80px)}h2{font-size:36px;margin:48px 0 12px}h2{color:#2BE4FF}.top h1{color:#FF3D9A}
 p{margin:12px 0;overflow-wrap:anywhere}ol{padding-left:1.3em;margin:12px 0}li{margin-bottom:8px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:12px 0 20px}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
-button.go{font:800 26px/1 "Barlow Condensed",sans-serif;background:#F2C230;color:#14161A;border:0;border-radius:12px;padding:20px 34px;cursor:pointer}button.go:hover{background:#FFD75A}
-button.go:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #EB5F17;outline-offset:3px}
-input{font:inherit;display:block;max-width:100%;margin:12px 0}.no{background:#14161A;color:#fff;border-radius:12px;padding:16px 20px;display:block}esp-web-install-button:not(:defined) .no{display:none}
+button.go{font:800 26px/1 "Barlow Condensed",sans-serif;background:#F6F36B;color:#0B0620;border:0;border-radius:12px;padding:20px 34px;cursor:pointer}button.go:hover{background:#FFFCA6}
+button.go:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input{font:inherit;display:block;max-width:100%;margin:12px 0}.no{background:#1D0E4A;color:#fff;border:2px solid #2BE4FF;border-radius:12px;padding:16px 20px;display:block}esp-web-install-button:not(:defined) .no{display:none}
 a{color:inherit}
 </style>
 </head>
 <body>
-<div class="top"><main><h1>Test firmware</h1><p>Unfinished versions of StickWatch, to try on your own StickS3. Looking for the normal version? <a href="../">Go to the install page</a>.</p></main></div>
+<div class="top"><main><h1>Test firmware</h1><p>Unfinished versions of StickDesk, to try on your own StickS3. Looking for the normal version? <a href="../">Go to the install page</a>.</p></main></div>
 <main>
 <section><h2>Build from a branch</h2>
 <p id="state" role="status">Looking for a test build…</p>
 <div id="build" hidden><dl><dt>Branch</dt><dd id="branch"></dd><dt>Version</dt><dd id="version"></dd><dt>Built</dt><dd id="built"></dd></dl>
 <esp-web-install-button manifest="build/manifest.json"><button class="go" slot="activate">Install this build</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></div>
 <p>To put another branch here:</p>
-<ol><li>Open the <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version/actions/workflows/firmware.yml">Firmware workflow</a> and press <b>Run workflow</b>.</li>
+<ol><li>Open the <a href="https://github.com/ptyskju/StickDesk/actions/workflows/firmware.yml">Firmware workflow</a> and press <b>Run workflow</b>.</li>
 <li>Leave <b>Use workflow from</b> on <code>main</code>, and type the branch to test.</li>
 <li>Reload this page when the run is done.</li></ol></section>
 <section><h2>File from your computer</h2>
-<p>Choose the firmware as a .bin file. It goes straight to the watch over USB and isn't uploaded anywhere.</p>
+<p>Choose the firmware as a .bin file. It goes straight to StickDesk over USB and isn't uploaded anywhere.</p>
 <input type="file" id="file" accept=".bin" aria-label="Firmware file"><p id="note" role="status"></p>
 <esp-web-install-button id="local" hidden><button class="go" slot="activate">Install this file</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></section>
 <section><h2>Good to know</h2>
@@ -46,18 +46,18 @@ const $=i=>document.getElementById(i);
 fetch('build/manifest.json',{cache:'no-store'}).then(async r=>{if(r.status==404){$('state').textContent='There is no test build at the moment.';return}if(!r.ok)throw 0;
 const m=await r.json();$('branch').textContent=m.test.branch;$('version').textContent=m.version;$('built').textContent=new Date(m.test.built).toLocaleString('en-GB',{dateStyle:'long',timeStyle:'short'});$('state').hidden=true;$('build').hidden=false}).catch(()=>{$('state').textContent='The test build could not be loaded. Reload the page to try again.'});
 
-// A file is either the app alone (stickwatch.bin, goes to 0x10000 with the starting files of the install page) or a full image (merged.bin, goes to 0).
+// A file is either the app alone (stickdesk.bin, goes to 0x10000 with the starting files of the install page) or a full image (merged.bin, goes to 0).
 const APP=0x10000,ROOM=0x330000,FLASH=0x800000,CHIP=9;let urls=[];
 function kind(b){const v=new DataView(b),n=b.byteLength,app=o=>n>o+48&&v.getUint8(o)==0xE9&&v.getUint16(o+12,true)==CHIP&&v.getUint32(o+32,true)==0xABCD5432;
 if(n<=FLASH&&app(APP)&&v.getUint8(0)==0xE9&&v.getUint16(0x8000,true)==0x50AA)return 'full';if(app(0))return n<=ROOM?'app':'big'}
 let turn=0;
 $('file').onchange=async e=>{const me=++turn,f=e.target.files[0],b=$('local');b.hidden=true;b.removeAttribute('manifest');urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('note').textContent='';if(!f)return;
 let data;try{data=await f.arrayBuffer()}catch(x){$('note').textContent='This file could not be read. Choose it again.';return}if(me!=turn)return;
-const k=kind(data);if(k!='app'&&k!='full'){$('note').textContent=k?'This file is too big for the watch.':'This is not firmware for the StickS3. Choose stickwatch.bin, or a full image.';return}
+const k=kind(data);if(k!='app'&&k!='full'){$('note').textContent=k?'This file is too big for StickDesk.':'This is not firmware for the StickS3. Choose stickdesk.bin, or a full image.';return}
 const url=o=>{const u=URL.createObjectURL(o);urls.push(u);return u},bin=url(new Blob([data])),at=p=>new URL('../firmware/'+p,location).href;
 const parts=k=='full'?[{path:bin,offset:0}]:[{path:at('bootloader.bin'),offset:0},{path:at('partitions.bin'),offset:0x8000},{path:at('boot_app0.bin'),offset:0xE000},{path:bin,offset:APP}];
-b.setAttribute('manifest',url(new Blob([JSON.stringify({name:'StickWatch test',version:f.name,new_install_prompt_erase:true,new_install_improv_wait_time:0,builds:[{chipFamily:'ESP32-S3',parts}]})],{type:'application/json'})));
-$('note').textContent=k=='full'?'Full image. This always clears the settings on the watch.':'Firmware found, '+(f.size/1e6).toFixed(1)+' MB.';b.hidden=false};
+b.setAttribute('manifest',url(new Blob([JSON.stringify({name:'StickDesk test',version:f.name,new_install_prompt_erase:true,new_install_improv_wait_time:0,builds:[{chipFamily:'ESP32-S3',parts}]})],{type:'application/json'})));
+$('note').textContent=k=='full'?'Full image. This always clears the settings on StickDesk.':'Firmware found, '+(f.size/1e6).toFixed(1)+' MB.';b.hidden=false};
 </script>
 </body>
 </html>

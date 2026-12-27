@@ -1,4 +1,4 @@
-// Draws every watch face and every app with the watch's own code (StickWatch/ui.cpp) and writes the raw pixels to stdout.
+// Draws every clock face and every app with StickDesk's own code (StickDesk/ui.cpp) and writes the raw pixels to stdout.
 //   render LANGUAGE THEME WIDTH HEIGHT      one RGB picture per face, then one per menu item except Settings; 240 x 135 or, with the screen turned upright, 135 x 240
 #include "ui.h"
 #include "unpack.h"

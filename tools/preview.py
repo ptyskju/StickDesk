@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Draws the previews for the settings page with the watch's own drawing code.
+"""Draws the previews for the settings page with StickDesk's own drawing code.
 
   python3 tools/preview.py [M5GFX folder]    -> docs/previews/VERSION/LANGUAGE-THEME.webp and LANGUAGE-THEME-tall.webp
 
-The settings page loads these from GitHub Pages. Each file is one column of pictures: all watch faces, then all apps in the
-order of the menu. They are 240 x 135, or 135 x 240 in the -tall files, for a screen turned to 90 or 270 degrees. After changing the look of a face or app, run this again. After adding, removing or moving a face, app or
-theme, first raise PREV in web/settings.html, so watches with older firmware keep the pictures that fit them.
+The settings page loads these from GitHub Pages. Each file is one column of pictures: all clock faces, then all apps in the
+order of the menu. They are 240 x 135, or 135 x 240 in the -tall files, for a screen turned to 90 or 270 degrees. After changing the look of a face or app, run this again. After adding, removing or moving a face or app, or moving a
+theme, first raise PREV in web/settings.html, so devices with older firmware keep the pictures that fit them.
 
 Needs g++, zlib, Pillow (pip install pillow) and the M5GFX library, by default the one the Arduino IDE installed.
 """
@@ -22,12 +22,12 @@ def main():
     if not (gfx / "M5GFX.h").exists():
         sys.exit(f"M5GFX not found in {gfx}")
     version = re.search(r"PREV=(\d+)", (ROOT / "web/settings.html").read_text())[1]
-    themes = int(re.search(r"THEME_COUNT = (\d+)", (ROOT / "StickWatch/ui.h").read_text())[1])
+    themes = int(re.search(r"THEME_COUNT = (\d+)", (ROOT / "StickDesk/ui.h").read_text())[1])
     out = ROOT / "docs/previews" / version
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
-        flags = ["-O1", "-w", "-DHOST_TEST", "-DLGFX_LINUX_FB", f"-I{gfx}", f"-I{ROOT / 'tools/preview'}", f"-I{ROOT / 'StickWatch'}"]
-        sources = [ROOT / "tools/preview/main.cpp", ROOT / "StickWatch/ui.cpp", *(gfx / "lgfx/v1").glob("*.cpp"), *(gfx / "lgfx").glob("[Fui]*/**/*.c*")]
+        flags = ["-O1", "-w", "-DHOST_TEST", "-DLGFX_LINUX_FB", f"-I{gfx}", f"-I{ROOT / 'tools/preview'}", f"-I{ROOT / 'StickDesk'}"]
+        sources = [ROOT / "tools/preview/main.cpp", ROOT / "StickDesk/ui.cpp", *(gfx / "lgfx/v1").glob("*.cpp"), *(gfx / "lgfx").glob("[Fui]*/**/*.c*")]
 
         def compile_(job):
             i, src = job

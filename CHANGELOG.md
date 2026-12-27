@@ -1,5 +1,19 @@
 # Changelog
 
+Up to 1.4.0 this project was called StickWatch Ptyskju version.
+
+## 1.5.0 (27 December 2026)
+A new name: **StickDesk**. It is now a desk gadget first, no longer a watch.
+- The new name is on the start screen, the settings page and the install page, and in the name of its own Wi-Fi and in Bluetooth. Updating from the install page keeps your settings. Your TV may keep showing the old name for a remote you paired earlier.
+- New addresses: the install page is https://ptyskju.github.io/StickDesk/ and the code is at https://github.com/ptyskju/StickDesk. The old install page no longer works. Until you update, the settings page shows simple placeholders instead of previews.
+- "Watch faces" are now called clock faces.
+- The code moved from the folder `StickWatch` to `StickDesk`, and the download is now called `stickdesk.bin`.
+- A new install now starts upright, with **Rotate screen** at 90°. An update keeps the position you had.
+- A new install now starts with the **Neon** theme, which is now first in the list. An update keeps the theme you had. The start screen has the same colours.
+- The Wi-Fi pairing page now takes the colours of the theme you chose, like the settings page.
+- The button sets have new names: `default` is now `classic`, and `ptyskju-variation` is now `desk`. They work the same, and an update keeps your choice.
+- StickDesk started as a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch). That project came first, and the manuals and the install page say so.
+
 ## 1.4.0 (27 December 2026)
 Put your own pieces on the watch faces.
 - Every watch face except Nixie now has 2 to 5 slots, and on the settings page you choose what goes in each: tap the pen next to a face and pick a piece for every numbered spot. You can also edit a face that isn't on the watch right now.
