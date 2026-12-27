@@ -130,7 +130,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 
 ### ptyskju-variation
 
-- **KEY1** selects, switches, starts and stops. On the clock it opens the menu. Holding it does nothing.
+- **KEY1** selects, switches, starts and stops. On the clock it opens the menu. In Settings, hold it to jump to the next page.
 - **KEY2** goes to the next watch face you haven't turned off, menu item, setting or option.
 - **Power button** goes back one screen. Hold it to turn the watch off.
 
@@ -138,7 +138,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 |---|---|---|
 | Clock | menu | next watch face |
 | Menu | open | next |
-| Settings | change | next |
+| Settings | change, hold: next page | next |
 | Wi-Fi scan | details | next network, also in the details |
 | BT scan | scan again | next device |
 | Infrared, Google TV | send | next button (Google TV not connecting for 8 seconds: pair again) |

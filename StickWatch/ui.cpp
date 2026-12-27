@@ -375,7 +375,8 @@ static void stopw(Cv& c,const Ui& u){ rail(c,u,I_SW,th->m[3]); char b[16]; uint3
 static const char* timerState(const Ui& u){ return u.timerRun?TR("loopt","active","trwa"):u.timerLeft<u.timerTotal?TR("pauze","paused","pauza"):TR("timer","timer","czas"); }
 static const char* alarmDayText(const Ui& u){ return u.alarmDays==0x3E?TR("ma–vr","Mon–Fri","pn–pt"):u.alarmDays==0x7F?TR("elke dag","every day","codziennie"):u.alarmDays==0x41?TR("za–zo","Sat–Sun","sb–nd"):TR("dagen","days","wybrane"); }
 static void timer_(Cv& c,const Ui& u){ rail(c,u,I_TIMER,th->m[3]); char b[24]; sprintf(b,"%02u:%02u",(unsigned)(u.timerLeft/60),(unsigned)(u.timerLeft%60)); T(c,44,56,b,D66); T(c,232,31,timerState(u),F18,MUT,R_); sprintf(b,"%u min",(unsigned)(u.timerTotal/60)); T(c,232,54,b,F20,YEL,R_);
-  bar(c,45,67,187,10,u.timerTotal?(float)u.timerLeft/u.timerTotal:0,YEL); R(c,45,91,187,1,LINE); T(c,45,119,TR("Wekker","Alarm","Budzik"),F20,MUT); if(u.alarmOn){ sprintf(b,"%02u:%02u",u.alarmH,u.alarmM); T(c,232,120,b,F25,FG,R_); T(c,166,119,alarmDayText(u),F18,MUT,R_);} else T(c,232,120,TR("uit","off","wył."),F25,MUT,R_); }
+  bar(c,45,62,187,9,u.timerTotal?(float)u.timerLeft/u.timerTotal:0,YEL); T(c,45,97,TR("Wekker","Alarm","Budzik"),F18,MUT); if(u.alarmOn){ sprintf(b,"%02u:%02u",u.alarmH,u.alarmM); T(c,45,122,b,F25); T(c,176,97,alarmDayText(u),F18,MUT,R_); } else T(c,45,122,TR("uit","off","wył."),F25,MUT);
+  R(c,184,76,56,48,th->m[3]); T(c,212,107,u.timerRun?"Stop":"Start",F20,on(th->m[3]),C_); }
 // Pomodoro. Werk heeft accentkleur 1 van het thema, pauze accentkleur 2.
 static void pomoTime(char* b,uint32_t s){ sprintf(b,"%02u:%02u",(unsigned)(s/60),(unsigned)(s%60)); }
 static const char* pomoState(const Ui& u){ return u.pomoRun?(u.pomoBrk?TR("Pauze","Break","Przerwa"):TR("Werken","Focus","Praca")):u.pomoLeft<u.pomoTotal?TR("Gestopt","Stopped","Pauza"):TR("Klaar","Ready","Gotowe"); }

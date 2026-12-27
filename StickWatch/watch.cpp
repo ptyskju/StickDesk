@@ -260,7 +260,8 @@ static void powerOff(){                                  // aan/uit-knop vastgeh
 // Knoppenset ptyskju: KEY1 = kiezen/starten, KEY2 = volgende optie (lang: naar de klok), aan/uit = terug. Vertaalt naar de toets die in de set
 // "default" hetzelfde doet, zodat key() elke actie maar een keer kent. false: niets meer te doen.
 static bool ptyskjuKey(int& k,bool& lng){
-  if(lng){ if(k==1&&scr==S_WEATHER){ lng=false; return true; } if(k==2&&scr!=S_FACE) go(S_FACE); return false; }   // lang KEY1 doet alleen iets bij het weer: opnieuw ophalen
+  if(lng){ if(k==1&&scr==S_WEATHER){ lng=false; return true; } if(k==1&&scr==S_SETTINGS) u.setSel=(u.setSel/SET_TILES+1)*SET_TILES%SET_COUNT;   // lang KEY1: weer opnieuw ophalen, of de volgende pagina van de instellingen
+    if(k==2&&scr!=S_FACE) go(S_FACE); return false; }
   const bool next=k==2; auto as=[&](bool l){ k=1; lng=l; return true; };
   switch(scr){
     case S_FACE: case S_MENU: case S_SETTINGS: case S_REMOTE: return true;

@@ -4,7 +4,8 @@
 - Weather: three more screens, for what it **feels like**, the **wind** and the chance of **rain** or snow. Each shows one big number, a short piece of advice and one more fact, such as gusts or when it gets dry again. The colour tells you how bad it is.
 - Go through them with KEY2 in `ptyskju-variation`, or by holding KEY1 in `default`. Holding KEY1 there used to update the weather, like a short press; the short press still does.
 - New setting **Wind speed**: km/h, m/s or mph, on the watch and on the settings page.
-- Settings on the watch are now tiles, four per page and sorted by subject: look, screen, night and sound, apps, time and place, buttons and connections.
+- Settings on the watch are now tiles, four per page and sorted by subject: look, screen, night and sound, apps, time and place, buttons and connections. In `ptyskju-variation`, hold KEY1 to jump to the next page.
+- Timer now shows a Start/Stop button, like Stopwatch.
 - Dots in the bar show that there are more pages, the same way everywhere: Settings, Weather, Learn, and the Wi-Fi, Bluetooth and Chromecast lists. In `ptyskju-variation` also in the Wi-Fi details. Up to five pages have a dot each; with more, the dots move along.
 - Long lists now turn a whole page at a time instead of moving up one row.
 

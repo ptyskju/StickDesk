@@ -74,7 +74,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 ![Instellingen als tegels, met stippen in de balk](docs/img/settings.png)
 
 **`ptyskju-variation`**
-- **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Lang indrukken doet niets.
+- **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Houd hem bij Instellingen ingedrukt om naar de volgende pagina te springen.
 - **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Dobbelen: volgende keuze. Trackers: tag negeren.
 - **Aan/uit-knop** gaat één scherm terug. Houd hem 3 seconden vast en laat los om het horloge uit te zetten.
 
