@@ -436,7 +436,7 @@ static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 
   static const uint8_t A[]={38,38,18,0}; const float off=u.glide?STEP*(1-go(.4f,1)):0,v=off-STEP; for(int i=-3;i<=2;i++){ const float d=i*STEP+off,e=fabsf(d)/STEP; const int j=(int)e; if(e<3) dot(d,(int)(A[j]+((j<3?A[j+1]:0)-A[j])*(e-j))); }
   if(u.glide) act(v+STEP*go(.3f,.75f),v+STEP*go(0,.45f)); else act(0,0); }
 
-void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
+static void plain(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();   // zonder de stippen
   setTheme(&THEMES[s==S_BOOT?0:u.theme%THEME_COUNT]); zf=u.font%ZCOUNT;   // het opstartscherm heeft vaste kleuren: het thema is nog niet gekozen
   switch(s){
     case S_FACE: switch(u.face){ case FACE_BLOK: DRAW(blok); break; case FACE_ANALOOG: DRAW(analoog); break; case FACE_NIXIE: DRAW(nixie); break; case FACE_HORIZON: DRAW(horizon); break; case FACE_DIGI: DRAW(digi); break; case FACE_RINGEN: DRAW(ringen); break; case FACE_RETRO: DRAW(retro); break; case FACE_WOORD: DRAW(woord); break; case FACE_CONSOLE: DRAW(console_); break; case FACE_SYSTEEM: DRAW(systeem); break; default: DRAW(toeren);} break;
@@ -451,5 +451,6 @@ void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
     case S_CAST: DRAW(cast); break;
 #endif
     case S_POMO: DRAW(pomodoro); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;
-  }
-  int at; const int n=uiDots(s,u,at); dots(c,u,n,at); }
+  } }
+void uiDraw(Cv& c,Screen s,const Ui& u){ plain(c,s,u); int at; const int n=uiDots(s,u,at); dots(c,u,n,at); }
+#include "motion.h"
