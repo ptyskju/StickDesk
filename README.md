@@ -133,6 +133,10 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 
 **Dots** show that you can step through something: every press moves the active dot one further. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
 
+**Holding KEY1 or KEY2** fills a thin line at the bottom of the screen. It takes half a second: once the line is full, you can let go. No line means that holding that button does nothing special on that screen.
+
+**Before the screen turns off** on battery, it dims for a second and a half. A button press at that moment only keeps the watch awake.
+
 ![Settings in tiles, with dots in the bar](docs/img/settings.png)
 
 ### ptyskju-variation
@@ -289,7 +293,7 @@ Set **Settings, Rotate screen** to 90° or 270°, on the watch or in your browse
 - **Tracker warnings** can miss a tag or be wrong. Don't rely on them alone for your safety.
 - **Themes** colour nine of the eleven faces, the menu and all apps. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings, Sunset, Twin console and Systems.
 - **Red at night** can be turned off in Settings. Pick another theme during the night and it stays off until the next night.
-- **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%. The charger limit does not apply to the Weather app; the 20% rule does.
+- **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%. The charger limit does not apply to the Weather app; the 20% rule does. The short movements between screens and the fading light always run, unless you turn Motion off: then everything switches at once, and you don't see the line for holding a button or the dimmed screen before sleep.
 - **Battery life** is still being measured. The number on the Battery screen is an estimate.
 - The watch only sees **2.4 GHz** Wi-Fi.
 - Your Wi-Fi password is stored on the watch, unencrypted. Use Erase in the web flasher before you give the watch away.

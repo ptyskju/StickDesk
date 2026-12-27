@@ -71,6 +71,10 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 
 **Kropki** pokazują, że możesz przechodzić dalej: każde naciśnięcie przesuwa aktywną kropkę o jedno miejsce. Do pięciu pozycji każda ma swoją kropkę. Gdy jest ich więcej, aktywna kropka wraca na środek, a rząd przesuwa się razem z nią, więc możesz krążyć bez końca. Zobaczysz je w menu, Ustawieniach, Pogodzie, Nauce i na listach. W `ptyskju-variation` także w szczegółach Wi-Fi, gdzie KEY2 przechodzi do następnej sieci.
 
+**Przytrzymanie KEY1 lub KEY2** wypełnia cienką linię na dole ekranu. Trwa to pół sekundy: gdy linia jest pełna, możesz puścić. Brak linii oznacza, że przytrzymanie tego przycisku nie robi na tym ekranie nic szczególnego.
+
+**Zanim ekran zgaśnie** na baterii, przyciemnia się na półtorej sekundy. Naciśnięcie przycisku w tym momencie tylko podtrzymuje działanie zegarka i nic więcej nie robi.
+
 ![Ustawienia jako kafelki, z kropkami na pasku](docs/img/settings.png)
 
 **`ptyskju-variation`**
@@ -158,7 +162,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **LCARS:** tarcze Podwójna konsola i Systemy przypominają panele ze Star Treka. Działają z każdym motywem; motyw LCARS nadaje im kolory z serialu.
 - **Słowa:** podaje czas tak, jak się go mówi, np. „za pięć wpół do piątej”, z dokładnością do pięciu minut. Kropki po prawej liczą minuty pomiędzy.
 - **Tło:** Gwiazdy, Fale, Śnieg, Deszcz kodu lub Zorza, na tarczach Obrotomierz, Cyfrowa, Pierścienie i Słowa.
-- **Animacja** działa tylko przy włączonym ekranie i zużywa nieco więcej baterii. Możesz ją wyłączyć albo zezwolić na nią tylko przy ładowaniu. Poniżej 20% zatrzymuje się sama. Ograniczenie do ładowania nie dotyczy aplikacji Pogoda, ale próg 20% już tak.
+- **Animacja** działa tylko przy włączonym ekranie i zużywa nieco więcej baterii. Możesz ją wyłączyć albo zezwolić na nią tylko przy ładowaniu. Poniżej 20% zatrzymuje się sama. Ograniczenie do ładowania nie dotyczy aplikacji Pogoda, ale próg 20% już tak. Krótkie przejścia między ekranami i płynne zapalanie oraz gaszenie ekranu działają zawsze, chyba że wyłączysz animację: wtedy wszystko przełącza się od razu, a linia przy przytrzymaniu i przyciemnienie przed uśpieniem się nie pojawiają.
 - **Czerwień nocą** zmienia ekran na czerwony od 23 do 7. Jeśli w nocy wybierzesz inny motyw, wyłączy się do następnej nocy.
 
 ## Pionowo na biurku

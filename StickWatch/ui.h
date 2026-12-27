@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.3.5"
+#define SW_VERSION "1.3.6"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -112,4 +112,6 @@ enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de we
 int uiDots(Screen s, const Ui& u, int& at);  // aantal dingen waar je hier doorheen loopt en welke er staat; onder de 2 zijn er geen stippen
 enum { DOTS = 5 };                                       // zoveel stippen passen er; is er meer, dan schuiven ze door
 bool uiAnimated(const Ui& u); void uiInit();
-void uiDraw(Cv& c, Screen s, const Ui& u);
+void uiDraw(Cv& c, Screen s, const Ui& u);               // het scherm in rust
+bool uiShow(Cv& c, Screen s, Ui& u, uint32_t t, bool on);  // hetzelfde, met de beweging erheen; true: nog onderweg, dus meteen weer aanroepen. on=false: niets beweegt
+int uiHold(Cv& c, Screen s, const Ui& u, float p);       // de lijn die volloopt terwijl je een knop vasthoudt; geeft terug vanaf welke rij hij staat

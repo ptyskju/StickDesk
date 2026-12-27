@@ -105,6 +105,9 @@ void imuDump(){                                // onderzoek via USB: instellinge
 
 // ---- Infrarood ----------------------------------------------------------
 static float irDuty=0.5f; static volatile bool irCount=false; static void IRAM_ATTR irEdge();
+// Opstarten, een beweging op het scherm en versleutelen vragen de volle snelheid, soms tegelijk en vanuit verschillende taken. Pas als niemand hem meer nodig heeft gaat het horloge terug naar 80 MHz.
+// De bus- en radioklok blijven op beide snelheden gelijk.
+void cpuFast(uint8_t who,bool on){ static SemaphoreHandle_t m=xSemaphoreCreateMutex(); static uint8_t want=FAST_BOOT; xSemaphoreTake(m,portMAX_DELAY); const uint8_t was=want; want=on?want|who:want&~who; if(!want!=!was) setCpuFrequencyMhz(want?240:80); xSemaphoreGive(m); }
 void irPower(bool on){ static bool was=false; if(on==was&&on) return; M5.Power.setExtOutput(on); if(on) delay(120); was=on; }   // de 5V voor de led heeft tijd nodig
 bool irSendRaw(const uint16_t* us,uint16_t n,uint32_t hz){
   static rmt_data_t it[130]; uint16_t k=0; if(n>256) n=256;
