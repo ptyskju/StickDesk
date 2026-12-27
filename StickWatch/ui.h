@@ -26,9 +26,15 @@ extern uint8_t gLang;
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 18, SET_NEW = 5, SET_COUNT = 18 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
-enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_TEMP, SET_PLACE, SET_LANG, SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };
-static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
+enum { MENU_COUNT = 18, SET_COUNT = 24, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
+// Op het horloge staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina.
+enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
+       SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT,           // scherm
+       SET_NRED, SET_NIGHT, SET_SOUND, SET_ALARM,        // nacht en geluid
+       SET_TRACK, SET_TV, SET_TEMP, SET_WIND,            // apps
+       SET_CLOCK, SET_SYNC, SET_PLACE, SET_LANG,         // tijd en plaats
+       SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };          // knoppen en verbinden
+static_assert(SET_PAIR == SET_COUNT - 1 && SET_COUNT % SET_TILES == 0, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_DEFAULT, KEYS_PTYSKJU, KEYS_COUNT };       // knoppensets: zoals het oorspronkelijke project, of KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
 enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2): geen, een menu-item + 1, of de klok
@@ -48,16 +54,22 @@ enum : uint8_t { WXS_OK, WXS_PLACE, WXS_PAIR, WXS_WAIT, WXS_FAIL };   // te zien
 enum : uint8_t { LOC_NONE, LOC_GUESS, LOC_OWN };         // de plaats: geen, geraden uit de tijdzone bij het koppelen, of zelf ingevuld. Het weer gebruikt alleen de laatste
 enum { PLACE_LEN = 40 };                                 // ruimte voor de plaatsnaam, met de afsluitende 0
 enum { WX_STRIP = 6 };                                   // uren in de strook
-struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; uint8_t atH, atM; };   // old: niet meer bijgewerkt sinds atH:atM
+enum : uint8_t { WXP_MAIN, WXP_DAY, WXP_FEEL, WXP_WIND, WXP_RAIN, WXP_COUNT };   // de schermen van de app Weer, in volgorde
+enum : uint8_t { WU_KMH, WU_MS, WU_MPH, WU_COUNT };      // eenheid voor de wind
+enum : uint8_t { WXT_DRY, WXT_TODRY, WXT_TOWET, WXT_WET };   // neerslag: blijft droog, wordt droog om turnH, begint om turnH, houdt aan
+struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; uint8_t atH, atM;   // old: niet meer bijgewerkt sinds atH:atM
+  uint8_t has; int16_t feel; uint8_t hum, wind, gust, dir, rain, turn, turnH; };   // has: bit per WXP_ waarvoor gegevens zijn; wind en gust in km/u, gust 0 = onbekend; dir: windstreek 0 t/m 7 waar de wind vandaan komt, 0 = noord; rain: kans in dit uur, %
+int wxStep(const WxNow& w, int page);                    // het volgende scherm waarvoor er gegevens zijn
 
 // Stukjes voor de vakken van een wijzerplaat. De volgorde ligt vast: ze staan zo in het geheugen van het horloge.
-enum Piece : uint8_t { P_NONE, P_STEPS, P_BAT, P_DAY, P_SEC, P_SUN, P_TEMP, P_DATE, P_WDAY, P_DM, P_MON, P_ALARM, P_HILO, P_LEFT, P_WEEK, P_COUNT };
+enum Piece : uint8_t { P_NONE, P_STEPS, P_BAT, P_DAY, P_SEC, P_SUN, P_TEMP, P_DATE, P_WDAY, P_DM, P_MON, P_ALARM, P_HILO, P_LEFT, P_WEEK, P_FEEL, P_WIND, P_RAIN, P_COUNT };
+enum : uint8_t { PG_NONE, PG_TIME, PG_WX, PG_APPS, PG_BAT };   // waar een stukje zijn waarde vandaan haalt; de instellingenpagina zet ze zo bij elkaar: leeg, tijd en datum, weer en zon, apps, accu
 enum : uint8_t { K_TEXT, K_GAUGE, K_SMALL };             // vak: alles, alleen iets met een meter, of alleen korte waarden
 enum { SLOTS = 6 };
 struct Zone { uint8_t x, y, w, h; };                      // w 0: dit vak bestaat niet in deze stand
 struct Slot { uint8_t kind, def; Zone land, tall; };
 extern const Slot SLOT[FACE_COUNT][SLOTS];
-bool pieceFits(uint8_t piece, uint8_t kind); const char* pieceName(uint8_t piece);
+bool pieceFits(uint8_t piece, uint8_t kind); const char* pieceName(uint8_t piece); uint8_t pieceGroup(uint8_t piece); bool pieceWx(uint8_t piece);   // pieceWx: heeft het opgehaalde weer nodig
 void slotsReset(uint8_t s[FACE_COUNT][SLOTS]);          // de standaardstukjes: zo ziet elke wijzerplaat eruit als er niets gekozen is
 
 struct Ui {
@@ -91,8 +103,9 @@ struct Ui {
   // dobbelen: munt is 1 kop, 2 munt; diceTurn is de cosinus van de draaiende munt, onder nul zie je de andere kant
   uint8_t dice, diceVal[2]; bool diceLit; float diceTurn;
   // weer
-  WxNow wx; uint8_t wxState; bool wxBusy, fahr; uint8_t wxMark;
+  WxNow wx; uint8_t wxState; bool wxBusy, fahr; uint8_t wxMark, wxPage, windUnit;
   // instellingen
+  uint8_t slide;                                          // de stippen schuiven nog: zoveel % van een stap te gaan
   uint8_t keys, setSel; const char* setVal[SET_COUNT];
   // koppelen
   char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; // 0 qr 1 telefoon verbonden 2 testen 3 gelukt 4 mislukt
@@ -108,6 +121,8 @@ int menuStep(uint32_t hide, int from, int dir);   // volgend (1) of vorig (-1) z
 enum { FACE_ALL = (1 << FACE_COUNT) - 1 };         // alle wijzerplaten verborgen: mag niet
 int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerplaat; from als er geen andere is
 enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
+int uiPages(Screen s, const Ui& u, bool tall, int& at);  // aantal pagina's van dit scherm en welke er staat; onder de 2 zijn er geen stippen
+enum { DOTS = 5 };                                       // zoveel stippen passen er; bij meer pagina's schuiven ze door
 bool uiAnimated(const Ui& u); void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);
 size_t bmpSize(int w, int h); void bmpWrite(uint8_t* out, const uint8_t* px, int w, int h);   // px: de punten van een Cv van 16 bits, als bmp voor de instellingenpagina

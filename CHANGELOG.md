@@ -3,11 +3,21 @@
 ## 1.4.0 (27 December 2026)
 Put your own pieces on the watch faces.
 - Every watch face except Nixie now has 2 to 5 slots, and on the settings page you choose what goes in each. Tap a face, tap a slot, tap a piece. With a mouse you can also drag.
-- Fourteen pieces: steps, battery, day, seconds, sun, temperature, date, weekday, day and month, month, alarm, high and low, battery days and week number. Many slots can also stay empty.
+- Seventeen pieces, grouped by where they come from. **Time and date:** day, seconds, date, weekday, day and month, month, week number. **Weather and sun:** sun, temperature, high and low, feels like, wind, chance of rain or snow. **Apps:** steps, alarm. **Battery:** battery, battery days. Many slots can also stay empty.
 - Dials, rings and bars take only pieces with a scale. A piece that is too wide for its slot leaves out its name, its icon or the month.
 - The watch draws the preview itself, so it shows your own theme, digits and values, also without internet.
 - Until you change something, every face looks exactly as before.
-- With the temperature or the high and low on the current face, the watch keeps updating the weather, even if the Weather app is hidden.
+- With a weather piece on the current face, the watch keeps updating the weather, even if the Weather app is hidden.
+
+## 1.3.4 (27 December 2026)
+- Weather: four more screens, for today's **high and low**, what it **feels like**, the **wind** and the chance of **rain** or snow. Each has big numbers, a short piece of advice and one more fact, such as gusts or when it gets dry again. The colour tells you how bad it is.
+- The high and low are no longer in the bar of the main weather screen. That now shows the dots, like the other screens.
+- Go through them with KEY2 in `ptyskju-variation`, or by holding KEY1 in `default`. Holding KEY1 there used to update the weather, like a short press; the short press still does.
+- New setting **Wind speed**: km/h, m/s or mph, on the watch and on the settings page.
+- Settings on the watch are now tiles, four per page and sorted by subject: look, screen, night and sound, apps, time and place, buttons and connections. In `ptyskju-variation`, hold KEY1 to jump to the next page.
+- Timer now shows a Start/Stop button, like Stopwatch.
+- Dots in the bar show that there are more pages, the same way everywhere: Settings, Weather, Learn, and the Wi-Fi, Bluetooth and Chromecast lists. In `ptyskju-variation` also in the Wi-Fi details. Up to five pages have a dot each; with more, the dots move along.
+- Long lists now turn a whole page at a time instead of moving up one row.
 
 ## 1.3.3 (26 December 2026)
 - Twin console: while the timer is running, the alarm field counts it down instead. A running Pomodoro shows “work” or “break” there. The timer comes first, then Pomodoro, then the alarm. When the timer or Pomodoro stops, is paused or finishes, the next one in line comes back.

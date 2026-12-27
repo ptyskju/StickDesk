@@ -50,7 +50,7 @@ const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
 const char* faceName(int i){ static const char* const n[LANG_COUNT][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words","Twin console","Systems"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden","Dubbele console","Systemen"},{"Obrotomierz","Bloki","Analogowa","Nixie","Horyzont","Cyfrowa","Pierścienie","Zachód słońca","Słowa","Podwójna konsola","Systemy"}}; return n[gLang][i%FACE_COUNT]; }
 static const char* const MENU_T[LANG_COUNT][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Weather","Steps","Stopwatch","Timer","Pomodoro","Dice","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Weer","Stappen","Stopwatch","Timer","Pomodoro","Dobbelen","Batterij","Instellingen"},{"Skan Wi-Fi","Wi-Fi guard","Kanały","Skan BT","Trackery","Google TV","Chromecast","Podczerwień","Hałas","Memo","Pogoda","Kroki","Stoper","Minutnik","Pomodoro","Kości","Bateria","Ustawienia"}};
-static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Red at night","Brightness","Screen off after","Raise to wake","Rotate screen","Sound","Alarm","Trackers","Time sync","Night mode","TV brand","Clock","Temperature","Location","Language","Buttons","Shortcut","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Nachtrood","Licht","Scherm uit na","Pols optillen","Scherm draaien","Geluid","Wekker","Trackers","Tijdsync","Nachtrust","Tv-merk","Klok","Temperatuur","Plaats","Taal","Knoppen","Sneltoets","Web","Wifi koppelen"},{"Motyw","Cyfry","Tło","Animacja","Czerwień nocą","Jasność","Wygaszanie po","Budzenie gestem","Obrót ekranu","Dźwięk","Budzik","Trackery","Synchr. czasu","Tryb nocny","Marka TV","Zegar","Temperatura","Położenie","Język","Przyciski","Skrót","Web","Połącz z Wi-Fi"}};
+static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Brightness","Screen off after","Raise to wake","Rotate screen","Red at night","Night mode","Sound","Alarm","Trackers","TV brand","Temperature","Wind speed","Clock","Time sync","Location","Language","Buttons","Shortcut","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Licht","Scherm uit na","Pols optillen","Scherm draaien","Nachtrood","Nachtrust","Geluid","Wekker","Trackers","Tv-merk","Temperatuur","Windsnelheid","Klok","Tijdsync","Plaats","Taal","Knoppen","Sneltoets","Web","Wifi koppelen"},{"Motyw","Cyfry","Tło","Animacja","Jasność","Wygaszanie po","Budzenie gestem","Obrót ekranu","Czerwień nocą","Tryb nocny","Dźwięk","Budzik","Trackery","Marka TV","Temperatura","Wiatr","Zegar","Synchr. czasu","Położenie","Język","Przyciski","Skrót","Web","Połącz z Wi-Fi"}};
 #define MENU_NAMES MENU_T[gLang]
 #define SET_NAMES SET_T[gLang]
 const char* menuName(int i){ return MENU_NAMES[i%MENU_COUNT]; }
@@ -62,7 +62,7 @@ const char* setOpt(int set,int v){                        // de tekst bij stand 
   static const char* const MOT[LANG_COUNT][3]={{"off","on","on charger"},{"uit","aan","aan de lader"},{"wył.","wł.","przy ładowaniu"}}; static const char* const LI[4]={"20%","40%","70%","100%"}; static const char* const OF[3]={"5 s","10 s","20 s"};
   static const char* const WR[LANG_COUNT][4]={{"off","normal","sensitive","extra"},{"uit","normaal","gevoelig","extra"},{"wył.","normalne","czułe","maks."}}; static const char* const SN[LANG_COUNT][3]={{"off","soft","normal"},{"uit","zacht","normaal"},{"wył.","cichy","normalny"}};
   switch(set){ case SET_THEME: return themeName(v); case SET_FONT: return fontName(v); case SET_BG: return bgName(v); case SET_MOTION: return MOT[gLang][v%3]; case SET_LIGHT: return LI[v&3]; case SET_OFF: return OF[v%3];
-    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: { static const char* const RO[4]={"0°","270°","180°","90°"};   /* de stand telt linksom, de naam rechtsom */ return RO[v&3]; } case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h","12 h"):TR("24 uur","24 h","24 h"); case SET_TEMP: return v?"°F":"°C"; case SET_LANG: return v==LANG_PL?"Polski":v==LANG_NL?"Nederlands":"English"; case SET_KEYS: return v==KEYS_PTYSKJU?"ptyskju-variation":"default"; case SET_HOLD: return !v?TR("geen","none","brak"):v==HOLD_CLOCK?TR("Klok","Clock","Zegar"):MENU_MISSING>>(v-1)&1?"":menuName(v-1); default: return ""; } }
+    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: { static const char* const RO[4]={"0°","270°","180°","90°"};   /* de stand telt linksom, de naam rechtsom */ return RO[v&3]; } case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h","12 h"):TR("24 uur","24 h","24 h"); case SET_TEMP: return v?"°F":"°C"; case SET_WIND: return v==WU_MPH?"mph":v==WU_MS?"m/s":TR("km/u","km/h","km/h"); case SET_LANG: return v==LANG_PL?"Polski":v==LANG_NL?"Nederlands":"English"; case SET_KEYS: return v==KEYS_PTYSKJU?"ptyskju-variation":"default"; case SET_HOLD: return !v?TR("geen","none","brak"):v==HOLD_CLOCK?TR("Klok","Clock","Zegar"):MENU_MISSING>>(v-1)&1?"":menuName(v-1); default: return ""; } }
 static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,2,3,3,3,3,3,3,4,4};
 static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_CAST,I_REMOTE,I_EAR,I_MIC,I_WEATHER,I_SHOE,I_SW,I_TIMER,I_POMO,I_DICE,I_BAT,I_SET};
 static const char* const DAY_T[LANG_COUNT][7]={{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"},{"zo","ma","di","wo","do","vr","za"},{"nd","pn","wt","śr","cz","pt","sb"}};
@@ -171,12 +171,15 @@ const Slot SLOT[FACE_COUNT][SLOTS]={
  /* Dubbele console */ {{K_TEXT,P_STEPS,{52,84,62,50},{35,175,99,21}},{K_TEXT,P_SUN,{115,84,62,50},{35,197,99,21}},{K_TEXT,P_ALARM,{178,84,62,50},{35,219,99,21}},{K_SMALL,P_SEC,{0,86,42,24},{0,140,34,26}},{K_SMALL,P_BAT,{0,111,42,24},{0,0,34,29}}},
  /* Systemen */ {{K_GAUGE,P_STEPS,{99,0,141,25},{0,120,135,29}},{K_GAUGE,P_BAT,{99,27,141,26},{0,150,135,29}},{K_GAUGE,P_DAY,{99,55,141,26},{0,180,135,29}},{K_GAUGE,P_SEC,{99,83,141,26},{0,210,135,29}},{K_TEXT,P_DATE,{99,112,141,23},{0,0,0,0}},{K_TEXT,P_SUN,{0,0,0,0},{84,73,51,36}}},
 };
-bool pieceFits(uint8_t p,uint8_t k){ if(k==K_GAUGE) return p>=P_STEPS&&p<=P_TEMP; if(k==K_SMALL) return p==P_NONE||p==P_BAT||p==P_DAY||p==P_SEC||p==P_TEMP||p==P_MON||p==P_LEFT||p==P_WEEK; return p<P_COUNT; }
-const char* pieceName(uint8_t p){ static const char* const N[LANG_COUNT][P_COUNT]={{"Empty","Steps","Battery","Day","Seconds","Sun","Temperature","Date","Weekday","Day and month","Month","Alarm","High and low","Battery days","Week"},{"Leeg","Stappen","Accu","Dag","Seconden","Zon","Temperatuur","Datum","Weekdag","Dag en maand","Maand","Wekker","Hoog en laag","Accudagen","Week"},{"Puste","Kroki","Bateria","Doba","Sekundy","Słońce","Temperatura","Data","Dzień tygodnia","Dzień i miesiąc","Miesiąc","Budzik","Maks. i min.","Dni baterii","Tydzień"}}; return N[gLang][p%P_COUNT]; }
+bool pieceFits(uint8_t p,uint8_t k){ if(k==K_GAUGE) return (p>=P_STEPS&&p<=P_TEMP)||p==P_RAIN; if(k==K_SMALL) return p==P_NONE||p==P_BAT||p==P_DAY||p==P_SEC||p==P_TEMP||p==P_MON||p==P_LEFT||p==P_WEEK||p==P_FEEL||p==P_RAIN; return p<P_COUNT; }
+bool pieceWx(uint8_t p){ return p==P_TEMP||p==P_HILO||p==P_FEEL||p==P_WIND||p==P_RAIN; }
+uint8_t pieceGroup(uint8_t p){ return p==P_NONE?PG_NONE:p==P_SUN||pieceWx(p)?PG_WX:p==P_STEPS||p==P_ALARM?PG_APPS:p==P_BAT||p==P_LEFT?PG_BAT:PG_TIME; }
+const char* pieceName(uint8_t p){ static const char* const N[LANG_COUNT][P_COUNT]={{"Empty","Steps","Battery","Day","Seconds","Sun","Temperature","Date","Weekday","Day and month","Month","Alarm","High and low","Battery days","Week","Feels like","Wind","Chance of rain"},{"Leeg","Stappen","Accu","Dag","Seconden","Zon","Temperatuur","Datum","Weekdag","Dag en maand","Maand","Wekker","Hoog en laag","Accudagen","Week","Voelt als","Wind","Kans op regen"},{"Puste","Kroki","Bateria","Doba","Sekundy","Słońce","Temperatura","Data","Dzień tygodnia","Dzień i miesiąc","Miesiąc","Budzik","Maks. i min.","Dni baterii","Tydzień","Odczuwalna","Wiatr","Szansa opadów"}}; return N[gLang][p%P_COUNT]; }
 void slotsReset(uint8_t s[FACE_COUNT][SLOTS]){ for(int f=0;f<FACE_COUNT;f++) for(int i=0;i<SLOTS;i++) s[f][i]=SLOT[f][i].def; }
 static uint8_t sl(const Ui& u,int i){ const uint8_t p=u.slot[u.face][i]; const Slot& s=SLOT[u.face][i]; return pieceFits(p,s.kind)?p:s.def; }   // een stukje dat hier niet past, wordt het standaardstukje
 static bool timerOrAlarm(char* b,const Ui& u,const char*& name);
-static void degTxt(char* b,const Ui& u,int t);
+static void degTxt(char* b,const Ui& u,int t); static int windIn(const Ui& u,int kmh);
+static bool wxHas(const Ui& u,int page){ return u.wxState==WXS_OK&&u.wx.has>>page&1; }
 struct Val { const char* name; char v[20], full[32]; float p; bool dim; };   // korte waarde, tekst die zonder naam te begrijpen is, en 0 t/m 1 voor een meter
 static Val val(const Ui& u,uint8_t p){ Val o={"","","",0,false}; const tm& n=u.now; const int l=n.tm_hour*60+n.tm_min;
   switch(p){
@@ -187,6 +190,9 @@ static Val val(const Ui& u,uint8_t p){ Val o={"","","",0,false}; const tm& n=u.n
     case P_SUN: { const int v=sunNext(u,o.name); sprintf(o.v,"%d:%02d",H12(u,v/60),v%60); sprintf(o.full,"%s %s",o.name,o.v); const int day=u.sunsetMin-u.sunriseMin,len=l>=u.sunriseMin&&l<u.sunsetMin?day:1440-day; o.p=1-(float)((v-l+1440)%1440)/(len>0?len:1440); break; }   // hoe ver de dag of de nacht is
     case P_TEMP: o.name=TR("Buiten","Outside","Na dworze"); if(u.wxState!=WXS_OK){ strcpy(o.v,"--°"); o.dim=true; break; } degTxt(o.v,u,u.wx.t); o.p=u.wx.hi>u.wx.lo?(float)(u.wx.t-u.wx.lo)/(u.wx.hi-u.wx.lo):.5f; break;   // tussen laagste en hoogste van vandaag
     case P_HILO: o.name=TR("Max/min","Hi/lo","Maks/min"); if(u.wxState!=WXS_OK){ strcpy(o.v,"--/--°"); o.dim=true; break; } { char q[10]; degTxt(o.v,u,u.wx.hi); degTxt(q,u,u.wx.lo); strcpy(strstr(o.v,"°"),"/"); strcat(o.v,q); } break;
+    case P_FEEL: o.name=TR("Voelt","Feels","Odczuw."); if(!wxHas(u,WXP_FEEL)){ strcpy(o.v,"--°"); o.dim=true; break; } degTxt(o.v,u,u.wx.feel); break;
+    case P_WIND: o.name=TR("Wind","Wind","Wiatr"); if(!wxHas(u,WXP_WIND)){ strcpy(o.v,"--"); o.dim=true; break; } sprintf(o.v,"%d %s",windIn(u,u.wx.wind),setOpt(SET_WIND,u.windUnit)); break;
+    case P_RAIN: { const bool sn=u.wx.c==WX_SNOW||(u.wx.c<WX_DRIZZLE&&u.wx.t<5); const bool ok=wxHas(u,WXP_RAIN); o.name=ok&&sn?TR("Sneeuw","Snow","Śnieg"):TR("Regen","Rain","Deszcz"); if(!ok){ strcpy(o.v,"--%"); o.dim=true; break; } sprintf(o.v,"%d%%",u.wx.rain); o.p=u.wx.rain/100.f; break; }   // zelfde keus tussen regen en sneeuw als in de app Weer
     case P_DATE: o.name=TR("Datum","Date","Data"); date(o.v,u); break;
     case P_WDAY: o.name=TR("Datum","Date","Data"); if(u.timeOk) sprintf(o.v,"%s %d",DAY[n.tm_wday%7],n.tm_mday); break;
     case P_DM: o.name=TR("Datum","Date","Data"); if(u.timeOk) sprintf(o.v,"%d %s",n.tm_mday,MON[n.tm_mon%12]); break;
@@ -197,17 +203,21 @@ static Val val(const Ui& u,uint8_t p){ Val o={"","","",0,false}; const tm& n=u.n
     default: break; }
   if(!o.full[0]) strcpy(o.full,o.v); return o; }
 // Icoontje van ongeveer 15 pixels met zijn midden op cx,cy, op achtergrond back.
-static bool hasIcon(uint8_t p){ return p==P_STEPS||p==P_SUN||p==P_TEMP||p==P_ALARM; }
+static bool hasIcon(uint8_t p){ return p==P_STEPS||p==P_SUN||p==P_TEMP||p==P_ALARM||p==P_FEEL||p==P_WIND||p==P_RAIN; }
 static void pico(Cv& c,const Ui& u,uint8_t p,int x,int y,uint32_t col,uint32_t back){   // x links, y grondlijn van de tekst
   if(p==P_STEPS) I(c,x,y-17,I_SHOE,IC20,col);
   else if(p==P_SUN){ c.setClipRect(x+1,y-14,18,9); c.fillSmoothCircle(x+10,y-5,5,K(c,col)); for(int i=0;i<5;i++){ float a=(float)M_PI*i/4; c.drawWideLine(x+10-cosf(a)*7,y-5-sinf(a)*7,x+10-cosf(a)*8.6f,y-5-sinf(a)*8.6f,.8f,K(c,col)); } c.clearClipRect(); R(c,x+2,y-4,17,2,col); }
   else if(p==P_TEMP) wxIcon(c,x,y-17,20,u.wxState==WXS_OK?u.wx.c:WX_CLOUDY,u.wx.night,col,back);
+  else if(p==P_FEEL){ c.fillSmoothRoundRect(x+7,y-16,7,13,3,K(c,col)); c.fillSmoothCircle(x+10,y-4,5,K(c,col)); R(c,x+9,y-13,3,5,back); }   // thermometer
+  else if(p==P_WIND){ static const uint8_t W3[3][3]={{2,13,13},{2,9,17},{5,5,14}}; for(auto& l:W3) seg(c,x+l[0],y-l[1],x+l[2],y-l[1],1,col); seg(c,x+13,y-13,x+14,y-15,1,col); seg(c,x+14,y-5,x+15,y-3,1,col); }
+  else if(p==P_RAIN){ c.fillSmoothCircle(x+10,y-5,5,K(c,col)); c.fillTriangle(x+10,y-16,x+6,y-7,x+14,y-7,K(c,col)); }   // druppel
   else if(p==P_ALARM){ c.fillSmoothCircle(x+10,y-6,7,K(c,col)); c.fillSmoothCircle(x+10,y-6,5,K(c,back)); seg(c,x+10,y-6,x+10,y-9,.8f,col); seg(c,x+10,y-6,x+12,y-6,.8f,col); } }
 // Een stukje als losse tekst: liefst voluit, anders icoon met waarde, in het eerste lettertype dat past.
 static void tag(Cv& c,const Ui& u,uint8_t p,int x,int y,int w,std::initializer_list<Fnt*> f,uint32_t col,uint32_t back,Al a=L,uint32_t icol=0,bool words=false){
   if(!p) return; if(p==P_BAT) col=batCol(u,col); Fnt& last=**(f.end()-1);
   if(p==P_DATE&&u.timeOk){ char q[16]; date(q,u); if(W(c,q,last)>w) p=P_WDAY; }   // te smal voor de hele datum: dan zonder maand
-  const Val v=val(u,p); if(!v.v[0]) return; const char* s=v.full; bool ic=false;
+  Val v=val(u,p); if(!v.v[0]) return; if(p==P_WIND&&W(c,v.v,last)>w) if(char* e=strchr(v.v,' ')){ *e=0; strcpy(v.full,v.v); }   // en een storm in een smal vak zonder eenheid
+  const char* s=v.full; bool ic=false;
   if(hasIcon(p)&&!(words&&strcmp(v.full,v.v)&&W(c,v.full,**f.begin())<=w)){ s=v.v; ic=W(c,s,last)+23<=w; } else if(W(c,s,last)>w) s=v.v;   // eerst de naam weg, dan het icoon
   const int iw=ic?23:0;
   Fnt* g=nullptr; for(auto* q:f){ g=q; if(W(c,s,*q)+iw<=w) break; } const int n=W(c,s,*g)+iw; if(!ic){ T(c,x,y,s,*g,col,a); return; }
@@ -344,7 +354,7 @@ static const char* const AUTH_T[LANG_COUNT][8]={{"open","WEP","WPA","WPA2","WPA2
 #define AUTH AUTH_T[gLang]
 static uint32_t authCol(uint8_t a){ return a<=2?CRED:a==4||a==5?OK:MUT; }
 static void wait(Cv& c,const char* a,const char* b){ T(c,138,64,a,F25,FG,C_); T(c,138,90,b,F18,MUT,C_); }
-template<class Fn> static void rows(Cv& c,int count,int sel,uint32_t hi,Fn fn){ int off=sel>2?sel-2:0; for(int r=0;r<3&&r+off<count;r++){ int y=r*45; if(r+off==sel) R(c,36,y,204,45,hi); else if(r) R(c,45,y,187,1,LINE); fn(r+off,y); } }
+template<class Fn> static void rows(Cv& c,int count,int sel,uint32_t hi,Fn fn){ const int off=sel/3*3; for(int r=0;r<3&&r+off<count;r++){ int y=r*45; if(r+off==sel) R(c,36,y,204,45,hi); else if(r) R(c,45,y,187,1,LINE); fn(r+off,y); } }
 static const char* ssidName(const Net& n){ return n.ssid[0]?n.ssid:TR("(verborgen)","(hidden)","(ukryta)"); }
 static void wifi(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); if(u.busy){ wait(c,TR("Zoeken…","Searching…","Szukam…"),TR("een paar seconden","a few seconds","kilka sekund")); return; } if(!u.netCount){ wait(c,TR("Geen netwerken","No networks","Brak sieci"),TR("alleen 2,4 GHz","2.4 GHz only","tylko 2,4 GHz")); return; }
   rows(c,u.netCount,u.sel,mix(BG,CBLU,22),[&](int i,int y){ const Net& n=u.nets[i]; char b[32]; TF(c,45,y+20,ssidName(n),F20,FG,156); sprintf(b,TR("kanaal %d · %s","channel %d · %s","kanał %d · %s"),n.ch,AUTH[n.auth]); T(c,45,y+38,b,F18,authCol(n.auth)); sig(c,207,y+26,n.rssi); sprintf(b,"−%d",-n.rssi); T(c,232,y+41,b,F16,MUT,R_); }); }
@@ -407,7 +417,7 @@ static void cast(Cv& c,const Ui& u){ rail(c,u,I_CAST,th->m[2]); char b[48];
     case CS_CONNECT: T(c,45,64,TR("Verbinden…","Connecting…","Łączenie…"),F25); TF(c,45,90,u.castDev,F18,MUT,187); return;
     case CS_NOWIFI: case CS_NONE: case CS_LOST: T(c,45,48,castFail(u),F25);
       if(u.castState==CS_LOST) TF(c,45,74,castWhy(u),F18,MUT,187); else T(c,45,74,castWhy(u),F18,MUT); T(c,45,110,TR("KEY1: opnieuw","KEY1: try again","KEY1: spróbuj ponownie"),F18,YEL); return;
-    case CS_LIST: { int n=u.castCount,a=u.castSel>1&&n>3?(u.castSel>n-2?n-3:u.castSel-1):0; T(c,45,22,TR("Kies een apparaat","Choose a device","Wybierz urządzenie"),F20,PNK);
+    case CS_LIST: { int n=u.castCount,a=u.castSel/3*3; T(c,45,22,TR("Kies een apparaat","Choose a device","Wybierz urządzenie"),F20,PNK);
       for(int i=a;i<n&&i<a+3;i++){ int y=32+(i-a)*34; bool s=i==u.castSel; c.fillSmoothRoundRect(44,y,188,31,5,K(c,s?PNK:BTN)); TF(c,53,y+22,u.castList[i],F20,s?on(PNK):FG,170); } return; }
     default: break; }
   const char* fn=castFnName(u); T(c,232,21,fn,F20,!(u.castCan>>u.castFn%CAST_FN&1)?MUT:u.castFlash?OK:PNK,R_); TF(c,45,21,u.castDev,F18,MUT,180-W(c,fn,F20));
@@ -439,7 +449,8 @@ static void stopw(Cv& c,const Ui& u){ rail(c,u,I_SW,th->m[3]); char b[16]; uint3
 static const char* timerState(const Ui& u){ return u.timerRun?TR("loopt","active","trwa"):u.timerLeft<u.timerTotal?TR("pauze","paused","pauza"):TR("timer","timer","czas"); }
 static const char* alarmDayText(const Ui& u){ return u.alarmDays==0x3E?TR("ma–vr","Mon–Fri","pn–pt"):u.alarmDays==0x7F?TR("elke dag","every day","codziennie"):u.alarmDays==0x41?TR("za–zo","Sat–Sun","sb–nd"):TR("dagen","days","wybrane"); }
 static void timer_(Cv& c,const Ui& u){ rail(c,u,I_TIMER,th->m[3]); char b[24]; sprintf(b,"%02u:%02u",(unsigned)(u.timerLeft/60),(unsigned)(u.timerLeft%60)); T(c,44,56,b,D66); T(c,232,31,timerState(u),F18,MUT,R_); sprintf(b,"%u min",(unsigned)(u.timerTotal/60)); T(c,232,54,b,F20,YEL,R_);
-  bar(c,45,67,187,10,u.timerTotal?(float)u.timerLeft/u.timerTotal:0,YEL); R(c,45,91,187,1,LINE); T(c,45,119,TR("Wekker","Alarm","Budzik"),F20,MUT); if(u.alarmOn){ sprintf(b,"%02u:%02u",u.alarmH,u.alarmM); T(c,232,120,b,F25,FG,R_); T(c,166,119,alarmDayText(u),F18,MUT,R_);} else T(c,232,120,TR("uit","off","wył."),F25,MUT,R_); }
+  bar(c,45,62,187,9,u.timerTotal?(float)u.timerLeft/u.timerTotal:0,YEL); T(c,45,97,TR("Wekker","Alarm","Budzik"),F18,MUT); if(u.alarmOn){ sprintf(b,"%02u:%02u",u.alarmH,u.alarmM); T(c,45,122,b,F25); T(c,176,97,alarmDayText(u),F18,MUT,R_); } else T(c,45,122,TR("uit","off","wył."),F25,MUT);
+  R(c,184,76,56,48,th->m[3]); T(c,212,107,u.timerRun?"Stop":"Start",F20,on(th->m[3]),C_); }
 // Pomodoro. Werk heeft accentkleur 1 van het thema, pauze accentkleur 2.
 static void pomoTime(char* b,uint32_t s){ sprintf(b,"%02u:%02u",(unsigned)(s/60),(unsigned)(s%60)); }
 static const char* pomoState(const Ui& u){ return u.pomoRun?(u.pomoBrk?TR("Pauze","Break","Przerwa"):TR("Werken","Focus","Praca")):u.pomoLeft<u.pomoTotal?TR("Gestopt","Stopped","Pauza"):TR("Klaar","Ready","Gotowe"); }
@@ -469,8 +480,8 @@ static void batLeft(char* b,const Ui& u){ if(u.daysLeft>=2) sprintf(b,TR("%d dag
 static void batt(Cv& c,const Ui& u){ rail(c,u,I_BAT,th->m[4]); char b[24]; batTxt(b,u); T(c,44,48,b,D56,u.charging?OK:u.bat<=15?CRED:FG); if(u.charging){ T(c,232,26,TR("aan de lader","on charger","podłączono"),F18,MUT,R_); T(c,232,49,u.bat>=99?TR("Vol","Full","Pełna"):TR("Laden","Charging","Ładuje"),F25,OK,R_);} else { T(c,232,26,TR("nog ongeveer","about","jeszcze ok."),F18,MUT,R_); batLeft(b,u); T(c,232,49,b,F25,u.daysLeft<2?CRED:OK,R_); }
   float t=u.mAhScreen+u.mAhRadio+u.mAhSleep; if(t<=0) t=1; int w1=(int)(183*u.mAhScreen/t),w2=(int)(183*u.mAhRadio/t); R(c,45,62,w1,14,pal.d[0]); R(c,47+w1,62,w2,14,pal.d[1]); R(c,49+w1+w2,62,183-w1-w2,14,pal.d[2]);
   const char* n[3]={TR("Scherm","Screen","Ekran"),"Radio",TR("Slaap","Sleep","Uśpienie")}; float v[3]={u.mAhScreen,u.mAhRadio,u.mAhSleep}; uint32_t *cl=pal.d; for(int i=0;i<3;i++){ int x=45+i*68; T(c,x,94,n[i],F18,cl[i]); sprintf(b,TR("%d,%d","%d.%d","%d,%d"),(int)v[i],(int)(v[i]*10)%10); T(c,x,112,b,F20); } T(c,45,130,TR("mAh vandaag, geschat","mAh today, estimated","mAh dzisiaj, szacunkowo"),F16,MUT); }
-static void settings(Cv& c,const Ui& u){ rail(c,u,I_SET,th->m[4]); int off=u.setSel>3?u.setSel-3:0; for(int r=0;r<4;r++){ int i=r+off,y=(int)(r*33.75f); bool s=i==u.setSel; if(s) R(c,36,y,204,34,mix(BG,GRY,18)); else if(r) R(c,45,y,181,1,LINE); T(c,45,y+24,SET_NAMES[i],F20); const char* v=u.setVal[i]?u.setVal[i]:""; bool fit=W(c,SET_NAMES[i],F20)+W(c,v,F20)<172; TF(c,226,y+(fit?24:23),v,fit?F20:F16,s?YEL:FG,177-W(c,SET_NAMES[i],F20),R_); }
-  R(c,234,4,3,127,LINE); R(c,234,4+off*127/SET_COUNT,3,4*127/SET_COUNT,GRY); }
+static void setTile(Cv& c,int x,int y,int w,int h,const char* n,const char* v,bool sel);
+static void settings(Cv& c,const Ui& u){ rail(c,u,I_SET,th->m[4]); const int a=u.setSel/SET_TILES*SET_TILES; for(int i=0;i<SET_TILES;i++) setTile(c,41+i%2*99,4+i/2*65,96,62,SET_NAMES[a+i],u.setVal[a+i]?u.setVal[a+i]:"",a+i==u.setSel); }
 static void pair(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); char b[40];
   if(u.pairState==0){ R(c,36,0,135,135,0xFFFFFF); c.qrcode(u.qr,45,9,117,3); T(c,178,24,TR("Scan","Scan","Skanuj"),F20); T(c,178,44,TR("met je","with a","kod"),F18,MUT); { const char* q=TR("telefoon","phone","telefonem"); T(c,178,62,q,W(c,q,F18)>60?F16:F18,MUT); } T(c,178,94,TR("sluit over","closes in","zostało"),F16,MUT); sprintf(b,"%u:%02u",u.pairLeft/60,u.pairLeft%60); T(c,178,114,b,F20,YEL); }
   else if(u.pairState==1){ T(c,45,28,TR("Telefoon verbonden","Phone connected","Telefon połączony"),F20,OK); T(c,45,56,TR("Kies je netwerk op de","Pick your network on","Wybierz sieć na stronie,"),F18); T(c,45,75,TR("pagina die opent.","the page that opens.","która się otworzy."),F18); T(c,45,103,TR("Opent er niets? Ga naar","Nothing opens? Go to","Nic się nie otwiera? Wejdź na"),F18,MUT); T(c,45,125,"192.168.4.1",F20,YEL); }
@@ -485,6 +496,20 @@ static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickWat
 #include "weatherui.h"
 // Elk scherm bestaat twee keer: liggend (hierboven) en staand (p_ ervoor, in portrait.h). De vorm van het beeld bepaalt welke het wordt.
 #define DRAW(f) (tall?p_##f(c,u):f(c,u))
+// ---- Pagina's: de stippen in de balk --------------------------------------------------
+// Alles wat meer dan een pagina heeft staat hier; uiDraw zet de stippen. Lijsten gaan per volle pagina, niet per regel.
+int uiPages(Screen s,const Ui& u,bool tall,int& at){ at=0; const int per=tall?5:3; auto list=[&](int n,int sel){ at=sel/per; return (n+per-1)/per; };
+  switch(s){ case S_SETTINGS: at=u.setSel/SET_TILES; return SET_COUNT/SET_TILES; case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel);
+    case S_WDETAIL: if(u.keys!=KEYS_PTYSKJU) return 0; at=u.sel; return u.netCount;   // alleen daar kun je hier door naar het volgende netwerk
+    case S_LEARN: at=u.learnFn%5; return 5; case S_CAST: return u.castState==CS_LIST?list(u.castCount,u.castSel):0;
+    case S_WEATHER: { const char *a,*b; if(wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
+    default: return 0; } }
+// Tot en met DOTS pagina's is er een stip per pagina. Bij meer staat de actieve in het midden en schuift de rij bij elke stap een plek op, eindeloos rond; de randen vervagen.
+static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const auto q=tall?c.readPixelRGB(60,2):c.readPixelRGB(18,40); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg);
+  auto dot=[&](int d,int r,int a){ c.fillSmoothCircle(tall?60+d:18,tall?15:61+d,r,K(c,mix(bg,k,a))); };   // d: afstand tot het midden
+  if(n<=DOTS){ for(int i=0;i<n;i++) dot(i*STEP-(n-1)*STEP/2,i==at?3:2,i==at?100:38); return; }
+  static const uint8_t A[]={100,38,18,0}; const int off=u.slide*STEP/100; for(int i=-3;i<=2;i++){ const int d=i*STEP+off,e=abs(d),j=e/STEP,f=e%STEP; if(e<3*STEP) dot(d,e<STEP/2?3:2,A[j]+(A[j+1]-A[j])*f/STEP); } }
+
 void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
   setTheme(&THEMES[s==S_BOOT?0:u.theme%THEME_COUNT]); zf=u.font%ZCOUNT;   // het opstartscherm heeft vaste kleuren: het thema is nog niet gekozen
   switch(s){
@@ -501,7 +526,7 @@ void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
 #endif
     case S_POMO: DRAW(pomodoro); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;
   }
-}
+  int at; const int n=uiPages(s,u,tall,at); dots(c,u,n,at); }
 // Een bmp met 16 bits per punt, rij 0 bovenaan. De kop zegt welke bits rood, groen en blauw zijn; rijen zijn een veelvoud van 4 bytes. Een Cv bewaart de hoge byte eerst, een bmp de lage.
 static int bmpRow(int w){ return (w*2+3)&~3; }
 enum { BMP_HEAD=66 };
