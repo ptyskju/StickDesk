@@ -24,6 +24,7 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | **Dobbelen** | Niet aanwezig | Eén of twee dobbelstenen, een munt of een getal van 1 tot 100 |
 | **Knoppen** | Eén vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
 | **Stand van het scherm** | Liggend, op twee manieren | Ook [rechtop](#rechtop-op-je-bureau), met een eigen indeling voor elke wijzerplaat en app |
+| **Eigen stukjes op een wijzerplaat** | Niet aanwezig | Kies in je browser wat elke wijzerplaat toont |
 | **Wijzerplaten en thema's** | Negen wijzerplaten, acht thema's | Twee extra wijzerplaten, Dubbele console en Systemen, en een LCARS-thema voor alle wijzerplaten die het thema volgen |
 
 ## Installeren
@@ -54,7 +55,8 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 
 - Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, je stappendoel en je plaats voor zonsopkomst en -ondergang. Wijzigingen gelden meteen.
 - **Uiterlijk:** de pagina en alle voorbeelden krijgen de kleuren van het gekozen thema.
-- **Wijzerplaten:** tik op een plaatje om die wijzerplaat nu te tonen. Zet er één uit en het horloge slaat hem over bij het wisselen. Er blijft er altijd minstens één aan.
+- **Wijzerplaten:** tik op een wijzerplaat om die op het horloge te zetten. Wijzerplaten die uit staan, slaat het horloge over bij het doorbladeren. Je zet ze aan of uit in het bewerkscherm, achter de pen, of meerdere tegelijk bij **Wijzerplaten aan- of uitzetten**. Er blijft er altijd minstens één aan.
+- **Stukjes:** elke wijzerplaat behalve Nixie heeft 2 tot 5 genummerde plekken, voor bijvoorbeeld stappen, accu, temperatuur, wind, datum of wekker. Tik op de pen naast een wijzerplaat voor het bewerkscherm, ook als die nu niet op het horloge staat. Het plaatje daar komt van het horloge zelf en toont de nummers; kies per nummer een stukje uit de lijst. De stukjes staan bij elkaar per bron: tijd en datum, weer en zon, apps en accu. In meters, ringen en balken passen alleen stukjes met een schaal. Rechtop geldt dezelfde keuze, op eigen plekken; Systemen heeft daar één extra plek in plaats van de datumbalk. Voor de weerstukjes is je plaats nodig.
 - **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op het horloge; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de drie Pomodoro-keuzes en de controle op trackers, die doorloopt als je de app Trackers uitzet.
 - **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet het horloge. Zonder internet, zoals vaak op het wifi van het horloge zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon. Staat het scherm rechtop, dan staan de voorbeelden en de tekening van de knoppen dat ook.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.

@@ -24,6 +24,7 @@ W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/Sti
 | **Kości** | Brak | Jedna lub dwie kości, moneta albo liczba od 1 do 100 |
 | **Przyciski** | Jeden stały układ | Dwa układy: `default`, jak w głównym projekcie, i `ptyskju-variation` |
 | **Położenie ekranu** | Poziomo, na dwa sposoby | Także [pionowo](#pionowo-na-biurku), z osobnym układem każdej tarczy i aplikacji |
+| **Własne elementy na tarczy** | Brak | Wybierasz w przeglądarce, co pokazuje każda tarcza |
 | **Tarcze i motywy** | Dziewięć tarcz, osiem motywów | Dwie dodatkowe tarcze, Podwójna konsola i Systemy, oraz motyw LCARS dla wszystkich tarcz, które używają motywu |
 
 ## Instalacja
@@ -54,7 +55,8 @@ Na zegarku otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze
 
 - Jest tam wszystko z menu ustawień, a do tego tarcza, godzina i dni budzika, cel kroków oraz położenie do wschodu i zachodu słońca i do pogody. Zmiany działają od razu.
 - **Wygląd:** strona i wszystkie podglądy przyjmują kolory wybranego motywu.
-- **Tarcze:** dotknij obrazka, aby od razu pokazać tę tarczę. Wyłączoną tarczę zegarek pomija przy przełączaniu. Co najmniej jedna zawsze zostaje włączona.
+- **Tarcze:** dotknij tarczy, aby ustawić ją na zegarku. Zegarek pomija wyłączone tarcze przy przełączaniu. Tarczę włączysz lub wyłączysz na ekranie edycji, pod ołówkiem, a kilka naraz w sekcji **Włącz lub wyłącz tarcze**. Co najmniej jedna zawsze zostaje włączona.
+- **Elementy:** każda tarcza oprócz Nixie ma od 2 do 5 ponumerowanych pól, na przykład na kroki, baterię, temperaturę, wiatr, datę lub budzik. Dotknij ołówka obok tarczy, aby otworzyć ekran edycji, także dla tarczy, której teraz nie ma na zegarku. Obrazek na nim pochodzi z samego zegarka i pokazuje numery; dla każdego wybierz element z listy pod nim. Elementy są pogrupowane według źródła: czas i data, pogoda i słońce, aplikacje oraz bateria. Do wskaźników, pierścieni i pasków pasują tylko elementy ze skalą. W pionie obowiązuje ten sam wybór, ale w innych miejscach; Systemy mają tam jedno dodatkowe pole zamiast paska z datą. Elementy pogodowe wymagają podania położenia.
 - **Aplikacje:** wyłącz funkcje, których nie używasz. Znikną z menu na zegarku; same Ustawienia zostają zawsze. Ustawienia danej aplikacji są tuż pod nią: marka TV, cel kroków, trzy opcje Pomodoro i kontrola trackerów w tle, która działa dalej także po wyłączeniu aplikacji Trackery.
 - **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie zegarek. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego zegarka, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie. Gdy ekran jest ustawiony pionowo, podglądy i rysunek przycisków też są pionowe.
 - Strona działa, dopóki na zegarku jest otwarty ekran parowania. Zamyka się on 5 minut po ostatniej zmianie.

@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.3.6"
+#define SW_VERSION "1.4.0"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -61,7 +61,19 @@ struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; ui
   uint8_t has; int16_t feel; uint8_t hum, wind, gust, dir, rain, turn, turnH; };   // has: bit per WXP_ waarvoor gegevens zijn; wind en gust in km/u, gust 0 = onbekend; dir: windstreek 0 t/m 7 waar de wind vandaan komt, 0 = noord; rain: kans in dit uur, %
 int wxStep(const WxNow& w, int page);                    // het volgende scherm waarvoor er gegevens zijn
 
+// Stukjes voor de vakken van een wijzerplaat. De volgorde ligt vast: ze staan zo in het geheugen van het horloge.
+enum Piece : uint8_t { P_NONE, P_STEPS, P_BAT, P_DAY, P_SEC, P_SUN, P_TEMP, P_DATE, P_WDAY, P_DM, P_MON, P_ALARM, P_HILO, P_LEFT, P_WEEK, P_FEEL, P_WIND, P_RAIN, P_COUNT };
+enum : uint8_t { PG_NONE, PG_TIME, PG_WX, PG_APPS, PG_BAT };   // waar een stukje zijn waarde vandaan haalt; de instellingenpagina zet ze zo bij elkaar: leeg, tijd en datum, weer en zon, apps, accu
+enum : uint8_t { K_TEXT, K_GAUGE, K_SMALL };             // vak: alles, alleen iets met een meter, of alleen korte waarden
+enum { SLOTS = 6 };
+struct Zone { uint8_t x, y, w, h; };                      // w 0: dit vak bestaat niet in deze stand
+struct Slot { uint8_t kind, def; Zone land, tall; };
+extern const Slot SLOT[FACE_COUNT][SLOTS];
+bool pieceFits(uint8_t piece, uint8_t kind); const char* pieceName(uint8_t piece); uint8_t pieceGroup(uint8_t piece); bool pieceWx(uint8_t piece);   // pieceWx: heeft het opgehaalde weer nodig
+void slotsReset(uint8_t s[FACE_COUNT][SLOTS]);          // de standaardstukjes: zo ziet elke wijzerplaat eruit als er niets gekozen is
+
 struct Ui {
+  uint8_t slot[FACE_COUNT][SLOTS];
   tm now; bool timeOk, h12, trackOn;
   uint8_t bat; bool charging; float daysLeft; float mAhScreen, mAhRadio, mAhSleep;
   uint32_t steps, goal; uint16_t hist[24];
@@ -115,3 +127,4 @@ bool uiAnimated(const Ui& u); void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);               // het scherm in rust
 bool uiShow(Cv& c, Screen s, Ui& u, uint32_t t, bool on);  // hetzelfde, met de beweging erheen; true: nog onderweg, dus meteen weer aanroepen. on=false: niets beweegt
 int uiHold(Cv& c, Screen s, const Ui& u, float p);       // de lijn die volloopt terwijl je een knop vasthoudt; geeft terug vanaf welke rij hij staat
+size_t bmpSize(int w, int h); void bmpWrite(uint8_t* out, const uint8_t* px, int w, int h);   // px: de punten van een Cv van 16 bits, als bmp voor de instellingenpagina

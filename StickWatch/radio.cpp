@@ -162,6 +162,8 @@ bool wifiConnectKnown(uint32_t ms,char* name,bool quick){
 bool timeSync(uint32_t ms){ if(esp_sntp_enabled()) esp_sntp_stop(); sntp_set_sync_status(SNTP_SYNC_STATUS_RESET); configTzTime(gTz,"pool.ntp.org","time.cloudflare.com"); uint32_t t=millis(); while(millis()-t<ms){ if(sntp_get_sync_status()==SNTP_SYNC_STATUS_COMPLETED){ esp_sntp_stop(); return true; } if(syncStep) syncStep(SYNC_TIME,(millis()-t)/(float)ms); delay(50); } esp_sntp_stop(); return false; }
 
 // ---- Koppelen ------------------------------------------------------------
+// WebServer helpt één browser tegelijk en wacht tot 5 s op een verbinding die niets stuurt. Browsers openen die op voorraad, en dan bleef opslaan hangen. Staat er iemand te wachten, dan gaat zo'n stille verbinding er na 0,4 s uit.
+struct Web:WebServer{ using WebServer::WebServer; void handleClient() override { if(_currentStatus==HC_WAIT_READ&&!_currentClient.available()&&millis()-_statusChange>400&&_server.hasClient()) _statusChange=millis()-HTTP_MAX_DATA_WAIT-1; WebServer::handleClient(); } };
 static WebServer* web; static DNSServer* dns; static String netJson; static uint32_t pairT0,connT0; static int pairSt; static char wantS[33],wantP[65]; static bool cfgNew; static PairCfg pc;
 // Alle instellingen. De pagina tekent wat /set.json opsomt, dus een nieuwe instelling hoeft alleen in FLD te staan.
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
@@ -188,10 +190,19 @@ static void common(){                                      // taal, klok, tijdzo
 static bool home=false; static uint32_t lostT;             // home: de pagina loopt via het eigen wifi-netwerk
 static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
+// Wijzerplaten met vakken: per vak de soort, de plek liggend en staand, en het standaardstukje; per stukje de naam in welke soorten het past, de groep en of het weer ervoor nodig is.
+const uint8_t* (*facePic)(uint8_t face,size_t& n);
+static void jslots(String& o){ char b[64]; o+=",\"pn\":["; for(int p=0;p<P_COUNT;p++){ if(p) o+=','; jstr(o,pieceName(p)); } o+="],\"pk\":["; for(int p=0;p<P_COUNT;p++){ sprintf(b,"%s%d",p?",":"",pieceFits(p,K_TEXT)|pieceFits(p,K_GAUGE)<<1|pieceFits(p,K_SMALL)<<2); o+=b; }
+  o+="],\"pg\":["; for(int p=0;p<P_COUNT;p++){ sprintf(b,"%s%d",p?",":"",pieceGroup(p)); o+=b; } o+="],\"pw\":["; for(int p=0;p<P_COUNT;p++) o+=p?pieceWx(p)?",1":",0":"0";
+  o+="],\"sl\":["; for(int f=0;f<FACE_COUNT;f++){ o+=f?",[":"["; for(int i=0;i<SLOTS;i++){ sprintf(b,"%s%d",i?",":"",pc.slot[f][i]); o+=b; } o+=']'; }
+  o+="],\"zo\":["; for(int f=0;f<FACE_COUNT;f++){ o+=f?",[":"["; for(int i=0;i<SLOTS;i++){ const Slot& s=SLOT[f][i]; const Zone &l=s.land,&t=s.tall; if(!l.w&&!t.w) break; sprintf(b,"%s[%d,%d,%d,%d,%d,%d,%d,%d,%d,%d]",i?",":"",s.kind,s.def,l.x,l.y,l.w,l.h,t.x,t.y,t.w,t.h); o+=b; } o+=']'; } o+=']'; }
+static bool slots(const char* key,int f,PairCfg& c){       // s5=6,1,12,11,2,0: precies zes stukjes, en elk past in zijn vak
+  const String s=web->arg(key); const char* p=s.c_str(); if(s.length()>3*SLOTS) return false; for(int i=0;i<SLOTS;i++){ if(!isdigit((uint8_t)*p)) return false; int v=0; while(isdigit((uint8_t)*p)) if((v=v*10+*p++-'0')>99) return false; if(v>=P_COUNT||!pieceFits(v,SLOT[f][i].kind)) return false; c.slot[f][i]=v; if(*p++!=(i<SLOTS-1?',':0)) return false; } return true; }
+static void sendFace(){ long f; size_t n=0; const uint8_t* b=num("f",0,FACE_COUNT-1,f)&&facePic?facePic(f,n):nullptr; pairT0=millis(); if(!b){ web->send(404,"text/plain","error"); return; } web->sendHeader("Cache-Control","no-store"); web->send_P(200,"image/bmp",(const char*)b,n); }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(5632); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"own\":"; o+=pc.locSet==LOC_OWN?1:0; o+=",\"place\":"; jstr(o,pc.place); o+=",\"rows\":["; bool first=true;
+  pairT0=millis(); String o; o.reserve(8192); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"own\":"; o+=pc.locSet==LOC_OWN?1:0; o+=",\"place\":"; jstr(o,pc.place); o+=",\"rows\":["; bool first=true;
   for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,fldName(f)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
-  char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,(unsigned)pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+="]}";
+  char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,(unsigned)pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+=']'; jslots(o); o+='}';
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets
   PairCfg c=pc; long v; int got=0; bool ok=true;
@@ -204,6 +215,7 @@ static void saveSettings(){                                // alleen de meegestu
   if(web->hasArg("fhide")){ got++; if(num("fhide",0,FACE_ALL-1,v)) c.faceHide=v; else ok=false; }   // FACE_ALL zelf mag niet: er blijft altijd een wijzerplaat over
   if(c.faceHide>>c.face&1){ if(web->hasArg("face")) c.faceHide&=~(1<<c.face); else c.face=faceStep(c.faceHide,c.face); }   // een gekozen wijzerplaat gaat aan; gaat de huidige uit, dan komt de volgende
   for(int i=0;i<POMO_SETS;i++) for(int b=0;b<2;b++){ char k[3]={b?'b':'w',(char)('0'+i),0}; if(web->hasArg(k)){ got++; if(num(k,1,POMO_MAX,v)) (b?c.pomo.brk:c.pomo.work)[i]=v; else ok=false; } }
+  for(int f=0;f<FACE_COUNT;f++){ char k[5]; sprintf(k,"s%d",f); if(web->hasArg(k)){ got++; ok=slots(k,f,c)&&ok; } }
   if(web->hasArg("lat")||web->hasArg("lon")){ got++; if(deg("lat",90,c.lat)&&deg("lon",180,c.lon)) c.locSet=LOC_OWN; else ok=false;   // de naam hoort bij deze coördinaten; zonder naam vervalt de vorige
     String n=web->arg("place"); if(n.length()>=sizeof c.place) ok=false; for(char q:n) if((uint8_t)q<0x20) ok=false; strlcpy(c.place,n.c_str(),sizeof c.place); }
   if(!ok||!got){ web->send(400,"text/plain","error"); return; } if(web->hasArg("lang")) ownLang=true; if(web->hasArg("h12")) ownClock=true; pc=c; cfgNew=true; pairT0=millis(); web->send(200,"text/plain","ok"); }
@@ -213,18 +225,18 @@ static void sendPage(const char* type,const uint8_t* gz,size_t n){ web->sendHead
 static void setRoutes(){
   web->on("/style.css",HTTP_GET,[]{ sendPage("text/css",CSS_GZ,sizeof CSS_GZ); });
   web->on("/settings",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",SETTINGS_GZ,sizeof SETTINGS_GZ); });
-  web->on("/set.json",HTTP_GET,[]{ if(allowed()) sendSettings(); }); web->on("/set",HTTP_POST,[]{ if(allowed()) saveSettings(); }); }
+  web->on("/set.json",HTTP_GET,[]{ if(allowed()) sendSettings(); }); web->on("/face.bmp",HTTP_GET,[]{ if(allowed()) sendFace(); }); web->on("/set",HTTP_POST,[]{ if(allowed()) saveSettings(); }); }
 void homeStop(){ if(!home) return; home=false; web->stop(); delete web; web=nullptr; radioOff(); }
 bool homeStart(char* ip){
   homeStop(); if(!wifiConnectKnown(9000,nullptr)){ radioOff(); return false; } home=true; cfgNew=false; pairT0=lostT=millis(); strlcpy(ip,WiFi.localIP().toString().c_str(),16);
-  web=new WebServer(80); static const char* hdr[]={"Origin"}; web->collectHeaders(hdr,1); setRoutes(); web->onNotFound([]{ web->sendHeader("Location","/settings"); web->send(302,"text/plain",""); }); web->begin(); return true; }
+  web=new Web(80); static const char* hdr[]={"Origin"}; web->collectHeaders(hdr,1); setRoutes(); web->onNotFound([]{ web->sendHeader("Location","/settings"); web->send(302,"text/plain",""); }); web->begin(); return true; }
 bool homeTick(char* ip,PairCfg& c,bool& ch){
   if(!home) return false; pc=c; web->handleClient(); if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis();
   if(WiFi.status()==WL_CONNECTED){ lostT=t; strlcpy(ip,WiFi.localIP().toString().c_str(),16); } return t-lostT<15000&&t-pairT0<300000; }
 void pairStart(Ui& u,const PairCfg& c){
   pc=c; cfgNew=false; ownLang=ownClock=false; radioOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); int n=WiFi.scanNetworks(false,false,false,200); netJson="["; int put=0; for(int i=0;i<n&&put<15;i++){ String s=WiFi.SSID(i); if(!s.length()) continue; bool dup=false; for(int k=0;k<i;k++) if(WiFi.SSID(k)==s) dup=true; if(dup) continue; if(put++) netJson+=','; netJson+="{\"s\":"; jstr(netJson,s.c_str()); netJson+=",\"r\":"+String(WiFi.RSSI(i))+",\"o\":"+(WiFi.encryptionType(i)==WIFI_AUTH_OPEN?"1":"0")+"}"; } netJson+="]"; WiFi.scanDelete();
   uint8_t mac[6]; esp_read_mac(mac,ESP_MAC_WIFI_STA); sprintf(u.apSsid,"StickWatch-%02X%02X",mac[4],mac[5]); static const char A[]="abcdefghjkmnpqrstuvwxyz23456789"; for(int i=0;i<10;i++) u.apPass[i]=A[esp_random()%31]; u.apPass[10]=0; sprintf(u.qr,"WIFI:T:WPA;S:%s;P:%s;;",u.apSsid,u.apPass);
-  WiFi.mode(WIFI_AP_STA); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100); dns=new DNSServer; dns->start(53,"*",WiFi.softAPIP()); web=new WebServer(80);
+  WiFi.mode(WIFI_AP_STA); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100); dns=new DNSServer; dns->start(53,"*",WiFi.softAPIP()); web=new Web(80);
   web->on("/",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",PAIR_GZ,sizeof PAIR_GZ); });
   web->on("/info",HTTP_GET,[]{ web->send(200,"application/json","{\"nets\":"+netJson+",\"la\":"+String(pc.lang)+",\"set\":"+String(pc.locSet)+",\"v\":\"" SW_VERSION "\"}"); });
   web->on("/status",HTTP_GET,[]{ web->send(200,"text/plain",String(pairSt)); });

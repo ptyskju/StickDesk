@@ -49,7 +49,8 @@ extern void (*syncStep)(int step, float part);   // voortgang van die twee voor 
 // koppelen
 enum { WX_EVERY = 5 };                    // standen voor Weer bijwerken, zie wxSecs()
 struct PairCfg { uint8_t alarmOn, alarmH, alarmM, alarmDays; uint32_t goal; uint8_t lang, h12, region, locSet; float lat, lon; char tz[48], place[PLACE_LEN];   // zelfde namen als in Cfg
-  uint8_t light, off, wrist, rot, sound, trackers, sync, night, tv, face, theme, font, bg, motion, nred, keys, hold, fahr, wind, wxEvery; uint32_t hide; uint16_t faceHide; Pomo pomo; };
+  uint8_t light, off, wrist, rot, sound, trackers, sync, night, tv, face, theme, font, bg, motion, nred, keys, hold, fahr, wind, wxEvery; uint32_t hide; uint16_t faceHide; Pomo pomo; uint8_t slot[FACE_COUNT][SLOTS]; };
+extern const uint8_t* (*facePic)(uint8_t face, size_t& n);   // tekent een wijzerplaat voor de instellingenpagina, als bmp; nullptr als er geen geheugen is
 void pairStart(Ui& u, const PairCfg& c);
 bool pairTick(Ui& u, PairCfg& c, bool& cfgChanged);   // false als het koppelen klaar of verlopen is
 void pairStop();
