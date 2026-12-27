@@ -2,12 +2,12 @@
 
 ## 1.4.0 (27 December 2026)
 Put your own pieces on the watch faces.
-- Every watch face except Nixie now has 2 to 5 slots, and on the settings page you choose what goes in each: tap a face and pick a piece for every numbered spot.
+- Every watch face except Nixie now has 2 to 5 slots, and on the settings page you choose what goes in each: tap the pen next to a face and pick a piece for every numbered spot. You can also edit a face that isn't on the watch right now.
 - Seventeen pieces, grouped by where they come from. **Time and date:** day, seconds, date, weekday, day and month, month, week number. **Weather and sun:** sun, temperature, high and low, feels like, wind, chance of rain or snow. **Apps:** steps, alarm. **Battery:** battery, battery days. Many slots can also stay empty.
 - Dials, rings and bars take only pieces with a scale. A piece that is too wide for its slot leaves out its name, its icon or the month.
 - The watch draws the preview itself, so it shows your own theme, digits and values, also without internet.
-- Settings page: the watch faces are smaller, so you see them all at once, with the settings of the chosen one below. The switches for faces to skip have their own section.
-- Settings page: saving is faster and more reliable when you change several things quickly. The page now sends one request at a time, and tries again if one gets lost.
+- Settings page: the watch faces are smaller, so you see them all at once. The switches for faces to skip have their own section.
+- Settings page: saving is faster and more reliable when you change several things quickly. The page now sends one request at a time, and tries again if one gets lost. If it still fails, the message says whether the watch didn't answer or refused the change, with a **Try again** button.
 - Until you change something, every face looks exactly as before.
 - With a weather piece on the current face, the watch keeps updating the weather, even if the Weather app is hidden.
 
