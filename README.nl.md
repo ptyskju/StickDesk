@@ -73,6 +73,10 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 
 **Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk zet de actieve stip een plek verder. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `ptyskju-variation` ook bij de wifi-details, waar KEY2 naar het volgende netwerk gaat.
 
+**Lang drukken op KEY1 of KEY2** laat onderaan het scherm een dunne lijn vollopen. Dat duurt een halve seconde: is de lijn vol, dan kun je loslaten. Zie je geen lijn, dan doet lang drukken met die knop daar niets bijzonders.
+
+**Voordat het scherm uitgaat** op de accu, dimt het anderhalve seconde. Druk je dan op een knop, dan blijft het horloge alleen wakker en gebeurt er verder niets.
+
 ![Instellingen als tegels, met stippen in de balk](docs/img/settings.png)
 
 **`ptyskju-variation`**
@@ -159,7 +163,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - **Thema** en **Cijfers** kies je bij Instellingen, of met lang drukken op de klok. Het thema kleurt ook het menu en alle apps. Nixie en Horizon houden hun eigen kleuren.
 - **LCARS:** de wijzerplaten Dubbele console en Systemen lijken op de panelen uit Star Trek. Ze werken met elk thema; het thema LCARS geeft ze de kleuren uit de serie.
 - **Achtergrond:** Sterren, Golven, Sneeuw, Coderegen of Noorderlicht, op Toeren, Digitaal, Ringen en Woorden.
-- **Beweging** loopt alleen als het scherm aan is en kost iets extra accu. Je kunt het uitzetten of alleen aan de lader toestaan. Onder 20% stopt het vanzelf. De beperking tot de lader geldt niet voor de app Weer, de grens van 20% wel.
+- **Beweging** loopt alleen als het scherm aan is en kost iets extra accu. Je kunt het uitzetten of alleen aan de lader toestaan. Onder 20% stopt het vanzelf. De beperking tot de lader geldt niet voor de app Weer, de grens van 20% wel. De korte bewegingen tussen schermen en het licht dat langzaam aan- en uitgaat werken altijd, behalve met Beweging uit: dan wisselt alles in één keer, en zie je ook de lijn bij lang drukken en het gedimde scherm voor het slapen niet.
 - **Nachtrood** maakt het scherm van 23 tot 7 uur rood. Kies je 's nachts zelf een thema, dan blijft het uit tot de volgende nacht.
 
 ## Rechtop op je bureau

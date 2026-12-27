@@ -1,6 +1,7 @@
 #include "cast.h"
 #if SW_CAST
 #include "radio.h"
+#include "hw.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <NetworkClientSecure.h>
@@ -59,7 +60,7 @@ static End control(const Found d,uint8_t* buf,int ms){     // d is een kopie: ch
       else { draw|=link.message(buf,need,millis()); need=4; body=false; } }
     if(!link.tick(millis())||!net.connected()) return lost();
     uint8_t k; if(take(k,20)&&!(k&PICK)){ if(k==CAST_DEVICE) return END_DEVICE; link.command(k,millis()); draw=true; }
-    CastInfo i=link.info(millis()); if(i.ready&&!on){ on=draw=true; setCpuFrequencyMhz(80); lastSave(d); }
+    CastInfo i=link.info(millis()); if(i.ready&&!on){ on=draw=true; cpuFast(FAST_CAST,false); lastSave(d); }
     if(on&&(draw||millis()-shown>=500)){ shown=millis(); share([&](Shared& q){ q.info=i; q.state=CS_ON; }); } }
   return lost(); }
 
@@ -68,12 +69,12 @@ static void run(){
   if(!wifiConnectKnown(9000,nullptr,warm_)){ if(!quit) state(CS_NOWIFI); return; } if(quit) return;
   WiFi.setSleep(false); if(mdns_init()!=ESP_OK){ state(CS_NONE); return; }
   uint8_t* buf=(uint8_t*)ps_malloc(CAST_MAX); foundN=0; End e=END_FAIL;
-  auto open=[&](const Found& d,int ms){ share([&](Shared& q){ q.state=CS_CONNECT; strcpy(q.dev,d.name); }); xQueueReset(keys); setCpuFrequencyMhz(240); e=control(d,buf,ms); };
+  auto open=[&](const Found& d,int ms){ share([&](Shared& q){ q.state=CS_CONNECT; strcpy(q.dev,d.name); }); xQueueReset(keys); cpuFast(FAST_CAST,true); e=control(d,buf,ms); };
   if(buf&&know){ chk=mdns_query_async_new(nullptr,"_googlecast","_tcp",MDNS_TYPE_PTR,1500,CAST_LIST,nullptr); open(last,1500); }
   if(!quit&&(e==END_LOST||warm_)) state(CS_LOST);
   else while(buf&&!quit){ int i=choose(last.id,e==END_DEVICE); if(i<0) break; open(found[i],4000); if(e==END_FAIL||e==END_LOST){ if(!quit) state(CS_LOST); break; } }
   free(buf); checked(); chk=nullptr; mdns_free(); WiFi.setSleep(true); }
-static void task(void*){ setCpuFrequencyMhz(240); run(); setCpuFrequencyMhz(80); running=false;   /* de versleuteling is op 80 MHz traag */ vTaskDelete(nullptr); }
+static void task(void*){ cpuFast(FAST_CAST,true); run(); cpuFast(FAST_CAST,false); running=false;   /* de versleuteling is op 80 MHz traag */ vTaskDelete(nullptr); }
 
 void castStart(bool warm){
   castStop(); warm_=warm; rest=false; if(!lock_){ lock_=xSemaphoreCreateMutex(); keys=xQueueCreate(8,1); } xQueueReset(keys); sh=Shared{}; shNew=true; quit=false; wifiStop=false;

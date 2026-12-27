@@ -11,6 +11,17 @@ Put your own pieces on the watch faces.
 - Until you change something, every face looks exactly as before.
 - With a weather piece on the current face, the watch keeps updating the weather, even if the Weather app is hidden.
 
+## 1.3.6 (27 December 2026)
+Screens now move into each other instead of jumping. Once they stand still, everything looks the same as before.
+- **Apps unfold from the menu:** the colour folds into the app's bar, the icon shrinks into place and the app appears behind it. Going back plays the same in reverse, a little faster. The time in the bar stays put.
+- **The menu scrolls:** the next name grows into place while the icon rolls and the colour blends. Press a few times quickly and it flows on in one movement. The Wi-Fi and Bluetooth lists scroll the same way.
+- **The highlight glides** to the next tile in Settings and the next button in Infrared, Google TV and Chromecast. A new value rolls in, and a new page slides in.
+- **Holding a button** fills a thin line at the bottom of the screen, so you can see that holding does something there and when it is long enough.
+- **The clock stays underneath:** the menu rises over it and drops away again when you go back. Watch faces slide sideways.
+- **The light fades** in when the watch wakes up. Before it goes to sleep, the screen dims for a second and a half and then fades out. A button press while it is dimmed only keeps the watch awake.
+- A new screen appears right away. Slow work, such as switching on the radio or saving a setting, now waits until the screen stands still.
+- The movements also run on battery. With **Motion** off, everything switches at once, including the light, and there is no line.
+
 ## 1.3.5 (27 December 2026)
 - The menu has the same bar as the apps, with the battery, dots and time. It replaces the arrows.
 - Every press now moves the dots: per menu item, setting, network or device, no longer per page. The active dot glides to the next one, also on battery. With **Motion** off it jumps.

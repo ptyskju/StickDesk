@@ -124,5 +124,7 @@ enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de we
 int uiDots(Screen s, const Ui& u, int& at);  // aantal dingen waar je hier doorheen loopt en welke er staat; onder de 2 zijn er geen stippen
 enum { DOTS = 5 };                                       // zoveel stippen passen er; is er meer, dan schuiven ze door
 bool uiAnimated(const Ui& u); void uiInit();
-void uiDraw(Cv& c, Screen s, const Ui& u);
+void uiDraw(Cv& c, Screen s, const Ui& u);               // het scherm in rust
+bool uiShow(Cv& c, Screen s, Ui& u, uint32_t t, bool on);  // hetzelfde, met de beweging erheen; true: nog onderweg, dus meteen weer aanroepen. on=false: niets beweegt
+int uiHold(Cv& c, Screen s, const Ui& u, float p);       // de lijn die volloopt terwijl je een knop vasthoudt; geeft terug vanaf welke rij hij staat
 size_t bmpSize(int w, int h); void bmpWrite(uint8_t* out, const uint8_t* px, int w, int h);   // px: de punten van een Cv van 16 bits, als bmp voor de instellingenpagina

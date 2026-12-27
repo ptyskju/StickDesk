@@ -31,6 +31,9 @@ void     imuDump();
 uint8_t  imuPoll(int16_t* v);
 void     wakeRead(uint8_t* o);
 
+enum { FAST_BOOT = 1, FAST_DRAW = 2, FAST_CAST = 4, FAST_WX = 8 };
+void     cpuFast(uint8_t who, bool on);    // 240 MHz zolang iemand dat nodig heeft, anders 80
+
 void     irPower(bool on);
 bool     irSendRaw(const uint16_t* us, uint16_t n, uint32_t hz = 38000);
 #define TV_BRANDS 7
