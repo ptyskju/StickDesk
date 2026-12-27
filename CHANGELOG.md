@@ -1,13 +1,5 @@
 # Changelog
 
-## 1.4.1 (27 December 2026)
-The dog from the Weather app can now walk on your watch face.
-- New piece **Weather dog**, on the settings page under **Weather and sun**. It is the dog from the Weather app, redrawn smaller (25×22 pixels), and it dresses the same way: a grey sweater at 5 °C and below, a red jacket below 0 °C.
-- It fits on every face except Nixie, sideways and upright. You can only pick it for spots that are high enough.
-- It walks when **Motion** is on and stands still when it is off.
-- As long as there is no weather, you only see its silhouette: it doesn't know what to wear yet.
-- Faces without the dog look exactly as before.
-
 ## 1.4.0 (27 December 2026)
 Put your own pieces on the watch faces.
 - Every watch face except Nixie now has 2 to 5 slots, and on the settings page you choose what goes in each: tap the pen next to a face and pick a piece for every numbered spot. You can also edit a face that isn't on the watch right now.
