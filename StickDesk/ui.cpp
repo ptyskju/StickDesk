@@ -50,7 +50,7 @@ const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
 const char* faceName(int i){ static const char* const n[LANG_COUNT][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words","Twin console","Systems"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden","Dubbele console","Systemen"},{"Obrotomierz","Bloki","Analogowa","Nixie","Horyzont","Cyfrowa","Pierścienie","Zachód słońca","Słowa","Podwójna konsola","Systemy"}}; return n[gLang][i%FACE_COUNT]; }
 static const char* const MENU_T[LANG_COUNT][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Weather","Steps","Stopwatch","Timer","Pomodoro","Dice","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Weer","Stappen","Stopwatch","Timer","Pomodoro","Dobbelen","Batterij","Instellingen"},{"Skan Wi-Fi","Wi-Fi guard","Kanały","Skan BT","Trackery","Google TV","Chromecast","Podczerwień","Hałas","Memo","Pogoda","Kroki","Stoper","Minutnik","Pomodoro","Kości","Bateria","Ustawienia"}};
-static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Brightness","Screen off after","Raise to wake","Rotate screen","Red at night","Night mode","Sound","Alarm","Trackers","TV brand","Temperature","Wind speed","Clock","Time sync","Location","Language","Buttons","Shortcut","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Licht","Scherm uit na","Pols optillen","Scherm draaien","Nachtrood","Nachtrust","Geluid","Wekker","Trackers","Tv-merk","Temperatuur","Windsnelheid","Klok","Tijdsync","Plaats","Taal","Knoppen","Sneltoets","Web","Wifi koppelen"},{"Motyw","Cyfry","Tło","Animacja","Jasność","Wygaszanie po","Budzenie gestem","Obrót ekranu","Czerwień nocą","Tryb nocny","Dźwięk","Budzik","Trackery","Marka TV","Temperatura","Wiatr","Zegar","Synchr. czasu","Położenie","Język","Przyciski","Skrót","Web","Połącz z Wi-Fi"}};
+static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Brightness","Screen off after","Raise to wake","Rotate screen","Red at night","Night mode","Sound","Alarm","Trackers","TV brand","Temperature","Wind speed","Clock","Time sync","Location","Language","Buttons","Shortcut","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Licht","Scherm uit na","Optillen wekt","Scherm draaien","Nachtrood","Nachtrust","Geluid","Wekker","Trackers","Tv-merk","Temperatuur","Windsnelheid","Klok","Tijdsync","Plaats","Taal","Knoppen","Sneltoets","Web","Wifi koppelen"},{"Motyw","Cyfry","Tło","Animacja","Jasność","Wygaszanie po","Budzenie gestem","Obrót ekranu","Czerwień nocą","Tryb nocny","Dźwięk","Budzik","Trackery","Marka TV","Temperatura","Wiatr","Zegar","Synchr. czasu","Położenie","Język","Przyciski","Skrót","Web","Połącz z Wi-Fi"}};
 #define MENU_NAMES MENU_T[gLang]
 #define SET_NAMES SET_T[gLang]
 const char* menuName(int i){ return MENU_NAMES[i%MENU_COUNT]; }
@@ -390,18 +390,18 @@ static const char* const FN_T[LANG_COUNT][6]={{"Power","Volume +","Volume −","
 #define FN FN_T[gLang]
 static void remote(Cv& c,const Ui& u){ rail(c,u,I_REMOTE,th->m[2]); char b[32]; sprintf(b,TR("Tv: %s","TV: %s","TV: %s"),u.tvName?u.tvName:""); T(c,45,22,b,F20); if(u.irFlash) T(c,232,22,TR("verstuurd","sent","wysłano"),F18,OK,R_);
   for(int i=0;i<6;i++){ int x=44+i%3*64,y=31+i/3*51; bool s=i==u.fn; uint32_t f=s?on(PNK):FG; c.fillSmoothRoundRect(x,y,61,48,6,K(c,s?PNK:BTN)); I(c,x+18,y+4,(Ico)(I_POWER+i),IC25,f); T(c,x+30,y+43,FN[i],F16,f,C_); if(i<5&&(u.learned>>i&1)) c.fillSmoothCircle(x+53,y+8,3,K(c,s?on(PNK):OK)); } }
-#if SW_GTV
+#if DESK_GTV
 static const char* const GFN_T[LANG_COUNT][12]={{"Power","Volume +","Volume −","Mute","Home","Back","OK","Play/pause","Left","Up","Down","Right"},{"Aan/uit","Volume +","Volume −","Dempen","Home","Terug","OK","Start/pauze","Links","Omhoog","Omlaag","Rechts"},{"Zasilanie","Głośniej","Ciszej","Wycisz","Ekran główny","Wstecz","OK","Start/pauza","W lewo","W górę","W dół","W prawo"}};
 #define GFN GFN_T[gLang]
 static const uint8_t GTV_ICO[12]={I_POWER,I_VP,I_VM,I_MUTE,I_HOME,I_BACK,I_OK,I_PLAY,I_LEFT,I_UP,I_DOWN,I_RIGHT};
 static const char* gtvAgain(const Ui& u){ return u.keys?TR("KEY2: opnieuw koppelen","KEY2: pair again","KEY2: sparuj ponownie"):TR("Lang KEY1: opnieuw koppelen","Hold KEY1: pair again","Przytrzymaj KEY1: sparuj"); }
 static void gtv(Cv& c,const Ui& u){ rail(c,u,I_GTV,th->m[2]);
-  if(u.gtvState==0){ T(c,45,24,TR("Google TV koppelen","Pair Google TV","Sparuj Google TV"),F20,PNK); T(c,45,48,TR("Op je tv: Instellingen","On your TV: Settings","Na TV: Ustawienia,"),F18); T(c,45,67,TR("Afstandsbedieningen en","Remotes & accessories","Piloty i akcesoria,"),F18); T(c,45,86,TR("accessoires, Koppelen.","Pair accessory.","Sparuj akcesorium."),F18); T(c,45,109,TR("Kies daar:","Then pick:","Potem wybierz:"),F18,MUT); T(c,45,130,SW_NAME,F18,YEL); return; }
+  if(u.gtvState==0){ T(c,45,24,TR("Google TV koppelen","Pair Google TV","Sparuj Google TV"),F20,PNK); T(c,45,48,TR("Op je tv: Instellingen","On your TV: Settings","Na TV: Ustawienia,"),F18); T(c,45,67,TR("Afstandsbedieningen en","Remotes & accessories","Piloty i akcesoria,"),F18); T(c,45,86,TR("accessoires, Koppelen.","Pair accessory.","Sparuj akcesorium."),F18); T(c,45,109,TR("Kies daar:","Then pick:","Potem wybierz:"),F18,MUT); T(c,45,130,DESK_NAME,F18,YEL); return; }
   if(u.gtvState==1){ T(c,45,48,TR("Verbinden…","Connecting…","Łączenie…"),F25); T(c,45,74,TR("met je Google TV","to your Google TV","z Twoim Google TV"),F18,MUT); if(!u.keys||u.gtvSlow){ T(c,45,107,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT); T(c,45,126,gtvAgain(u),F16,YEL); } return; }
   T(c,45,21,"Google TV",F18,MUT); T(c,232,22,GFN[u.gfn%12],F20,u.gtvFlash?OK:PNK,R_);
   for(int i=0;i<12;i++){ int x=44+i%4*48,y=30+i/4*35; bool s=i==u.gfn; c.fillSmoothRoundRect(x,y,45,32,5,K(c,s?PNK:BTN)); I(c,x+10,y+4,(Ico)GTV_ICO[i],IC25,s?on(PNK):FG); } }
 #endif
-#if SW_CAST
+#if DESK_CAST
 static void mmss(char* b,uint32_t s){ if(s>=3600) sprintf(b,"%u:%02u:%02u",(unsigned)(s/3600),(unsigned)(s/60%60),(unsigned)(s%60)); else sprintf(b,"%u:%02u",(unsigned)(s/60),(unsigned)(s%60)); }
 static const char* castFail(const Ui& u){ return u.castState==CS_NOWIFI?TR("Geen wifi","No Wi-Fi","Brak Wi-Fi"):u.castState==CS_NONE?TR("Niets gevonden","Nothing found","Nic nie znaleziono"):TR("Geen verbinding","No connection","Brak połączenia"); }
 static const char* castWhy(const Ui& u){ return u.castState==CS_LOST?u.castDev:u.castState==CS_NONE?TR("Zelfde wifi als de tv?","Same Wi-Fi as the TV?","To samo Wi-Fi co TV?"):TR("Instellingen, Wifi koppelen","See Settings, Pair Wi-Fi","Ustawienia, Połącz z Wi-Fi"); }
@@ -490,7 +490,7 @@ static void pair(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); char b[40];
 static void alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; const uint32_t bg=th->m[3],ink=on(bg); c.fillScreen(K(c,bg)); hhmm(h,m,u); I(c,9,32,I_TIMER,IC70,ink); T(c,92,38,u.alarmText?u.alarmText:"",F25,ink); sprintf(b,"%s:%s",h,m); T(c,90,92,b,D66,ink); T(c,92,121,TR("Druk op een knop","Press any button","Naciśnij przycisk"),F20,ink); }
 
 static void msg(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); }
-static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickWatch",M36,FG,C_); T(c,120,74,"Ptyskju version",F18,th->a2,C_); bar(c,30,91,180,5,u.boot,th->a2); T(c,120,120,u.msg2,F18,MUT,C_); }
+static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickDesk",M36,FG,C_); T(c,120,74,"M5Stack StickS3",F18,th->a2,C_); bar(c,30,91,180,5,u.boot,th->a2); T(c,120,120,u.msg2,F18,MUT,C_); }
 
 #include "portrait.h"
 #include "weatherui.h"
@@ -522,10 +522,10 @@ static void plain(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.widt
     case S_BLE: DRAW(ble); break; case S_TRACK: DRAW(track); break; case S_REMOTE: DRAW(remote); break; case S_LEARN: DRAW(learn); break; case S_SOUND: DRAW(sound); break; case S_MEMO: DRAW(memo); break;
     case S_STEPS: DRAW(steps); break; case S_STOPW: DRAW(stopw); break; case S_TIMER: DRAW(timer_); break; case S_BATT: DRAW(batt); break; case S_SETTINGS: DRAW(settings); break; case S_PAIR: DRAW(pair); break;
     case S_ALARM: DRAW(alarm_); break;
-#if SW_GTV
+#if DESK_GTV
     case S_GTV: DRAW(gtv); break;
 #endif
-#if SW_CAST
+#if DESK_CAST
     case S_CAST: DRAW(cast); break;
 #endif
     case S_POMO: DRAW(pomodoro); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;

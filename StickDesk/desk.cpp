@@ -32,7 +32,7 @@ static Ui u; static Cv canvas(&M5.Display); static Screen scr=S_FACE; static uin
 static const uint8_t LIGHT[4]={40,95,160,255}; static const uint8_t OFFS[3]={5,10,20};
 
 // ---- Licht -----------------------------------------------------------------
-// Het licht gaat niet met een ruk aan en uit maar loopt, in stappen die het oog even groot vindt. DIM_MS voor het slapen dimt het scherm: elke knop houdt het horloge dan wakker en doet verder niets. Met Beweging uit gaat alles hard.
+// Het licht gaat niet met een ruk aan en uit maar loopt, in stappen die het oog even groot vindt. DIM_MS voor het slapen dimt het scherm: elke knop houdt StickDesk dan wakker en doet verder niets. Met Beweging uit gaat alles hard.
 enum { WAKE_MS=200, DIM_MS=1500, FADE_MS=280 }; static struct { int now,from,to,ms; uint32_t t0; } lamp; static bool dim=false, armed=false;   // armed: false zolang de knop die het scherm aandeed nog ingedrukt is
 static bool lampTick(){ if(lamp.now==lamp.to) return false; const float x=lamp.ms?(millis()-lamp.t0)/(float)lamp.ms:1; if(x>=1) lamp.now=lamp.to; else { const float a=sqrtf(lamp.from),q=a+(sqrtf(lamp.to)-a)*x; lamp.now=(int)(q*q+.5f); } M5.Display.setBrightness(lamp.now); return lamp.now!=lamp.to; }
 static void lampTo(int v,int ms){ if(v==lamp.to&&(ms||v==lamp.now)) return; lamp.from=lamp.now; lamp.to=v; lamp.ms=cfg.motion?ms:0; lamp.t0=millis(); lampTick(); }
@@ -44,6 +44,7 @@ static uint32_t nowS(){ return (uint32_t)time(nullptr); }
 static void runNow(){ u.pomoRun=rt.pomo.run; u.pomoBrk=rt.pomo.brk; u.timerRun=rt.timerRun; uint32_t t=nowS(); u.timerLeft=rt.timerRun?(rt.timerEnd>t?rt.timerEnd-t:0):rt.timerLeft; }
 static int64_t nowMs(){ timeval t; gettimeofday(&t,nullptr); return (int64_t)t.tv_sec*1000+t.tv_usec/1000; }
 // De stukjes op de wijzerplaten staan apart van cfg, dus een andere wijzerplaat of een extra stukje raakt de oude instellingen niet. Zonder deze sleutel is alles standaard.
+// De naamruimte heet nog "watch", van toen dit project StickWatch heette. Niet wijzigen: dan raakt iedereen zijn instellingen kwijt.
 static void slotsSave(){ Preferences p; p.begin("watch",false); p.putBytes("slots",u.slot,sizeof u.slot); p.end(); }
 static void slotsLoad(){ slotsReset(u.slot); Preferences p; p.begin("watch",true); const size_t n=p.getBytesLength("slots"); if(n&&n<=sizeof u.slot&&n%SLOTS==0) p.getBytes("slots",u.slot,n); p.end();   // een wijzerplaat die er later bij kwam, houdt haar standaardstukjes
   for(int f=0;f<FACE_COUNT;f++) for(int i=0;i<SLOTS;i++) if(!pieceFits(u.slot[f][i],SLOT[f][i].kind)) u.slot[f][i]=SLOT[f][i].def; }
@@ -171,7 +172,7 @@ static void setVals(){ const char *on=TR("aan","on","wł."),*off=TR("uit","off",
   const struct { uint8_t set,val; } opt[]={{SET_THEME,cfg.theme},{SET_FONT,cfg.font},{SET_BG,cfg.bg},{SET_MOTION,cfg.motion},{SET_LIGHT,cfg.light},{SET_OFF,cfg.off},{SET_WRIST,cfg.wrist},{SET_ROT,cfg.rot},{SET_SOUND,cfg.sound},{SET_CLOCK,cfg.h12},{SET_TEMP,cfg.fahr},{SET_WIND,cfg.wind},{SET_LANG,cfg.lang},{SET_KEYS,cfg.keys}}; for(auto& o:opt) v[o.set]=setOpt(o.set,o.val);
   v[SET_NRED]=cfg.nred?night:off; v[SET_NIGHT]=cfg.night?night:off; v[SET_ALARM]=cfg.alarmOn?on:off; v[SET_TRACK]=cfg.trackers?"15 min":off; v[SET_SYNC]=cfg.sync?TR("1× dag","daily","codziennie"):off; v[SET_TV]=tvBrand(cfg.tv); v[SET_WEB]=webSt==WEB_ON?webIp:webSt==WEB_FAIL?TR("geen wifi","no Wi-Fi","brak Wi-Fi"):off; v[SET_PAIR]="start"; static char pl[PLACE_LEN]; if(cfg.locSet!=LOC_OWN) strcpy(pl,TR("niet ingevuld","not set","nie podano")); else if(cfg.place[0]) strcpy(pl,cfg.place); else sprintf(pl,"%.2f, %.2f",cfg.lat,cfg.lon); v[SET_PLACE]=pl; v[SET_HOLD]=cfg.hold?setOpt(SET_HOLD,cfg.hold):TR("alleen via Web","only via Web","tylko przez Web");
   u.trackOn=cfg.trackers; u.tvName=tvBrand(cfg.tv); u.learned=0; for(int i=0;i<5;i++) if(learned[i].n) u.learned|=1<<i; u.alarmOn=cfg.alarmOn; u.alarmH=cfg.alarmH; u.alarmM=cfg.alarmM; u.alarmDays=cfg.alarmDays; }
-// Velden die het horloge en de webpagina delen; alleen hier opsommen.
+// Velden die StickDesk en de webpagina delen; alleen hier opsommen.
 #define PAIR_FIELDS(X) X(alarmOn) X(alarmH) X(alarmM) X(alarmDays) X(goal) X(lang) X(h12) X(region) X(locSet) X(lat) X(lon) X(light) X(off) X(wrist) X(rot) X(sound) X(trackers) X(sync) X(night) X(tv) X(face) X(theme) X(font) X(bg) X(motion) X(nred) X(keys) X(hold) X(fahr) X(wind) X(wxEvery) X(hide) X(faceHide) X(pomo)
 static PairCfg pairCfg(){ PairCfg c={};
 #define X(f) c.f=cfg.f;
@@ -180,7 +181,7 @@ static PairCfg pairCfg(){ PairCfg c={};
   strlcpy(c.tz,cfg.tz,sizeof c.tz); strlcpy(c.place,cfg.place,sizeof c.place); memcpy(c.slot,u.slot,sizeof c.slot); return c; }
 static void radioBill(){ if(radioBusy){ account((millis()-radioT0)/1000.f,95,rt.mRadio); radioBusy=false; } }
 static void radioStart(){ radioBill(); radioT0=millis(); radioBusy=true; }
-// Een wijzerplaat zoals hij nu op het horloge zou staan, voor de instellingenpagina. Beeld en bmp staan in het grote geheugen en blijven bewaard tot de pagina uit gaat.
+// Een wijzerplaat zoals hij nu op StickDesk zou staan, voor de instellingenpagina. Beeld en bmp staan in het grote geheugen en blijven bewaard tot de pagina uit gaat.
 static Cv* picCv; static uint8_t* picBmp;
 static void picFree(){ delete picCv; picCv=nullptr; free(picBmp); picBmp=nullptr; }
 static const uint8_t* picDraw(uint8_t face,size_t& n){
@@ -191,7 +192,7 @@ static bool webSoon=false, tvSoon=false; static int8_t appSoon=-1;   // wat na d
 static void webJoin(){ webSoon=false; castDrop(); webT0=millis(); bool ok=homeStart(webIp); webSt=ok?WEB_ON:WEB_FAIL; if(!ok) account((millis()-webT0)/1000.f,95,rt.mRadio); setVals(); lastTouch=millis(); dirty=true; }
 static void lightUp(){ if(!dark) return; dark=false; dirty=true; lampTo(LIGHT[cfg.light],WAKE_MS); lastTouch=millis(); }
 // ---- Chromecast --------------------------------------------------------------
-// Na gebruik blijft de verbinding nog CAST_KEEP staan, ook met het scherm uit of op een ander scherm. Tot CAST_SOON na het laatste gebruik verbindt het horloge bij het
+// Na gebruik blijft de verbinding nog CAST_KEEP staan, ook met het scherm uit of op een ander scherm. Tot CAST_SOON na het laatste gebruik verbindt StickDesk bij het
 // wekken alvast. Beide tellen pas vanaf een gelukte verbinding op het scherm Chromecast; alvast verbinden telt niet mee.
 static constexpr uint32_t CAST_KEEP=600000, CAST_SOON=3600; static constexpr uint8_t CAST_BAT=15;   // ms, s, en onder deze lading geen van beide
 RTC_DATA_ATTR static uint32_t castLast; static uint32_t castT0, castUntil; static bool castOn, castPre, castLow;   // castPre: alvast verbonden, nog niet gebruikt
@@ -206,7 +207,7 @@ static void castPoll(uint32_t t){
   if(see&&u.castState==CS_ON&&(castPre||old!=CS_ON)) castUse(); if(!see&&(int32_t)(t-castUntil)>=0){ castDrop(); return; }
   bool rest=dark||!see,low=rest&&u.castState==CS_ON; castRest(rest); if(low!=castLow){ castBill(); castLow=low; } }
 // ---- Pomodoro ----------------------------------------------------------------
-// Na het werk begint de pauze vanzelf; na de pauze wacht het horloge op KEY1. Bewaard in flash, want een klik op de aan/uit-knop herstart een slapend horloge.
+// Na het werk begint de pauze vanzelf; na de pauze wacht StickDesk op KEY1. Bewaard in flash, want een klik op de aan/uit-knop herstart een slapend StickDesk.
 static uint32_t pomoDur(bool brk){ return 60u*(brk?cfg.pomo.brk:cfg.pomo.work)[cfg.pomoSel]; }
 static void pomoSave(){ Preferences p; p.begin("watch",false); p.putBytes("pomo",&rt.pomo,sizeof rt.pomo); p.putUInt("t",nowS()); p.end(); }
 static void pomoLoad(){ Preferences p; p.begin("watch",true); if(p.getBytesLength("pomo")==sizeof rt.pomo) p.getBytes("pomo",&rt.pomo,sizeof rt.pomo); p.end(); auto& q=rt.pomo; uint32_t t=nowS();
@@ -274,7 +275,7 @@ static void settle(){                                    // het vorige scherm lo
     case S_PAIR: radioStart(); pairStart(u,pairCfg()); lastTouch=millis(); dirty=true; break;
     default: break; }
 }
-static Screen alarmBack=S_FACE;                          // waar het horloge na de melding heen gaat
+static Screen alarmBack=S_FACE;                          // waar StickDesk na de melding heen gaat
 static void alarmNow(const char* t,Screen back=S_FACE){ lightUp(); go(S_ALARM); u.alarmText=t; alarmBack=back; }
 static void sendIr(){ bool ok; if(learned[u.fn].n){ ok=true; for(int i=0;i<3;i++){ if(i) delay(46); ok=irSendRaw(learned[u.fn].us,learned[u.fn].n)&&ok; } } else ok=irSendKey(cfg.tv,u.fn); u.irFlash=ok?6:0; }
 static void imuRedo(){ imuSoon=false; if(!rt.imuOk){ stepsUpdate(); rt.imuOk=imuSetup(cfg.wrist,cfg.rot); rt.stepRaw=0; } }
@@ -456,12 +457,12 @@ void setup(){
 void loop(){
   static uint32_t awake=0; M5.update(); uint32_t t=millis(); if(!awake) awake=t;
   if(dim&&(M5.BtnA.wasPressed()||M5.BtnB.wasPressed())){ undim(); armed=false; } lampTick();
-  if(!armed){ if(!M5.BtnA.isPressed()&&!M5.BtnB.isPressed()) armed=true; }           // de knop die het horloge wekte telt niet mee
+  if(!armed){ if(!M5.BtnA.isPressed()&&!M5.BtnB.isPressed()) armed=true; }           // de knop die StickDesk wekte telt niet mee
   else { if(M5.BtnA.wasClicked()) key(1,false); if(M5.BtnA.wasHold()) key(1,true); if(M5.BtnB.wasClicked()) key(2,false); if(M5.BtnB.wasHold()) key(2,true); }
   int pw=pwrPoll(); if(pw==PWR_CLICK) key(3,false); else if(pw==PWR_HOLD) powerOff();
   usbCmd(); refresh(); if(scr!=S_ALARM&&u.memoState!=1) checkDue(); webTick(); tick();
   if(scr!=S_WEATHER) u.wxMark=WXM_NONE;
-  if(wxTick()){ dirty=true; if(scr==S_WEATHER){ wxUi(); lastTouch=t; } } else if(onUsb&&!anim&&!todo&&!wxRun&&!castOn&&webSt!=WEB_ON&&(scr==S_FACE||scr==S_WEATHER||scr==S_POMO)&&wxAuto()&&nowS()>=wxNext) wxBegin(false);   // aan de lader slaapt het horloge niet
+  if(wxTick()){ dirty=true; if(scr==S_WEATHER){ wxUi(); lastTouch=t; } } else if(onUsb&&!anim&&!todo&&!wxRun&&!castOn&&webSt!=WEB_ON&&(scr==S_FACE||scr==S_WEATHER||scr==S_POMO)&&wxAuto()&&nowS()>=wxNext) wxBegin(false);   // aan de lader slaapt StickDesk niet
   if(t-awake>=5000){ account((t-awake)/1000.f,(dark?28:28+LIGHT[cfg.light]*0.09f)+(scr==S_FACE?(faceMs()?640.f/faceMs():0):moving()&&scr==S_WEATHER&&u.wxState==WXS_OK&&!u.wxPage?8:0),rt.mScreen); awake=t; }
   if(dark&&anim){ anim=false; cpuFast(FAST_DRAW,false); } const float hold=anim?0:holding(); static bool line=false; if(line&&!hold) dirty=true;
   if((dirty||anim)&&!dark){ const uint32_t n=millis(); const bool was=anim; static uint32_t lag=0; if(was||n-lastTouch<100) cpuFast(FAST_DRAW,true); dirty=false; lastDraw=n; u.ms=moving()?animMs():0;

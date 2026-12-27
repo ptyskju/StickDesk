@@ -1,27 +1,27 @@
-![StickWatch Ptyskju version: smartwatch firmware for the M5Stack StickS3](docs/img/banner.jpg)
+![StickDesk: a desk gadget for the M5Stack StickS3](docs/img/banner.png)
 
-# StickWatch Ptyskju version
+# StickDesk
 
-Open-source firmware that turns the **M5Stack StickS3** into a smartwatch, worn sideways on your wrist or standing upright on your desk.
+Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget: a clock, a weather station, a Pomodoro timer and a TV remote on one 1.14 inch screen. It works upright or on its side, and its magnetic back sticks to anything steel.
 
 **[Install it from your browser](https://ptyskju.github.io/StickWatch-Ptyskju-version/)** · [Changelog](CHANGELOG.md) · [Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
 
-![The eleven watch faces](docs/img/faces.gif)
+![The eleven clock faces, upright](docs/img/faces-upright.png)
 
-- **Eleven watch faces** in nine colour themes. [You choose what each one shows](#settings-in-your-browser).
+- **Eleven clock faces** in nine colour themes. [You choose what each one shows](#settings-in-your-browser).
 - **Seventeen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
 - **Three TV remotes:** Google TV over Bluetooth, Chromecast over Wi-Fi, and infrared.
 - **Defensive Wi-Fi and Bluetooth tools:** they warn about deauth floods and about trackers that travel with you. They only listen and scan.
 - **Settings in your browser,** with previews. No account and no phone app needed.
 - **In English, Dutch and Polish.**
 
-This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch). [Which one should you take?](#compared-with-the-original)
+**Where it comes from:** StickDesk started as a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch), which came first and is where much of this code comes from. StickWatch turns the same StickS3 into a smartwatch. If you want to wear it, go there.
 
 ## What it does
 
 | | |
 |---|---|
-| **Watch faces** | Rev counter, Block, Analog, Nixie, Horizon (follows the real sunrise and sunset), Digital, Rings, Sunset, Words, and two in the style of the LCARS panels from Star Trek: Twin console and Systems |
+| **Clock faces** | Rev counter, Block, Analog, Nixie, Horizon (follows the real sunrise and sunset), Digital, Rings, Sunset, Words, and two in the style of the LCARS panels from Star Trek: Twin console and Systems |
 | **Your own pieces** | On every face except Nixie, choose what it shows: steps, temperature, wind, week number, the next alarm and more. See [Settings in your browser](#settings-in-your-browser) |
 | **Themes and digits** | Nine colour themes, LCARS among them, and eight digit styles. Red at night switches to a dim red theme from 11 pm to 7 am |
 | **Moving backgrounds** | Stars, Waves, Snow, Code rain and Aurora on four of the faces. Sunset and Horizon move by themselves |
@@ -37,20 +37,35 @@ This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatc
 | **Weather** | The weather now and in the next hours, plus high and low, feels-like, wind and rain, over Wi-Fi. See [Weather](#weather) |
 | **Pomodoro** | Work and break timer with three presets of your own |
 | **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
-| **Steps** | Step counter with a daily goal, also while the watch sleeps |
+| **Steps** | Step counter with a daily goal, also while StickDesk sleeps |
 | **Stopwatch, Timer, Alarm** | Laps, timers from 1 to 90 minutes, and an alarm for the days you choose |
 | **Battery** | The charge, and an estimate of what the screen, radio and sleep use |
-| **Upright** | Every face and app also has an upright layout. See [Upright on your desk](#upright-on-your-desk) |
+| **Upright or sideways** | Every face and app has its own layout for both. See [Upright on your desk](#upright-on-your-desk) |
 | **Raise to wake** | Three levels, and off at night if you like |
 | **Shortcut** | Hold KEY2 to open an app of your choice from any screen |
 
-![Moving backgrounds](docs/img/motion.gif)
+![Moving backgrounds, sideways](docs/img/motion.gif)
 
 ![Nine colour themes](docs/img/themes.png)
 
 ![Eight digit styles](docs/img/digits.png)
 
 The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or disconnect anything.
+
+## Upright on your desk
+
+![Twelve upright screens: clock faces, the menu and apps](docs/img/upright.png)
+
+Set **Settings, Rotate screen** to 90° or 270°, on StickDesk or in your browser. Every clock face, the menu and every app have their own upright layout. New installs start sideways. The buttons do the same either way:
+
+| Rotate screen | KEY1 | KEY2 | Power |
+|---|---|---|---|
+| **0°** sideways | right of the screen | top | bottom |
+| **90°** upright | below the screen | right | left |
+| **180°** sideways | left of the screen | bottom | top |
+| **270°** upright | above the screen | left | right |
+
+- On USB power the clock stays on, and dims after a minute without a button press. On battery the screen turns off as usual.
 
 ## Install
 
@@ -60,64 +75,64 @@ This replaces the firmware on your StickS3. You can always put the factory firmw
 
 If the StickS3 isn't found:
 
-- **With the button set `ptyskju-variation`:** wake the watch with KEY1, or turn it on with the power button, while it is on the USB cable. It stays awake on USB. Try again.
-- **With the button set `default`, or other firmware:** hold the power button on the side for about 2 seconds until the green LED blinks. That works while the watch is off or asleep. It is then in download mode.
+- **With the button set `ptyskju-variation`:** wake StickDesk with KEY1, or turn it on with the power button, while it is on the USB cable. It stays awake on USB. Try again.
+- **With the button set `default`, or other firmware:** hold the power button on the side for about 2 seconds until the green LED blinks. That works while StickDesk is off or asleep. It is then in download mode.
 
-`ptyskju-variation` locks download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `default` or install other firmware. If the firmware ever fails to start and USB doesn't find the watch, unplug it, let the battery run completely empty, and then hold the power button as above.
+`ptyskju-variation` locks download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `default` or install other firmware. If the firmware ever fails to start and USB doesn't find StickDesk, unplug it, let the battery run completely empty, and then hold the power button as above.
 
-If the screen stays black after installing, press the power button once. What the power button does while the watch is awake depends on the button set, see [Power button](#power-button).
+If the screen stays black after installing, press the power button once. What the power button does while StickDesk is awake depends on the button set, see [Power button](#power-button).
 
 ## First start
 
-1. The watch shows a QR code. Scan it with your phone to join the watch's own Wi-Fi.
+1. StickDesk shows a QR code. Scan it with your phone to join StickDesk's own Wi-Fi.
 2. Pick your network on the page that opens and enter the password.
-3. The watch sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone.
+3. StickDesk sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone.
 
 ## Settings in your browser
 
-![The settings page: colour themes, watch faces and apps, each with a preview](docs/img/settings-page.webp)
+![The settings page: colour themes, clock faces and apps, each with a preview](docs/img/settings-page.webp)
 
-On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
+On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
 
-- Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the three Pomodoro presets. Changes are saved and applied right away.
+- Everything from the Settings menu is there, plus the clock face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the three Pomodoro presets. Changes are saved and applied right away.
 - **Look:** the page and all previews take the colours of the theme you choose.
-- **Watch faces:** tap a face to put it on the watch. The watch skips faces that are off when you go to the next one. Turn a face on or off in its edit screen, behind the pen, or several at once under **Turn faces on or off**. At least one stays on.
-- **Pieces:** every face except Nixie has 2 to 5 numbered spots for things like steps, battery, temperature, wind, date or alarm. Tap the pen next to a face to open its edit screen, also for a face that isn't on the watch right now. The picture there comes from the watch itself and shows the numbers; choose a piece for each from the lists below it. The pieces are grouped by where they come from: time and date, weather and sun, apps, and battery. Dials, rings and bars take only pieces with a scale. The same choice applies upright, in its own places; Systems has one extra spot there in place of the date bar. The weather pieces need [your location](#weather).
-- **Apps:** turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
-- **Location**, at the bottom of the page: type a town and press **Search**, then pick it from the list. Or enter latitude and longitude, for example `52.1, 5.3`. The search needs internet, so open the page over your own Wi-Fi for that. Your browser looks the name up at [Open-Meteo](https://open-meteo.com/), not the watch. The watch shows the choice under **Settings, Location**; letters it doesn't have are simplified (Århus becomes Arhus), and for other scripts it shows the coordinates.
-- **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
-- The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
+- **Clock faces:** tap a face to put it on StickDesk. StickDesk skips faces that are off when you go to the next one. Turn a face on or off in its edit screen, behind the pen, or several at once under **Turn faces on or off**. At least one stays on.
+- **Pieces:** every face except Nixie has 2 to 5 numbered spots for things like steps, battery, temperature, wind, date or alarm. Tap the pen next to a face to open its edit screen, also for a face that isn't on StickDesk right now. The picture there comes from StickDesk itself and shows the numbers; choose a piece for each from the lists below it. The pieces are grouped by where they come from: time and date, weather and sun, apps, and battery. Dials, rings and bars take only pieces with a scale. The same choice applies upright, in its own places; Systems has one extra spot there in place of the date bar. The weather pieces need [your location](#weather).
+- **Apps:** turn off functions you don't use. They disappear from the menu on StickDesk. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
+- **Location**, at the bottom of the page: type a town and press **Search**, then pick it from the list. Or enter latitude and longitude, for example `52.1, 5.3`. The search needs internet, so open the page over your own Wi-Fi for that. Your browser looks the name up at [Open-Meteo](https://open-meteo.com/), not StickDesk. StickDesk shows the choice under **Settings, Location**; letters it doesn't have are simplified (Århus becomes Arhus), and for other scripts it shows the coordinates.
+- **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by StickDesk. Without internet, as is common on StickDesk's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
+- The page works while StickDesk shows the pairing screen. It closes 5 minutes after your last change.
 
-**Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The tile shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
+**Over your own Wi-Fi:** once StickDesk is paired, open **Settings, Web** and press KEY1. The tile shows StickDesk's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
 
-- It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. The watch stays awake while it is on, which costs battery.
-- There is no password: while it is on, anyone on your Wi-Fi can change the watch's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
+- It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. StickDesk stays awake while it is on, which costs battery.
+- There is no password: while it is on, anyone on your Wi-Fi can change StickDesk's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
 
 ## Buttons
 
 KEY1 is the big front button. Hold the StickS3 upright with KEY1 below the screen: KEY2 is then on the right side and the power button on the left.
 
-There are two button sets. Choose one on the watch under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In both sets, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut.
+There are two button sets. Choose one on StickDesk under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In both sets, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut.
 
-**Shortcut:** **hold KEY2** can open an app of your choice from any screen, in both sets. Hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; the watch itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
+**Shortcut:** **hold KEY2** can open an app of your choice from any screen, in both sets. Hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
 
 **Dots** show that you can step through something: every press moves the active dot one further. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
 
 **Holding KEY1 or KEY2** fills a thin line at the bottom of the screen. It takes half a second: once the line is full, you can let go. No line means that holding that button does nothing special on that screen.
 
-**Before the screen turns off** on battery, it dims for a second and a half. A button press at that moment only keeps the watch awake.
+**Before the screen turns off** on battery, it dims for a second and a half. A button press at that moment only keeps StickDesk awake.
 
 ![Settings in tiles, with dots in the bar](docs/img/settings.png)
 
 ### ptyskju-variation
 
 - **KEY1** selects, switches, starts and stops. On the clock it opens the menu. In Settings, hold it to jump to the next page.
-- **KEY2** goes to the next watch face you haven't turned off, menu item, setting or option.
-- **Power button** goes back one screen. Hold it to turn the watch off.
+- **KEY2** goes to the next clock face you haven't turned off, menu item, setting or option.
+- **Power button** goes back one screen. Hold it to turn StickDesk off.
 
 | Where | KEY1 | KEY2 |
 |---|---|---|
-| Clock | menu | next watch face |
+| Clock | menu | next clock face |
 | Menu | open | next |
 | Settings | change, hold: next page | next |
 | Wi-Fi scan | details | next network, also in the details |
@@ -138,11 +153,11 @@ The colour theme and digit style are in Settings.
 
 ### default
 
-The same as in version 1.1.0 of the original, including the power button.
+The same buttons as StickWatch 1.1.0, including the power button.
 
 | Where | KEY1 | Hold KEY1 | KEY2 |
 |---|---|---|---|
-| Clock | menu | next colour theme | next watch face (hold: shortcut, or next digit style without one) |
+| Clock | menu | next colour theme | next clock face (hold: shortcut, or next digit style without one) |
 | Menu | open | open | next |
 | Lists | next row | details (Wi-Fi) | back |
 | Infrared | send | back | next button |
@@ -160,23 +175,23 @@ The same as in version 1.1.0 of the original, including the power button.
 
 ### Power button
 
-While the watch is awake:
+While StickDesk is awake:
 
 | Button set | Press | Double press | Hold |
 |---|---|---|---|
-| `default` | restarts the watch | off | 2 seconds: download mode |
+| `default` | restarts StickDesk | off | 2 seconds: download mode |
 | `ptyskju-variation` | back one screen | | 3 seconds, then release: off |
 
-In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a press also goes back, a **double press** turns the watch off, and holding does nothing.
+In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a press also goes back, a **double press** turns StickDesk off, and holding does nothing.
 
-While the watch is asleep or off, both sets are the same, except for holding:
+While StickDesk is asleep or off, both sets are the same, except for holding:
 
 | Watch is | Press | Hold, `default` | Hold, `ptyskju-variation` |
 |---|---|---|---|
-| Asleep (screen off) | restarts the watch, a running Pomodoro continues | 2 seconds: download mode | nothing |
+| Asleep (screen off) | restarts StickDesk, a running Pomodoro continues | 2 seconds: download mode | nothing |
 | Off | on | 2 seconds: download mode | nothing |
 
-In `ptyskju-variation`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
+In `ptyskju-variation`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). To wake StickDesk, use KEY1 or KEY2: that is faster than a restart.
 
 ## Chromecast
 
@@ -184,15 +199,15 @@ In `ptyskju-variation`, holding never starts download mode; the web flasher does
 
 Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: play/pause, back 10 seconds, forward 30 seconds and stop casting. The last button chooses another device.
 
-- The watch must be [paired with the same Wi-Fi network](#first-start) as the Chromecast.
-- With one device it connects by itself. With more, you choose one and the watch goes straight to it next time.
+- StickDesk must be [paired with the same Wi-Fi network](#first-start) as the Chromecast.
+- With one device it connects by itself. With more, you choose one and StickDesk goes straight to it next time.
 - A grey button can't be used now: nothing is playing, or the app doesn't allow it. Skipping doesn't work on most live streams.
 - **Stop casting** closes the app on the Chromecast.
-- The first connection takes a few seconds. After that the watch remembers your router and the Chromecast, and skips searching for them.
-- After 45 seconds without a button press the screen turns off, but the connection stays for 10 minutes after your last press, also when you go back to the clock. Press a button or raise your wrist to continue. This costs extra battery. Screens that need the radio, such as Wi-Fi scan, end the connection.
-- For an hour after you last used a connected Chromecast, the watch already connects when you wake it. An attempt that didn't connect doesn't start that hour, and if connecting in advance fails, it stops trying until you use Chromecast again.
-- While the watch is connected, the menu shows a small Chromecast icon at the top left, in place of the battery.
-- Below 15% battery the watch neither stays connected nor connects in advance.
+- The first connection takes a few seconds. After that StickDesk remembers your router and the Chromecast, and skips searching for them.
+- After 45 seconds without a button press the screen turns off, but the connection stays for 10 minutes after your last press, also when you go back to the clock. Press a button to continue. This costs extra battery. Screens that need the radio, such as Wi-Fi scan, end the connection.
+- For an hour after you last used a connected Chromecast, StickDesk already connects when you wake it. An attempt that didn't connect doesn't start that hour, and if connecting in advance fails, it stops trying until you use Chromecast again.
+- While StickDesk is connected, the menu shows a small Chromecast icon at the top left, in place of the battery.
+- Below 15% battery StickDesk neither stays connected nor connects in advance.
 - Tested on a real Chromecast.
 - For the home button, arrows and volume on a Google TV, use **Google TV** in the menu, which works over Bluetooth. The two take turns: opening Google TV ends the Chromecast connection.
 
@@ -202,7 +217,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 
 ![Weather screens at different temperatures, sideways and upright](docs/img/weather-screens.png)
 
-- **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location the watch takes from your phone's time zone isn't used for the weather.
+- **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location StickDesk takes from your phone's time zone isn't used for the weather.
 - The background colour follows the temperature, in eight steps from below −10 °C to 30 °C and above. Every theme has its own colours; Mono stays black.
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
 - **More screens:** press **KEY2** (`default`: **hold KEY1**) for today's high and low, what it feels like, the wind, the chance of rain or snow, and back to the temperature. Each shows big numbers, a piece of advice and one more fact. The dots in the bar show where you are.
@@ -211,12 +226,12 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 
 - The colour of those screens tells you how bad it is: for wind from green to red, for rain from dry to very likely. Feels-like uses the temperature colours. The chance of rain is for the current hour; "dry again" means at least two dry hours in a row.
 - At the bottom of the main screen are the next hours, each in its own colour.
-- The watch updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
+- StickDesk updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
 - With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross. On the other weather screens they appear at the bottom.
-- Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, the watch tries less and less often, down to every 2 hours, until you open the app.
+- Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, StickDesk tries less and less often, down to every 2 hours, until you open the app.
 - Turn the app off in the menu and the updates stop too, unless it is your shortcut.
 - Choose °C or °F under **Settings, Temperature**, and km/h, m/s or mph under **Settings, Wind speed**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
-- The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). The watch sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
+- The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
 
 ## Pomodoro
 
@@ -225,9 +240,9 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - **KEY1** starts and stops. After a stop it continues where it was.
 - **Hold KEY1** (`ptyskju-variation`: press **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
 - **KEY2** (`ptyskju-variation`: the power button) goes back to the menu.
-- The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The ring around the time fills clockwise from the top: first the work, then the break in its own colour.
+- The break starts by itself when the work time is up. After the break StickDesk waits until you press KEY1. The ring around the time fills clockwise from the top: first the work, then the break in its own colour.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Apps**, Pomodoro: 1 to 99 minutes each.
-- The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
+- StickDesk sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
 
 ## Dice
 
@@ -235,56 +250,22 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 
 - **KEY1** rolls. A result is bright; while it rolls, and before your first roll, it is dimmed.
 - **Hold KEY1** (`ptyskju-variation`: press **KEY2**) for the next option: one die, two dice, a coin (H for heads, T for tails) or a number from 1 to 100.
-- The watch remembers the option and the last result until it restarts or turns off.
-
-## Upright on your desk
-
-![Twelve upright screens: watch faces, the menu and apps](docs/img/upright.png)
-
-Set **Settings, Rotate screen** to 90° or 270°, on the watch or in your browser. Every watch face, the menu and every app then get their own upright layout. The buttons do the same as before:
-
-| Rotate screen | KEY1 | KEY2 | Power |
-|---|---|---|---|
-| **0°** sideways | right of the screen | top | bottom |
-| **90°** upright | below the screen | right | left |
-| **180°** sideways | left of the screen | bottom | top |
-| **270°** upright | above the screen | left | right |
-
-- On USB power the clock stays on, and dims after a minute without a button press. On battery the screen turns off as usual.
-- Raise to wake turns along. Upright, that has not been tried on a wrist yet.
+- StickDesk remembers the option and the last result until it restarts or turns off.
 
 ## Good to know
 
 - **Tested on** one StickS3, with a Samsung UE47ES7200 (infrared, up to about 3 m), an LG TV (infrared), a Google TV and a Chromecast. The other TV brands use known codes but have not been tried.
-- **Wearing it:** if the infrared LED points at your arm, turn the StickS3 around in its holder and change **Rotate screen** from 0° to 180°, or back. This also turns raise to wake, which only works when the screen is the right way up.
-- **Raise to wake** has three levels: normal, sensitive and extra (the default). It is off at night while Night mode is on, like tracker scans and weather updates. Choose a lower level if it wakes too often.
-- **Steps** are counted from about 8 steps in a row, also while the watch sleeps.
+- **Raise to wake** turns the screen on when you lift and turn StickDesk. It comes from the smartwatch days and has not been tried upright. It has three levels: normal, sensitive and extra (the default). It is off at night while Night mode is on, like tracker scans and weather updates. Choose a lower level if it wakes too often.
+- **Steps** are counted from about 8 steps in a row, also while StickDesk sleeps.
 - **Infrared:** point the side with the IR LED at the TV. Changing the TV brand in Settings sends that brand's power code right away, so you can see whether it matches.
 - **Tracker warnings** can miss a tag or be wrong. Don't rely on them alone for your safety.
 - **Themes** colour nine of the eleven faces, the menu and all apps. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings, Sunset, Twin console and Systems.
 - **Red at night** can be turned off in Settings. Pick another theme during the night and it stays off until the next night.
 - **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%. The charger limit does not apply to the Weather app; the 20% rule does. The short movements between screens and the fading light always run, unless you turn Motion off: then everything switches at once, and you don't see the line for holding a button or the dimmed screen before sleep.
-- **Your phone:** the watch doesn't show notifications and can't control your phone's music. You only need a phone or computer for the setup.
+- **Your phone:** StickDesk doesn't show notifications and can't control your phone's music. You only need a phone or computer for the setup.
 - **Battery life** is still being measured. The number on the Battery screen is an estimate.
-- The watch only sees **2.4 GHz** Wi-Fi.
-- Your Wi-Fi password is stored on the watch, unencrypted. Use Erase in the web flasher before you give the watch away.
-
-## Compared with the original
-
-Both versions are still being developed. If you want to control your phone's music or need another language, take [the original](https://github.com/Badwordz/StickWatch). This table was last checked on 27 December 2026.
-
-| | Original 1.2.0 | This version 1.4.0 |
-|---|---|---|
-| **Watch faces and themes** | Nine faces, eight themes | Eleven faces, nine themes |
-| **What a face shows** | Fixed | You choose the pieces on ten of the eleven faces |
-| **Settings** | On the watch, a few on the setup page | On the watch, and all of them in your browser with previews |
-| **Screen position** | Sideways | Sideways or [upright](#upright-on-your-desk), with its own layout for every face and app |
-| **Buttons** | One layout | [Two layouts](#buttons), and a shortcut to an app of your choice |
-| **Hide what you don't use** | Menu items | Menu items and watch faces |
-| **Weather** | Now, rain for the next two hours, 24 hours and five days | Now, the next hours and today's high and low, feels-like, wind and rain |
-| **TV remotes** | Google TV and infrared | Google TV, infrared and Chromecast |
-| **Extras** | Phone music and camera remote, find my phone, flashlight, spoken time | Pomodoro and dice |
-| **Languages** | Eleven | Three: English, Dutch and Polish |
+- StickDesk only sees **2.4 GHz** Wi-Fi.
+- Your Wi-Fi password is stored on StickDesk, unencrypted. Use Erase in the web flasher before you give StickDesk away.
 
 ## Builds and releases
 
@@ -295,23 +276,23 @@ One-time setup:
 1. **Actions** tab: enable workflows. GitHub turns them off on forks.
 2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
 
-### Test a branch on your watch
+### Test a branch on your StickDesk
 The [test page](https://ptyskju.github.io/StickWatch-Ptyskju-version/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:
 
 - **A branch:** open the workflow, press **Run workflow**, leave **Use workflow from** on `main` and type the branch name. When the run is done, reload the test page and press **Install this build**. There is one test build at a time. It stays until the next one, for as long as GitHub keeps the download (90 days by default).
-- **A file:** choose a `stickwatch.bin` or a full image from your computer. It goes to the watch over USB and isn't uploaded.
+- **A file:** choose a `stickdesk.bin` or a full image from your computer. It goes to StickDesk over USB and isn't uploaded.
 
 ### Flash by hand
-Each run also has a `stickwatch-firmware` download with the .bin files: `stickwatch.bin` and the three files a stick with other firmware also needs. To flash them yourself (`pip install esptool`), with the stick already running StickWatch Ptyskju version and keeping its settings:
+Each run also has a `stickdesk-firmware` download with the .bin files: `stickdesk.bin` and the three files a stick with other firmware also needs. To flash them yourself (`pip install esptool`), with the stick already running StickDesk and keeping its settings:
 
 ```
-esptool.py --chip esp32s3 write_flash 0x10000 stickwatch.bin
+esptool.py --chip esp32s3 write_flash 0x10000 stickdesk.bin
 ```
 
 On a stick with other firmware:
 
 ```
-esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 stickwatch.bin
+esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 stickdesk.bin
 ```
 
 ## Build it yourself
@@ -325,19 +306,19 @@ Arduino IDE, board **ESP32S3 Dev Module** with esp32 core 3.0.2:
 Or with arduino-cli:
 
 ```
-arduino-cli compile -b esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,FlashSize=8M,PartitionScheme=default_8MB,PSRAM=opi StickWatch
+arduino-cli compile -b esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,FlashSize=8M,PartitionScheme=default_8MB,PSRAM=opi StickDesk
 ```
 
 This gives you both TV remotes in one firmware. To leave one out, add `--build-property "compiler.cpp.extra_flags=-MMD -c -DSW_CAST=0"` (only Google TV) or the same with `-DSW_GTV=0` (only Chromecast).
 
-The web pages are in `web/`. After changing one, run `python3 tools/pack.py`, which compresses them into `StickWatch/pages.h`. Fonts and Nixie digits are stored compressed too, and unpacked into PSRAM when first drawn. The workflow also leaves out the Bluetooth role the watch doesn't use, see [firmware.yml](.github/workflows/firmware.yml).
+The web pages are in `web/`. After changing one, run `python3 tools/pack.py`, which compresses them into `StickDesk/pages.h`. Fonts and Nixie digits are stored compressed too, and unpacked into PSRAM when first drawn. The workflow also leaves out the Bluetooth role StickDesk doesn't use, see [firmware.yml](.github/workflows/firmware.yml).
 
 To see what that costs, open a serial monitor and send `k`: `wek` is how long the last wake took, `letters` the part of it spent unpacking.
 
 The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English","Polski")` and live mostly in `ui.cpp`; those of the web pages are in `web/`. Letters a language needs that the fonts lack are added with `python3 tools/glyphs.py`.
 
-The previews on the settings page are in `docs/previews/`, drawn by the watch's own code. After changing how a face or app looks, run `python3 tools/preview.py`. It needs g++, zlib, Pillow and the M5GFX library. They are only online after a push to `main`.
+The previews on the settings page are in `docs/previews/`, drawn by StickDesk's own code. After changing how a face or app looks, run `python3 tools/preview.py`. It needs g++, zlib, Pillow and the M5GFX library. They are only online after a push to `main`.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Fonts and libraries have their own licenses, see [THIRD_PARTY.md](THIRD_PARTY.md).
+MIT, see [LICENSE](LICENSE). The original StickWatch is by Badwordz. Fonts and libraries have their own licenses, see [THIRD_PARTY.md](THIRD_PARTY.md).

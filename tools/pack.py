@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compresses what the firmware stores, so it takes less flash.
 
-  python3 tools/pack.py           web/ -> StickWatch/pages.h, and any uncompressed font in fonts.h, fonts2.h or nixie.h
+  python3 tools/pack.py           web/ -> StickDesk/pages.h, and any uncompressed font in fonts.h, fonts2.h or nixie.h
   python3 tools/pack.py --check   fails if pages.h is not what is in web/, or docs/previews/ does not have a picture for every face and app
 
 Edit the pages in web/, never pages.h. Needs only Python 3.
@@ -9,7 +9,7 @@ Edit the pages in web/, never pages.h. Needs only Python 3.
 import gzip, pathlib, re, sys, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKETCH = ROOT / "StickWatch"
+SKETCH = ROOT / "StickDesk"
 PAGES = {"CSS_GZ": "style.css", "PAIR_GZ": "pair.html", "SETTINGS_GZ": "settings.html"}
 
 
@@ -54,7 +54,7 @@ def check():   # compares the contents: the compressed bytes can differ between 
     for name, f in PAGES.items():
         m = re.search(name + r"\[\] PROGMEM = \{(.*?)\}", text, re.S)
         if not m or gzip.decompress(bytes(map(int, re.findall(r"\d+", m[1])))) != (ROOT / "web" / f).read_bytes():
-            sys.exit(f"StickWatch/pages.h is out of date with web/{f}: run python3 tools/pack.py")
+            sys.exit(f"StickDesk/pages.h is out of date with web/{f}: run python3 tools/pack.py")
     print("pages.h is up to date")
 
 
@@ -69,7 +69,7 @@ def previews():   # the height of each file shows how many pictures it holds, se
                 file = folder / f"{lang}-{theme}{name}.webp"
                 head = file.read_bytes()[:25] if file.exists() else b""
                 if head[12:16] != b"VP8L" or (int.from_bytes(head[21:25], "little") >> 14 & 0x3FFF) + 1 != (faces + apps) * height:
-                    sys.exit(f"{file.relative_to(ROOT)} does not fit the watch faces and apps: raise PREV in web/settings.html and run python3 tools/preview.py")
+                    sys.exit(f"{file.relative_to(ROOT)} does not fit the clock faces and apps: raise PREV in web/settings.html and run python3 tools/preview.py")
     print("the previews are complete")
 
 

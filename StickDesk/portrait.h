@@ -121,15 +121,15 @@ static void p_track(Cv& c,const Ui& u){ char b[40]; if(!u.trackFound){ hdr(c,u,I
   R(c,0,208,PW,32,BG); Tfit(c,PC,230,u.busy?TR("zoeken…","searching…","szukam…"):TR("KEY1: zoek hem","KEY1: find it","KEY1: znajdź go"),PT,{&F20,&F18},CRED,C_); }
 static void p_remote(Cv& c,const Ui& u){ hdr(c,u,I_REMOTE,th->m[2]); char b[32]; sprintf(b,TR("Tv: %s","TV: %s","TV: %s"),u.tvName?u.tvName:""); if(u.irFlash) T(c,PX,52,TR("verstuurd","sent","wysłano"),F20,OK); else Tfit(c,PX,52,b,PT,{&F20,&F18},FG);
   for(int i=0;i<6;i++){ int x=PX+i%2*61,y=61+i/2*60; bool s=i==u.fn; uint32_t f=s?on(PNK):FG; c.fillSmoothRoundRect(x,y,58,57,7,K(c,s?PNK:BTN)); I(c,x+16,y+8,(Ico)(I_POWER+i),IC25,f); T(c,x+29,y+50,FN[i],F16,f,C_); if(i<5&&(u.learned>>i&1)) c.fillSmoothCircle(x+50,y+8,3,K(c,s?on(PNK):OK)); } }
-#if SW_GTV
+#if DESK_GTV
 static void p_gtv(Cv& c,const Ui& u){ hdr(c,u,I_GTV,th->m[2]);
   if(u.gtvState==0){ Tfit(c,PX,54,TR("Google TV koppelen","Pair Google TV","Sparuj Google TV"),PT,{&F20,&F18,&F16},PNK);
     const int y=wrap(c,PX,78,TR("Op je tv: Instellingen, Afstandsbedieningen en accessoires, Koppelen.","On your TV: Settings, Remotes & accessories, Pair accessory.","Na TV: Ustawienia, Piloty i akcesoria, Sparuj akcesorium."),gLang==LANG_NL?F16:F18,FG,PT,19);   // "Afstandsbedieningen" is in F18 te breed
-    T(c,PX,y+8,TR("Kies daar:","Then pick:","Potem wybierz:"),F18,MUT); wrap(c,PX,y+28,SW_NAME,F18,YEL,PT,19); return; }
+    T(c,PX,y+8,TR("Kies daar:","Then pick:","Potem wybierz:"),F18,MUT); wrap(c,PX,y+28,DESK_NAME,F18,YEL,PT,19); return; }
   if(u.gtvState==1){ const bool help=!u.keys||u.gtvSlow; pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),TR("met je Google TV","to your Google TV","z Twoim Google TV"),help?96:126); if(help){ T(c,PC,180,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT,C_); wrap(c,PC,202,gtvAgain(u),F18,YEL,PT,19,C_,2); } return; }
   Tfit(c,PC,52,GFN[u.gfn%12],PT,{&F20,&F18},u.gtvFlash?OK:PNK,C_); for(int i=0;i<12;i++){ int x=PX+i%3*41,y=61+i/3*45; bool s=i==u.gfn; c.fillSmoothRoundRect(x,y,37,42,6,K(c,s?PNK:BTN)); I(c,x+6,y+8,(Ico)GTV_ICO[i],IC25,s?on(PNK):FG); } }
 #endif
-#if SW_CAST
+#if DESK_CAST
 static void p_cast(Cv& c,const Ui& u){ hdr(c,u,I_CAST,th->m[2]);
   switch(u.castState){
     case CS_WIFI: pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),TR("met je wifi","to your Wi-Fi","z Twoim Wi-Fi")); return;
@@ -180,4 +180,4 @@ static void p_pair(Cv& c,const Ui& u){ hdr(c,u,I_WIFI,th->m[0]); char b[40];
   else { const bool ok=u.pairState==3; Tfit(c,PC,104,ok?TR("Verbonden","Connected","Połączono"):TR("Niet gelukt","Didn't work","Nie udało się"),PT,{&F25,&F20},ok?OK:CRED,C_); TF(c,PC,130,u.pairNet,F20,FG,PT,C_); wrap(c,PC,158,ok?TR("De tijd is gelijkgezet","The time has been set","Zegar został ustawiony"):TR("Controleer het wachtwoord en probeer het opnieuw","Check the password and try again","Sprawdź hasło i spróbuj ponownie"),F18,MUT,PT,19,C_); } }
 static void p_alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; const uint32_t bg=th->m[3],ink=on(bg); c.fillScreen(K(c,bg)); hhmm(h,m,u); I(c,32,22,I_TIMER,IC70,ink); Tfit(c,PC,124,u.alarmText?u.alarmText:"",PT,{&F25,&F20,&F18},ink,C_); sprintf(b,"%s:%s",h,m); T(c,PC,176,b,D56,ink,C_); wrap(c,PC,208,TR("Druk op een knop","Press any button","Naciśnij przycisk"),F18,ink,PT,19,C_,2); }
 static void p_msg(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); const int y=wrap(c,PC,104,u.msg1,F25,FG,PW-8,27,C_); wrap(c,PC,y+6,u.msg2,F18,MUT,PW-8,19,C_); }
-static void p_boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,PC,90,"Stick",M36,FG,C_); T(c,PC,126,"Watch",M36,FG,C_); T(c,PC,150,"Ptyskju version",F18,th->a2,C_); bar(c,17,168,101,5,u.boot,th->a2); Tfit(c,PC,200,u.msg2,PW-8,{&F18,&F16},MUT,C_); }
+static void p_boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,PC,90,"Stick",M36,FG,C_); T(c,PC,126,"Desk",M36,FG,C_); T(c,PC,150,"M5Stack StickS3",F18,th->a2,C_); bar(c,17,168,101,5,u.boot,th->a2); Tfit(c,PC,200,u.msg2,PW-8,{&F18,&F16},MUT,C_); }

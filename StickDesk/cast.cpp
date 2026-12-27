@@ -1,5 +1,5 @@
 #include "cast.h"
-#if SW_CAST
+#if DESK_CAST
 #include "radio.h"
 #include "hw.h"
 #include <Arduino.h>

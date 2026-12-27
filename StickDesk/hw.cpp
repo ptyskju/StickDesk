@@ -44,7 +44,7 @@ bool pwrHeld(){ return pwrOwn&&pwrDown&&!pwrLong; }
 void pwrAwake(bool own){ uint8_t v; pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); pwrOld=pwrSw&&pwrSw<6;
   if(!own){ rmw(0x16,0b00001100,0b00000100); pwrAsleep(false); return; }   // G1 weer een onderbreking, zoals pm1Setup
   if(!pwrOld) rmw(0x16,0b00001100,0);                    // G1 geen onderbreking: samen met een uitgeschakelde herstart laat de chip anders zijn led knipperen
-  wr(0x49,0xBB); wr(0x4A,pwrOld?0x00:0x01); if(pwrOld) wr(0x42,0); else pwrRead(v); pwrDown=pwrLong=pwrFlag=false; pwrSkip=!pwrOld; pwrT0=millis(); }   // de druk die het horloge aanzette telt niet mee
+  wr(0x49,0xBB); wr(0x4A,pwrOld?0x00:0x01); if(pwrOld) wr(0x42,0); else pwrRead(v); pwrDown=pwrLong=pwrFlag=false; pwrSkip=!pwrOld; pwrT0=millis(); }   // de druk die StickDesk aanzette telt niet mee
 const char* pwrInfo(){ static char b[64]; snprintf(b,sizeof b,"PM1 %u.%u %s cfg %02X btn %02X n %u",pwrHw,pwrSw,pwrOld?"irq":pwrFlag?"flag":"reg",rd(0x49),pwrLast,pwrN); return b; }   // voor de voettekst van de instellingenpagina
 void pwrAsleep(bool own){ wr(0x49,own?0xAA:0x2A); wr(0x4A,0x00); }
 int pwrPoll(){
@@ -105,7 +105,7 @@ void imuDump(){                                // onderzoek via USB: instellinge
 
 // ---- Infrarood ----------------------------------------------------------
 static float irDuty=0.5f; static volatile bool irCount=false; static void IRAM_ATTR irEdge();
-// Opstarten, een beweging op het scherm en versleutelen vragen de volle snelheid, soms tegelijk en vanuit verschillende taken. Pas als niemand hem meer nodig heeft gaat het horloge terug naar 80 MHz.
+// Opstarten, een beweging op het scherm en versleutelen vragen de volle snelheid, soms tegelijk en vanuit verschillende taken. Pas als niemand hem meer nodig heeft gaat StickDesk terug naar 80 MHz.
 // De bus- en radioklok blijven op beide snelheden gelijk.
 void cpuFast(uint8_t who,bool on){ static SemaphoreHandle_t m=xSemaphoreCreateMutex(); static uint8_t want=FAST_BOOT; xSemaphoreTake(m,portMAX_DELAY); const uint8_t was=want; want=on?want|who:want&~who; if(!want!=!was) setCpuFrequencyMhz(want?240:80); xSemaphoreGive(m); }
 void irPower(bool on){ static bool was=false; if(on==was&&on) return; M5.Power.setExtOutput(on); if(on) delay(120); was=on; }   // de 5V voor de led heeft tijd nodig

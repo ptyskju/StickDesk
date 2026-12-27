@@ -16,7 +16,7 @@ void     pwrAwake(bool own);               // wakker: aan/uit-knop zelf afhandel
 void     pwrAsleep(bool own);              // klik = herstart, dubbelklik = uit, 2 s = downloadstand; own: die laatste op slot
 enum { PWR_NONE, PWR_CLICK, PWR_HOLD };
 enum { PWR_HOLD_MS = 3000 };              // zo lang vasthouden = uit; staat ook in web/settings.html en de README's
-bool     pwrHeld();                        // wordt nu ingedrukt, nog geen PWR_HOLD: dan niet gaan slapen, anders gaat het horloge niet uit
+bool     pwrHeld();                        // wordt nu ingedrukt, nog geen PWR_HOLD: dan niet gaan slapen, anders gaat StickDesk niet uit
 int      pwrPoll();                        // elke lus aanroepen; altijd PWR_NONE bij fabrieksgedrag
 bool     pwrHolds();                       // false: oude chip die vasthouden niet kan melden, daar is dubbelklik = uit
 const char* pwrInfo();                     // chipversie en laatste knopstand, voor onderzoek

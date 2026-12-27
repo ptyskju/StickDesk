@@ -1,12 +1,12 @@
 #include "ui.h"
-#if SW_CAST
+#if DESK_CAST
 #include <cJSON.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 static const char NS_CONN[]="urn:x-cast:com.google.cast.tp.connection", NS_BEAT[]="urn:x-cast:com.google.cast.tp.heartbeat",
-  NS_RECV[]="urn:x-cast:com.google.cast.receiver", NS_MEDIA[]="urn:x-cast:com.google.cast.media", ME[]="sender-stickwatch", RECV[]="receiver-0";
+  NS_RECV[]="urn:x-cast:com.google.cast.receiver", NS_MEDIA[]="urn:x-cast:com.google.cast.media", ME[]="sender-stickdesk", RECV[]="receiver-0";
 static constexpr uint32_t PING_MS=5000, LOST_MS=15000, SEEK_MS=2000;
 
 // ---- Protobuf --------------------------------------------------------------

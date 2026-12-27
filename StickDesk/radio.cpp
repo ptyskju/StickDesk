@@ -12,7 +12,7 @@
 #include <Preferences.h>
 #include <NimBLEDevice.h>
 #include <mbedtls/pkcs5.h>
-#if SW_GTV
+#if DESK_GTV
 #include <NimBLEHIDDevice.h>
 #endif
 
@@ -91,7 +91,7 @@ bool chanTick(Ui& u){                                  // 150 ms per kanaal, hel
   if(++cCh>12){ cCh=0; if(cSweep<200) cSweep++; } listen(cCh+1); airUs=0; cT=micros(); return cSweep>0; }
 
 // ---- Google TV (bluetooth HID) ---------------------------------------------
-#if SW_GTV
+#if DESK_GTV
 static bool gtvOn=false; static volatile bool gUp=false,gPair=false,gNew=false; static NimBLEHIDDevice* hid; static NimBLECharacteristic* hin; static uint16_t gConn=0xFFFF;
 static uint8_t HMAP[]={0x05,0x0C,0x09,0x01,0xA1,0x01,0x85,0x01,0x15,0x00,0x26,0xFF,0x03,0x19,0x00,0x2A,0xFF,0x03,0x75,0x10,0x95,0x01,0x81,0x00,0xC0};
 class GtvCb: public NimBLEServerCallbacks {
@@ -100,9 +100,9 @@ class GtvCb: public NimBLEServerCallbacks {
   void onAuthenticationComplete(NimBLEConnInfo& i) override { if(i.isEncrypted()){ gUp=true; gPair=false; } gNew=true; } };
 static GtvCb gtvCb;
 void gtvStart(Ui& u){
-  radioOff(); NimBLEDevice::init(SW_NAME); gtvOn=true; gUp=false; gNew=true; NimBLEDevice::setPower(3); NimBLEDevice::setSecurityAuth(true,false,true); NimBLEDevice::setSecurityIOCap(BLE_HS_IO_NO_INPUT_OUTPUT); gPair=NimBLEDevice::getNumBonds()==0;
-  auto* s=NimBLEDevice::createServer(); s->setCallbacks(&gtvCb,false); s->advertiseOnDisconnect(true); hid=new NimBLEHIDDevice(s); hid->setManufacturer(SW_NAME); hid->setPnp(0x02,0x303A,0x8253,0x0100); hid->setHidInfo(0x00,0x03); hid->setReportMap(HMAP,sizeof HMAP); hin=hid->getInputReport(1); hid->setBatteryLevel(u.bat); s->start();
-  auto* a=NimBLEDevice::getAdvertising(); a->setAppearance(0x03C1); a->addServiceUUID(hid->getHidService()->getUUID()); a->enableScanResponse(true); a->setName(SW_NAME); a->start();
+  radioOff(); NimBLEDevice::init(DESK_NAME); gtvOn=true; gUp=false; gNew=true; NimBLEDevice::setPower(3); NimBLEDevice::setSecurityAuth(true,false,true); NimBLEDevice::setSecurityIOCap(BLE_HS_IO_NO_INPUT_OUTPUT); gPair=NimBLEDevice::getNumBonds()==0;
+  auto* s=NimBLEDevice::createServer(); s->setCallbacks(&gtvCb,false); s->advertiseOnDisconnect(true); hid=new NimBLEHIDDevice(s); hid->setManufacturer(DESK_NAME); hid->setPnp(0x02,0x303A,0x8253,0x0100); hid->setHidInfo(0x00,0x03); hid->setReportMap(HMAP,sizeof HMAP); hin=hid->getInputReport(1); hid->setBatteryLevel(u.bat); s->start();
+  auto* a=NimBLEDevice::getAdvertising(); a->setAppearance(0x03C1); a->addServiceUUID(hid->getHidService()->getUUID()); a->enableScanResponse(true); a->setName(DESK_NAME); a->start();
 }
 bool gtvTick(Ui& u){ uint8_t st=gUp?2:gPair?0:1; bool ch=gNew||st!=u.gtvState; gNew=false; u.gtvState=st; return ch; }
 bool gtvKey(uint8_t f){ static const uint16_t us[12]={0x30,0xE9,0xEA,0xE2,0x223,0x224,0x41,0xCD,0x44,0x42,0x43,0x45}; if(!gUp||f>11) return false; uint8_t r[2]={(uint8_t)us[f],(uint8_t)(us[f]>>8)}; bool ok=hin->notify(r,2); delay(f==0?120:35); r[0]=r[1]=0; return hin->notify(r,2)&&ok; }
@@ -167,7 +167,7 @@ struct Web:WebServer{ using WebServer::WebServer; void handleClient() override {
 static WebServer* web; static DNSServer* dns; static String netJson; static uint32_t pairT0,connT0; static int pairSt; static char wantS[33],wantP[65]; static bool cfgNew; static PairCfg pc;
 // Alle instellingen. De pagina tekent wat /set.json opsomt, dus een nieuwe instelling hoeft alleen in FLD te staan.
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
-static constexpr uint8_t FLD_FACE=255,FLD_WX=254;       // de wijzerplaat en Weer bijwerken staan niet in het instellingenmenu van het horloge
+static constexpr uint8_t FLD_FACE=255,FLD_WX=254;       // de wijzerplaat en Weer bijwerken staan niet in het instellingenmenu van StickDesk
 enum : uint8_t { G_LOOK, G_FACES, G_APPS, G_ALARM, G_KEYS, G_SCREEN, G_SYSTEM };   // de koppen op de pagina, van boven naar beneden; bij G_APPS zet de pagina de instelling onder haar app
 static const Fld FLD[]={
   {"theme",&PairCfg::theme,THEME_COUNT,SET_THEME,G_LOOK,false}, {"font",&PairCfg::font,0,SET_FONT,G_LOOK,false}, {"bg",&PairCfg::bg,BG_COUNT,SET_BG,G_LOOK,false}, {"motion",&PairCfg::motion,3,SET_MOTION,G_LOOK,false}, {"nred",&PairCfg::nred,2,SET_NRED,G_LOOK,true},
@@ -178,7 +178,7 @@ static const Fld FLD[]={
   {"light",&PairCfg::light,4,SET_LIGHT,G_SCREEN,false}, {"off",&PairCfg::off,3,SET_OFF,G_SCREEN,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,G_SCREEN,false}, {"night",&PairCfg::night,2,SET_NIGHT,G_SCREEN,true}, {"rot",&PairCfg::rot,4,SET_ROT,G_SCREEN,false},
   {"lang",&PairCfg::lang,LANG_COUNT,SET_LANG,G_SYSTEM,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,G_SYSTEM,false}, {"sync",&PairCfg::sync,2,SET_SYNC,G_SYSTEM,true} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
-static const char* fldName(const Fld& f){ return f.set==FLD_FACE?TR("Wijzerplaat","Watch face","Tarcza"):f.set==FLD_WX?TR("Weer bijwerken","Update weather","Aktualizacja pogody"):setName(f.set); }
+static const char* fldName(const Fld& f){ return f.set==FLD_FACE?TR("Wijzerplaat","Clock face","Tarcza"):f.set==FLD_WX?TR("Weer bijwerken","Update weather","Aktualizacja pogody"):setName(f.set); }
 static const char* fldOpt(const Fld& f,int v){ static const char* const E[LANG_COUNT][WX_EVERY]={{"when opened","every 15 min","every 30 min","every hour","every 3 hours"},{"bij openen","elke 15 min","elke 30 min","elk uur","elke 3 uur"},{"po otwarciu","co 15 min","co 30 min","co godzinę","co 3 godziny"}}; return f.set==FLD_WX?E[gLang][v%WX_EVERY]:f.set==FLD_FACE?faceName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
 static void jstr(String& o,const char* s){ o+='"'; for(;*s;s++){ uint8_t c=*s; if(c=='"'||c=='\\'){ o+='\\'; o+=(char)c; } else if(c<0x20){ char b[8]; sprintf(b,"\\u%04x",c); o+=b; } else o+=(char)c; } o+='"'; }
 static bool ownLang,ownClock;                              // zelf gekozen op de instellingenpagina
@@ -200,7 +200,7 @@ static bool slots(const char* key,int f,PairCfg& c){       // s5=6,1,12,11,2,0: 
   const String s=web->arg(key); const char* p=s.c_str(); if(s.length()>3*SLOTS) return false; for(int i=0;i<SLOTS;i++){ if(!isdigit((uint8_t)*p)) return false; int v=0; while(isdigit((uint8_t)*p)) if((v=v*10+*p++-'0')>99) return false; if(v>=P_COUNT||!pieceFits(v,SLOT[f][i].kind)) return false; c.slot[f][i]=v; if(*p++!=(i<SLOTS-1?',':0)) return false; } return true; }
 static void sendFace(){ long f; size_t n=0; const uint8_t* b=num("f",0,FACE_COUNT-1,f)&&facePic?facePic(f,n):nullptr; pairT0=millis(); if(!b){ web->send(404,"text/plain","error"); return; } web->sendHeader("Cache-Control","no-store"); web->send_P(200,"image/bmp",(const char*)b,n); }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(8192); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"own\":"; o+=pc.locSet==LOC_OWN?1:0; o+=",\"place\":"; jstr(o,pc.place); o+=",\"rows\":["; bool first=true;
+  pairT0=millis(); String o; o.reserve(8192); o="{\"v\":\"" DESK_VERSION; o+=DESK_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"own\":"; o+=pc.locSet==LOC_OWN?1:0; o+=",\"place\":"; jstr(o,pc.place); o+=",\"rows\":["; bool first=true;
   for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,fldName(f)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
   char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,(unsigned)pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+=']'; jslots(o); o+='}';
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
@@ -235,10 +235,10 @@ bool homeTick(char* ip,PairCfg& c,bool& ch){
   if(WiFi.status()==WL_CONNECTED){ lostT=t; strlcpy(ip,WiFi.localIP().toString().c_str(),16); } return t-lostT<15000&&t-pairT0<300000; }
 void pairStart(Ui& u,const PairCfg& c){
   pc=c; cfgNew=false; ownLang=ownClock=false; radioOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); int n=WiFi.scanNetworks(false,false,false,200); netJson="["; int put=0; for(int i=0;i<n&&put<15;i++){ String s=WiFi.SSID(i); if(!s.length()) continue; bool dup=false; for(int k=0;k<i;k++) if(WiFi.SSID(k)==s) dup=true; if(dup) continue; if(put++) netJson+=','; netJson+="{\"s\":"; jstr(netJson,s.c_str()); netJson+=",\"r\":"+String(WiFi.RSSI(i))+",\"o\":"+(WiFi.encryptionType(i)==WIFI_AUTH_OPEN?"1":"0")+"}"; } netJson+="]"; WiFi.scanDelete();
-  uint8_t mac[6]; esp_read_mac(mac,ESP_MAC_WIFI_STA); sprintf(u.apSsid,"StickWatch-%02X%02X",mac[4],mac[5]); static const char A[]="abcdefghjkmnpqrstuvwxyz23456789"; for(int i=0;i<10;i++) u.apPass[i]=A[esp_random()%31]; u.apPass[10]=0; sprintf(u.qr,"WIFI:T:WPA;S:%s;P:%s;;",u.apSsid,u.apPass);
+  uint8_t mac[6]; esp_read_mac(mac,ESP_MAC_WIFI_STA); sprintf(u.apSsid,"StickDesk-%02X%02X",mac[4],mac[5]); static const char A[]="abcdefghjkmnpqrstuvwxyz23456789"; for(int i=0;i<10;i++) u.apPass[i]=A[esp_random()%31]; u.apPass[10]=0; sprintf(u.qr,"WIFI:T:WPA;S:%s;P:%s;;",u.apSsid,u.apPass);
   WiFi.mode(WIFI_AP_STA); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100); dns=new DNSServer; dns->start(53,"*",WiFi.softAPIP()); web=new Web(80);
   web->on("/",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",PAIR_GZ,sizeof PAIR_GZ); });
-  web->on("/info",HTTP_GET,[]{ web->send(200,"application/json","{\"nets\":"+netJson+",\"la\":"+String(pc.lang)+",\"set\":"+String(pc.locSet)+",\"v\":\"" SW_VERSION "\"}"); });
+  web->on("/info",HTTP_GET,[]{ web->send(200,"application/json","{\"nets\":"+netJson+",\"la\":"+String(pc.lang)+",\"set\":"+String(pc.locSet)+",\"v\":\"" DESK_VERSION "\"}"); });
   web->on("/status",HTTP_GET,[]{ web->send(200,"text/plain",String(pairSt)); });
   web->on("/wifi",HTTP_POST,[]{ common(); String s=web->arg("s"),p=web->arg("p"); if(!s.length()||s.length()>32||p.length()>64||(p.length()&&p.length()<8)){ pairSt=4; web->send(400,"text/plain","error"); return; } strlcpy(wantS,s.c_str(),33); strlcpy(wantP,p.c_str(),65); web->send(200,"text/plain","ok"); pairSt=2; connT0=0; });
   setRoutes();

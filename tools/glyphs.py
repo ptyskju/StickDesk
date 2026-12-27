@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adds letters to the text fonts in StickWatch/fonts.h, for a language that needs more than they have.
+"""Adds letters to the text fonts in StickDesk/fonts.h, for a language that needs more than they have.
 
   python3 tools/glyphs.py FOLDER [LETTERS]    LETTERS is by default everything Polish needs
 

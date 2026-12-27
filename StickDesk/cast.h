@@ -1,7 +1,7 @@
 // Chromecast via het eigen wifi-netwerk: zoeken, verbinden en bedienen in een eigen taak, zodat het scherm doorloopt.
 #pragma once
 #include "ui.h"
-#if SW_CAST
+#if DESK_CAST
 void castStart(bool warm=false);          // warm: alvast verbinden met het vorige apparaat, en ophouden als dat niet lukt
 void castRest(bool on);                   // zuiniger verbonden blijven zolang niemand kijkt
 bool castTick(Ui& u);                     // neemt de toestand over; true als er iets te tekenen valt

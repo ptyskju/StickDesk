@@ -12,22 +12,22 @@
 enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als TX in web/settings.html en LANGS in tools/preview.py
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
-#define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.4.0"
+#define DESK_NAME "StickDesk"
+#define DESK_VERSION "1.5.0"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
-#ifndef SW_GTV
-#define SW_GTV 1
+#ifndef DESK_GTV
+#define DESK_GTV 1
 #endif
-#ifndef SW_CAST
-#define SW_CAST 1
+#ifndef DESK_CAST
+#define DESK_CAST 1
 #endif
-#define SW_BUILD (SW_GTV&&SW_CAST?"":SW_GTV?" · Google TV":SW_CAST?" · Chromecast":"")
+#define DESK_BUILD (DESK_GTV&&DESK_CAST?"":DESK_GTV?" · Google TV":DESK_CAST?" · Chromecast":"")
 
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
 enum { MENU_COUNT = 18, SET_COUNT = 24, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
-// Op het horloge staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina.
+// Op StickDesk staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina.
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
        SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT,           // scherm
        SET_NRED, SET_NIGHT, SET_SOUND, SET_ALARM,        // nacht en geluid
@@ -61,7 +61,7 @@ struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; ui
   uint8_t has; int16_t feel; uint8_t hum, wind, gust, dir, rain, turn, turnH; };   // has: bit per WXP_ waarvoor gegevens zijn; wind en gust in km/u, gust 0 = onbekend; dir: windstreek 0 t/m 7 waar de wind vandaan komt, 0 = noord; rain: kans in dit uur, %
 int wxStep(const WxNow& w, int page);                    // het volgende scherm waarvoor er gegevens zijn
 
-// Stukjes voor de vakken van een wijzerplaat. De volgorde ligt vast: ze staan zo in het geheugen van het horloge.
+// Stukjes voor de vakken van een wijzerplaat. De volgorde ligt vast: ze staan zo in het geheugen van StickDesk.
 enum Piece : uint8_t { P_NONE, P_STEPS, P_BAT, P_DAY, P_SEC, P_SUN, P_TEMP, P_DATE, P_WDAY, P_DM, P_MON, P_ALARM, P_HILO, P_LEFT, P_WEEK, P_FEEL, P_WIND, P_RAIN, P_DOG, P_COUNT };
 enum : uint8_t { PG_NONE, PG_TIME, PG_WX, PG_APPS, PG_BAT };   // waar een stukje zijn waarde vandaan haalt; de instellingenpagina zet ze zo bij elkaar: leeg, tijd en datum, weer en zon, apps, accu
 enum : uint8_t { K_TEXT, K_GAUGE, K_SMALL, K_DOG };      // vak: alles behalve de hond, alleen iets met een meter, alleen korte waarden, of alles en hoog genoeg voor de hond
@@ -115,8 +115,8 @@ struct Ui {
 typedef lgfx::LGFX_Sprite Cv;
 enum { THEME_COUNT = 9, THEME_RED = 6 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
 const char* themeName(int i); const char* fontName(int i); int fontCount(); const char* faceName(int i);
-const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op het horloge en op de webpagina
-enum { MENU_GTV = 5, MENU_CAST = 6, MENU_WEATHER = 10, MENU_MISSING = (SW_GTV ? 0 : 1 << MENU_GTV) | (SW_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
+const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op StickDesk en op de webpagina
+enum { MENU_GTV = 5, MENU_CAST = 6, MENU_WEATHER = 10, MENU_MISSING = (DESK_GTV ? 0 : 1 << MENU_GTV) | (DESK_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
 int menuStep(uint32_t hide, int from, int dir);   // volgend (1) of vorig (-1) zichtbaar menu-item
 enum { FACE_ALL = (1 << FACE_COUNT) - 1 };         // alle wijzerplaten verborgen: mag niet
 int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerplaat; from als er geen andere is

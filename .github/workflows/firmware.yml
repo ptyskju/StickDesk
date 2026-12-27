@@ -49,8 +49,8 @@ jobs:
 
       - name: Compile
         run: |
-          flags="-MMD -c -DCONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED"   # -MMD -c is what the ESP32 core has here itself; the watch never uses the Bluetooth central role
-          arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build" --build-property "compiler.cpp.extra_flags=$flags" --build-property "compiler.c.extra_flags=$flags" StickWatch
+          flags="-MMD -c -DCONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED"   # -MMD -c is what the ESP32 core has here itself; StickDesk never uses the Bluetooth central role
+          arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build" --build-property "compiler.cpp.extra_flags=$flags" --build-property "compiler.c.extra_flags=$flags" StickDesk
 
       - name: Collect the firmware
         env:
@@ -58,9 +58,9 @@ jobs:
           OUT: ${{ runner.temp }}/firmware
         run: |
           mkdir "$OUT"
-          cp "$BUILD/StickWatch.ino.bin" "$OUT/stickwatch.bin"
-          cp "$BUILD/StickWatch.ino.bootloader.bin" "$OUT/bootloader.bin"
-          cp "$BUILD/StickWatch.ino.partitions.bin" "$OUT/partitions.bin"
+          cp "$BUILD/StickDesk.ino.bin" "$OUT/stickdesk.bin"
+          cp "$BUILD/StickDesk.ino.bootloader.bin" "$OUT/bootloader.bin"
+          cp "$BUILD/StickDesk.ino.partitions.bin" "$OUT/partitions.bin"
           cp "$(arduino-cli config get directories.data)/packages/esp32/hardware/esp32/$CORE/tools/partitions/boot_app0.bin" "$OUT/"
 
       - name: Describe the test build
@@ -72,9 +72,9 @@ jobs:
           python3 - <<'PY'
           import datetime, json, os, pathlib, re, subprocess
           sha = subprocess.check_output(["git", "rev-parse", "--short=7", "HEAD"], text=True).strip()
-          version = re.search(r'^#define SW_VERSION "(.*)"', pathlib.Path("StickWatch/ui.h").read_text(), re.M)[1]
+          version = re.search(r'^#define DESK_VERSION "(.*)"', pathlib.Path("StickDesk/ui.h").read_text(), re.M)[1]
           m = json.loads(pathlib.Path("docs/manifest.json").read_text())
-          m["name"], m["version"] = "StickWatch test", f"{version}+{sha}"
+          m["name"], m["version"] = "StickDesk test", f"{version}+{sha}"
           m["test"] = {"branch": os.environ["BRANCH"], "built": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
           for part in m["builds"][0]["parts"]:
               part["path"] = part["path"].removeprefix("firmware/")
@@ -84,7 +84,7 @@ jobs:
       - name: Keep the firmware as a download
         uses: actions/upload-artifact@v7
         with:
-          name: stickwatch-${{ matrix.build }}
+          name: stickdesk-${{ matrix.build }}
           path: ${{ runner.temp }}/firmware/
 
   # GitHub Pages replaces the whole site each time, so every run puts both the install page and the test page on it.
@@ -107,7 +107,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: stickwatch-firmware
+          name: stickdesk-firmware
           path: ${{ runner.temp }}/firmware
 
       - name: Assemble the install page
@@ -116,14 +116,14 @@ jobs:
         run: |
           cp -r docs "$SITE"
           cp "$RUNNER_TEMP"/firmware/*.bin "$SITE/firmware/"   # replaces the old build in the repository
-          version="$(sed -n 's/^#define SW_VERSION "\(.*\)"/\1/p' StickWatch/ui.h)+${GITHUB_SHA::7}"
+          version="$(sed -n 's/^#define DESK_VERSION "\(.*\)"/\1/p' StickDesk/ui.h)+${GITHUB_SHA::7}"
           sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$version\"/" "$SITE/manifest.json"
 
       - name: Add the new test build
         if: inputs.branch
         uses: actions/download-artifact@v8
         with:
-          name: stickwatch-test
+          name: stickdesk-test
           path: ${{ runner.temp }}/site/test/build
 
       - name: Keep the last test build
@@ -133,7 +133,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SITE: ${{ runner.temp }}/site
         run: |
-          id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=stickwatch-test&per_page=100" --jq '[.artifacts[] | select(.expired | not)] | max_by(.created_at) | .id // empty')"
+          id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=stickdesk-test&per_page=100" --jq '[.artifacts[] | select(.expired | not)] | max_by(.created_at) | .id // empty')"
           [ -n "$id" ] || { echo "No test build"; exit 0; }
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/test.zip"
           unzip -tq "$RUNNER_TEMP/test.zip"

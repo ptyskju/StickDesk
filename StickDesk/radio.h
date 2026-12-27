@@ -18,8 +18,8 @@ bool guardTick(Ui& u);                    // elke lus aanroepen; true als er een
 // kanaalmeter: meet live hoeveel zendtijd er op elk kanaal gebruikt wordt
 void chanStart();
 bool chanTick(Ui& u);
-// Google TV: het horloge is een gewone bluetooth-afstandsbediening
-#if SW_GTV
+// Google TV: StickDesk is een gewone bluetooth-afstandsbediening
+#if DESK_GTV
 void gtvStart(Ui& u);
 bool gtvTick(Ui& u);                      // true als de toestand verandert
 bool gtvKey(uint8_t fn);
