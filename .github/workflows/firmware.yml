@@ -4,13 +4,18 @@ on:
   push:
     branches: [main]   # a merged pull request is a push to main
   workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to put on the test page. Leave empty to only publish main again.
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
   group: firmware-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false   # a test build waits for a release, it never stops one
 
 env:
   CORE: 3.0.2
@@ -18,10 +23,17 @@ env:
   ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
 
 jobs:
+  # Compiles main and, on request, a branch for the test page. The branch's code runs here, without rights to publish.
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        build: ${{ fromJSON(inputs.branch && '["firmware", "test"]' || '["firmware"]') }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.build == 'test' && format('refs/heads/{0}', inputs.branch) || github.sha }}
+          persist-credentials: false
 
       - uses: arduino/setup-arduino-cli@v2
 
@@ -40,40 +52,96 @@ jobs:
           flags="-MMD -c -DCONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED"   # -MMD -c is what the ESP32 core has here itself; the watch never uses the Bluetooth central role
           arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build" --build-property "compiler.cpp.extra_flags=$flags" --build-property "compiler.c.extra_flags=$flags" StickWatch
 
-      - name: Assemble the install page
+      - name: Collect the firmware
         env:
           BUILD: ${{ runner.temp }}/build
-          SITE: ${{ runner.temp }}/site
+          OUT: ${{ runner.temp }}/firmware
         run: |
-          cp -r docs "$SITE"
-          cp "$BUILD/StickWatch.ino.bin" "$SITE/firmware/stickwatch.bin"   # replaces the old build in the repository
-          cp "$BUILD/StickWatch.ino.bootloader.bin" "$SITE/firmware/bootloader.bin"
-          cp "$BUILD/StickWatch.ino.partitions.bin" "$SITE/firmware/partitions.bin"
-          cp "$(arduino-cli config get directories.data)/packages/esp32/hardware/esp32/$CORE/tools/partitions/boot_app0.bin" "$SITE/firmware/"
-          version="$(sed -n 's/^#define SW_VERSION "\(.*\)"/\1/p' StickWatch/ui.h)+${GITHUB_SHA::7}"
-          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$version\"/" "$SITE/manifest.json"
+          mkdir "$OUT"
+          cp "$BUILD/StickWatch.ino.bin" "$OUT/stickwatch.bin"
+          cp "$BUILD/StickWatch.ino.bootloader.bin" "$OUT/bootloader.bin"
+          cp "$BUILD/StickWatch.ino.partitions.bin" "$OUT/partitions.bin"
+          cp "$(arduino-cli config get directories.data)/packages/esp32/hardware/esp32/$CORE/tools/partitions/boot_app0.bin" "$OUT/"
+
+      - name: Describe the test build
+        if: matrix.build == 'test'
+        env:
+          BRANCH: ${{ inputs.branch }}
+          OUT: ${{ runner.temp }}/firmware
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, pathlib, re, subprocess
+          sha = subprocess.check_output(["git", "rev-parse", "--short=7", "HEAD"], text=True).strip()
+          version = re.search(r'^#define SW_VERSION "(.*)"', pathlib.Path("StickWatch/ui.h").read_text(), re.M)[1]
+          m = json.loads(pathlib.Path("docs/manifest.json").read_text())
+          m["name"], m["version"] = "StickWatch test", f"{version}+{sha}"
+          m["test"] = {"branch": os.environ["BRANCH"], "built": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+          for part in m["builds"][0]["parts"]:
+              part["path"] = part["path"].removeprefix("firmware/")
+          pathlib.Path(os.environ["OUT"], "manifest.json").write_text(json.dumps(m, indent=2))
+          PY
 
       - name: Keep the firmware as a download
         uses: actions/upload-artifact@v7
         with:
-          name: stickwatch-firmware
-          path: ${{ runner.temp }}/site/firmware/
+          name: stickwatch-${{ matrix.build }}
+          path: ${{ runner.temp }}/firmware/
 
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: ${{ runner.temp }}/site
-
+  # GitHub Pages replaces the whole site each time, so every run puts both the install page and the test page on it.
   publish:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: stickwatch-firmware
+          path: ${{ runner.temp }}/firmware
+
+      - name: Assemble the install page
+        env:
+          SITE: ${{ runner.temp }}/site
+        run: |
+          cp -r docs "$SITE"
+          cp "$RUNNER_TEMP"/firmware/*.bin "$SITE/firmware/"   # replaces the old build in the repository
+          version="$(sed -n 's/^#define SW_VERSION "\(.*\)"/\1/p' StickWatch/ui.h)+${GITHUB_SHA::7}"
+          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$version\"/" "$SITE/manifest.json"
+
+      - name: Add the new test build
+        if: inputs.branch
+        uses: actions/download-artifact@v8
+        with:
+          name: stickwatch-test
+          path: ${{ runner.temp }}/site/test/build
+
+      - name: Keep the last test build
+        if: ${{ !inputs.branch }}
+        continue-on-error: true   # a release never waits for the test page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: ${{ runner.temp }}/site
+        run: |
+          id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=stickwatch-test&per_page=100" --jq '[.artifacts[] | select(.expired | not)] | max_by(.created_at) | .id // empty')"
+          [ -n "$id" ] || { echo "No test build"; exit 0; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/test.zip"
+          unzip -tq "$RUNNER_TEMP/test.zip"
+          unzip -q "$RUNNER_TEMP/test.zip" -d "$SITE/test/build"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
       - id: deploy
         uses: actions/deploy-pages@v5

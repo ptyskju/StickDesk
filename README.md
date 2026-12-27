@@ -50,6 +50,13 @@ One-time setup:
 1. **Actions** tab: enable workflows. GitHub turns them off on forks.
 2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
 
+### Test a branch on your watch
+The [test page](https://ptyskju.github.io/StickWatch-Ptyskju-version/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:
+
+- **A branch:** open the workflow, press **Run workflow**, leave **Use workflow from** on `main` and type the branch name. When the run is done, reload the test page and press **Install this build**. There is one test build at a time. It stays until the next one, for as long as GitHub keeps the download (90 days by default).
+- **A file:** choose a `stickwatch.bin` or a full image from your computer. It goes to the watch over USB and isn't uploaded.
+
+### Flash by hand
 Each run also has a `stickwatch-firmware` download with the .bin files: `stickwatch.bin` and the three files a stick with other firmware also needs. To flash them yourself (`pip install esptool`), with the stick already running StickWatch Ptyskju version and keeping its settings:
 
 ```
