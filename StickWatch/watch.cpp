@@ -58,6 +58,8 @@ static bool redNow(){ bool n=u.timeOk&&(u.now.tm_hour>=23||u.now.tm_hour<7); if(
 static void turn(){ static uint8_t* px=(uint8_t*)heap_caps_malloc(240*135*2+4,MALLOC_CAP_DMA); M5.Display.setRotation((cfg.rot+1)&3); canvas.setBuffer(px,M5.Display.width(),M5.Display.height(),16); }
 static void look(){ u.theme=redNow()?THEME_RED:cfg.theme; u.font=cfg.font; u.bg=cfg.bg; }
 static bool moving(){ return cfg.motion&&(onUsb||(u.bat>=20&&(cfg.motion==1||scr==S_WEATHER))); }   // het weer beweegt ook met "aan de lader" op de accu, maar niets onder 20%
+static uint32_t animMs(){ return (uint32_t)(nowMs()%3600000LL)+1; }   // de tijd voor de animaties
+static int faceMs(){ return moving()?uiAnimated(u,cfg.rot&1):0; }   // ms per beeld van de wijzerplaat, 0 = staat stil
 static void nextTheme(){ if(redNow()) redPause=true; else cfg.theme=(cfg.theme+1)%THEME_COUNT; }
 static bool nightNow(){ time_t t=time(nullptr); tm l; localtime_r(&t,&l); return cfg.night&&(l.tm_hour>=23||l.tm_hour<7); }
 
@@ -390,7 +392,7 @@ static void tick(){
     case S_PAIR: { PairCfg c=pairCfg(); bool ch=false; uint8_t old=u.pairState; bool more=pairTick(u,c,ch); if(ch) pairApply(c); if(u.pairState==3&&old!=3){ rt.lastSync=nowMs(); beep(2000,80); } if(old!=u.pairState||h) dirty=true; if(!more) go(S_FACE); } break;
     case S_ALARM: if(t-beepT>1000){ beepT=t; if(cfg.sound){ spk(); M5.Speaker.tone(2200,120); delay(170); M5.Speaker.tone(2700,160); } dirty=true; } if(t-scrT0>60000) go(alarmBack); break;
     case S_WEATHER: wxUi(); if(u.wxMark>WXM_BUSY&&t-wxMarkT>=2000){ u.wxMark=WXM_NONE; dirty=true; } if(moving()&&u.wxState==WXS_OK&&(!u.wxPage||u.wxMark)&&t-lastDraw>=80) dirty=true; if(t-lastDraw>=1000) dirty=true; break;
-    case S_FACE: if(moving()&&uiAnimated(u)&&t-lastDraw>=80) dirty=true; [[fallthrough]];
+    case S_FACE: if(const int f=faceMs()) if(animMs()/f!=u.ms/f) dirty=true; [[fallthrough]];
     default: if(t-lastDraw>=1000||(scr==S_FACE&&u.now.tm_sec!=(int)(nowS()%60))) dirty=true; break; }
 }
 static void webTick(){ if(webSt!=WEB_ON) return; PairCfg c=pairCfg(); bool ch=false; bool more=homeTick(webIp,c,ch); if(ch) pairApply(c); if(!more){ webStop(); setVals(); lastTouch=millis(); dirty=true; } }
@@ -460,9 +462,9 @@ void loop(){
   usbCmd(); refresh(); if(scr!=S_ALARM&&u.memoState!=1) checkDue(); webTick(); tick();
   if(scr!=S_WEATHER) u.wxMark=WXM_NONE;
   if(wxTick()){ dirty=true; if(scr==S_WEATHER){ wxUi(); lastTouch=t; } } else if(onUsb&&!anim&&!todo&&!wxRun&&!castOn&&webSt!=WEB_ON&&(scr==S_FACE||scr==S_WEATHER||scr==S_POMO)&&wxAuto()&&nowS()>=wxNext) wxBegin(false);   // aan de lader slaapt het horloge niet
-  if(t-awake>=5000){ account((t-awake)/1000.f,(dark?28:28+LIGHT[cfg.light]*0.09f)+(moving()&&(scr==S_FACE?uiAnimated(u):scr==S_WEATHER&&u.wxState==WXS_OK&&!u.wxPage)?8:0),rt.mScreen); awake=t; }
+  if(t-awake>=5000){ account((t-awake)/1000.f,(dark?28:28+LIGHT[cfg.light]*0.09f)+(scr==S_FACE?(faceMs()?640.f/faceMs():0):moving()&&scr==S_WEATHER&&u.wxState==WXS_OK&&!u.wxPage?8:0),rt.mScreen); awake=t; }
   if(dark&&anim){ anim=false; cpuFast(FAST_DRAW,false); } const float hold=anim?0:holding(); static bool line=false; if(line&&!hold) dirty=true;
-  if((dirty||anim)&&!dark){ const uint32_t n=millis(); const bool was=anim; static uint32_t lag=0; if(was||n-lastTouch<100) cpuFast(FAST_DRAW,true); dirty=false; lastDraw=n; u.ms=moving()?(uint32_t)(nowMs()%3600000LL)+1:0;
+  if((dirty||anim)&&!dark){ const uint32_t n=millis(); const bool was=anim; static uint32_t lag=0; if(was||n-lastTouch<100) cpuFast(FAST_DRAW,true); dirty=false; lastDraw=n; u.ms=moving()?animMs():0;
     if(scr==S_FACE&&wxFace()) wxUi(); anim=uiShow(canvas,shown(),u,n-lag,cfg.motion); if(hold&&!anim) uiHold(canvas,shown(),u,hold); const uint32_t d=millis(); canvas.pushSprite(0,0); const uint32_t e=millis(); drawMs=d-n; pushMs=e-d; frames++;   // kost bijna niets, dus ook op de accu; niet als Beweging uit staat
     if(anim&&!was){ if(e-n>16) lag+=e-n-16; moved={}; } else if(was){ moved.n++; moved.ms+=e-n; if(e-n>moved.max) moved.max=e-n; } if(!anim) cpuFast(FAST_DRAW,false); }   // het eerste beeld kost meer: beide schermen tekenen. Die tijd telt niet mee voor de beweging
   else if(hold&&!dark){ const int y=uiHold(canvas,shown(),u,hold); M5.Display.setClipRect(0,y,M5.Display.width(),3); canvas.pushSprite(0,0); M5.Display.clearClipRect(); }

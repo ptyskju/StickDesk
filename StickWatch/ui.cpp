@@ -141,7 +141,8 @@ static uint32_t batCol(const Ui& u,uint32_t n){ return th==&THEMES[THEME_RED]?n:
 
 const char* bgName(int i){ static const char* const n[LANG_COUNT][BG_COUNT]={{"Off","Stars","Waves","Snow","Code rain","Aurora"},{"Uit","Sterren","Golven","Sneeuw","Coderegen","Noorderlicht"},{"Brak","Gwiazdy","Fale","Śnieg","Deszcz kodu","Zorza"}}; return n[gLang][i%BG_COUNT]; }
 static bool bgFace(uint8_t f){ return f==FACE_TOEREN||f==FACE_DIGI||f==FACE_RINGEN||f==FACE_WOORD; }
-bool uiAnimated(const Ui& u){ return u.face==FACE_HORIZON||u.face==FACE_RETRO||(u.bg&&bgFace(u.face)); }
+int uiAnimated(const Ui& u,bool tall){ if(u.face==FACE_HORIZON||u.face==FACE_RETRO||(u.bg&&bgFace(u.face))) return 80;
+  if(u.wxState==WXS_OK) for(int i=0;i<SLOTS;i++){ const Slot& s=SLOT[u.face][i]; if((tall?s.tall:s.land).w&&u.slot[u.face][i]==P_DOG) return DOG_STEP; } return 0; }   // de hond alleen heeft maar twee standen: vaker tekenen kost voor niets stroom
 static uint32_t rnd(uint32_t x){ x^=x>>15; x*=0x2C1B3C6Du; x^=x>>12; x*=0x297A2D39u; return x^(x>>15); }
 // Bewegende achtergrond in de kleuren van het thema. Alles volgt uit u.ms, er wordt niets onthouden.
 static void backdrop(Cv& c,const Ui& u){
@@ -159,26 +160,27 @@ static int sunNext(const Ui& u,const char*& name){ int l=u.now.tm_hour*60+u.now.
 
 // ---- Vakken en stukjes ------------------------------------------------------
 const Slot SLOT[FACE_COUNT][SLOTS]={
- /* Toeren */ {{K_GAUGE,P_SEC,{4,10,120,118},{5,4,125,118}},{K_TEXT,P_DATE,{134,59,103,26},{6,168,123,26}},{K_TEXT,P_BAT,{132,82,105,25},{4,190,127,23}},{K_TEXT,P_STEPS,{132,107,105,25},{4,214,127,24}}},
- /* Blok */ {{K_TEXT,P_DATE,{4,108,112,25},{4,94,127,24}},{K_TEXT,P_BAT,{124,108,112,25},{4,214,127,24}}},
- /* Analoog */ {{K_TEXT,P_WDAY,{26,56,72,24},{20,172,95,23}},{K_TEXT,P_MON,{142,56,72,24},{20,40,95,23}},{K_TEXT,P_NONE,{84,90,72,20},{20,196,95,20}}},
+ /* Toeren */ {{K_GAUGE,P_SEC,{4,10,120,118},{5,4,125,118}},{K_DOG,P_DATE,{134,59,103,26},{6,168,123,26}},{K_TEXT,P_BAT,{132,82,105,25},{4,190,127,23}},{K_TEXT,P_STEPS,{132,107,105,25},{4,214,127,24}}},
+ /* Blok */ {{K_DOG,P_DATE,{4,108,112,25},{4,94,127,24}},{K_DOG,P_BAT,{124,108,112,25},{4,214,127,24}}},
+ /* Analoog */ {{K_DOG,P_WDAY,{26,56,72,24},{20,172,95,23}},{K_DOG,P_MON,{142,56,72,24},{20,40,95,23}},{K_TEXT,P_NONE,{84,90,72,20},{20,196,95,20}}},
  /* Nixie */ {},
- /* Horizon */ {{K_TEXT,P_DATE,{4,64,130,24},{4,59,80,22}},{K_TEXT,P_SUN,{4,113,130,21},{4,214,127,24}},{K_TEXT,P_BAT,{142,113,94,21},{84,59,48,22}}},
- /* Digitaal */ {{K_TEXT,P_DM,{162,4,74,24},{4,30,76,22}},{K_GAUGE,P_SEC,{5,103,230,11},{4,207,127,10}},{K_TEXT,P_STEPS,{4,115,70,19},{3,218,66,20}},{K_TEXT,P_SUN,{76,115,110,19},{70,218,62,20}},{K_TEXT,P_BAT,{187,115,49,19},{79,30,53,22}}},
- /* Ringen */ {{K_GAUGE,P_STEPS,{130,76,107,19},{4,187,127,17}},{K_GAUGE,P_DAY,{130,95,107,19},{4,204,127,17}},{K_GAUGE,P_BAT,{130,114,107,19},{4,221,127,17}},{K_TEXT,P_DATE,{132,53,105,22},{4,167,127,20}}},
- /* Zonsondergang */ {{K_TEXT,P_DATE,{0,112,118,23},{0,215,86,25}},{K_TEXT,P_BAT,{122,112,118,23},{87,215,48,25}}},
- /* Woorden */ {{K_TEXT,P_DATE,{6,112,112,22},{4,215,78,23}},{K_TEXT,P_BAT,{122,112,114,22},{79,215,53,23}}},
- /* Dubbele console */ {{K_TEXT,P_STEPS,{52,84,62,50},{35,175,99,21}},{K_TEXT,P_SUN,{115,84,62,50},{35,197,99,21}},{K_TEXT,P_ALARM,{178,84,62,50},{35,219,99,21}},{K_SMALL,P_SEC,{0,86,42,24},{0,140,34,26}},{K_SMALL,P_BAT,{0,111,42,24},{0,0,34,29}}},
- /* Systemen */ {{K_GAUGE,P_STEPS,{99,0,141,25},{0,120,135,29}},{K_GAUGE,P_BAT,{99,27,141,26},{0,150,135,29}},{K_GAUGE,P_DAY,{99,55,141,26},{0,180,135,29}},{K_GAUGE,P_SEC,{99,83,141,26},{0,210,135,29}},{K_TEXT,P_DATE,{99,112,141,23},{0,0,0,0}},{K_TEXT,P_SUN,{0,0,0,0},{84,73,51,36}}},
+ /* Horizon */ {{K_TEXT,P_DATE,{4,64,130,24},{4,59,80,22}},{K_DOG,P_SUN,{4,113,130,21},{4,214,127,24}},{K_TEXT,P_BAT,{142,113,94,21},{84,59,48,22}}},
+ /* Digitaal */ {{K_DOG,P_DM,{162,4,74,24},{4,30,76,22}},{K_GAUGE,P_SEC,{5,103,230,11},{4,207,127,10}},{K_TEXT,P_STEPS,{4,115,70,19},{3,218,66,20}},{K_TEXT,P_SUN,{76,115,110,19},{70,218,62,20}},{K_TEXT,P_BAT,{187,115,49,19},{79,30,53,22}}},
+ /* Ringen */ {{K_GAUGE,P_STEPS,{130,76,107,19},{4,187,127,17}},{K_GAUGE,P_DAY,{130,95,107,19},{4,204,127,17}},{K_GAUGE,P_BAT,{130,114,107,19},{4,221,127,17}},{K_DOG,P_DATE,{132,53,105,22},{4,167,127,20}}},
+ /* Zonsondergang */ {{K_DOG,P_DATE,{0,112,118,23},{0,215,86,25}},{K_DOG,P_BAT,{122,112,118,23},{87,215,48,25}}},
+ /* Woorden */ {{K_DOG,P_DATE,{6,112,112,22},{4,215,78,23}},{K_DOG,P_BAT,{122,112,114,22},{79,215,53,23}}},
+ /* Dubbele console */ {{K_DOG,P_STEPS,{52,84,62,50},{35,175,99,21}},{K_DOG,P_SUN,{115,84,62,50},{35,197,99,21}},{K_DOG,P_ALARM,{178,84,62,50},{35,219,99,21}},{K_SMALL,P_SEC,{0,86,42,24},{0,140,34,26}},{K_SMALL,P_BAT,{0,111,42,24},{0,0,34,29}}},
+ /* Systemen */ {{K_GAUGE,P_STEPS,{99,0,141,25},{0,120,135,29}},{K_GAUGE,P_BAT,{99,27,141,26},{0,150,135,29}},{K_GAUGE,P_DAY,{99,55,141,26},{0,180,135,29}},{K_GAUGE,P_SEC,{99,83,141,26},{0,210,135,29}},{K_DOG,P_DATE,{99,112,141,23},{0,0,0,0}},{K_DOG,P_SUN,{0,0,0,0},{84,73,51,36}}},
 };
-bool pieceFits(uint8_t p,uint8_t k){ if(k==K_GAUGE) return (p>=P_STEPS&&p<=P_TEMP)||p==P_RAIN; if(k==K_SMALL) return p==P_NONE||p==P_BAT||p==P_DAY||p==P_SEC||p==P_TEMP||p==P_MON||p==P_LEFT||p==P_WEEK||p==P_FEEL||p==P_RAIN; return p<P_COUNT; }
-bool pieceWx(uint8_t p){ return p==P_TEMP||p==P_HILO||p==P_FEEL||p==P_WIND||p==P_RAIN; }
+bool pieceFits(uint8_t p,uint8_t k){ if(k==K_GAUGE) return (p>=P_STEPS&&p<=P_TEMP)||p==P_RAIN; if(k==K_SMALL) return p==P_NONE||p==P_BAT||p==P_DAY||p==P_SEC||p==P_TEMP||p==P_MON||p==P_LEFT||p==P_WEEK||p==P_FEEL||p==P_RAIN; return p<P_COUNT&&(p!=P_DOG||k==K_DOG); }
+bool pieceWx(uint8_t p){ return p==P_TEMP||p==P_HILO||p==P_FEEL||p==P_WIND||p==P_RAIN||p==P_DOG; }
 uint8_t pieceGroup(uint8_t p){ return p==P_NONE?PG_NONE:p==P_SUN||pieceWx(p)?PG_WX:p==P_STEPS||p==P_ALARM?PG_APPS:p==P_BAT||p==P_LEFT?PG_BAT:PG_TIME; }
-const char* pieceName(uint8_t p){ static const char* const N[LANG_COUNT][P_COUNT]={{"Empty","Steps","Battery","Day","Seconds","Sun","Temperature","Date","Weekday","Day and month","Month","Alarm","High and low","Battery days","Week","Feels like","Wind","Chance of rain"},{"Leeg","Stappen","Accu","Dag","Seconden","Zon","Temperatuur","Datum","Weekdag","Dag en maand","Maand","Wekker","Hoog en laag","Accudagen","Week","Voelt als","Wind","Kans op regen"},{"Puste","Kroki","Bateria","Doba","Sekundy","Słońce","Temperatura","Data","Dzień tygodnia","Dzień i miesiąc","Miesiąc","Budzik","Maks. i min.","Dni baterii","Tydzień","Odczuwalna","Wiatr","Szansa opadów"}}; return N[gLang][p%P_COUNT]; }
+const char* pieceName(uint8_t p){ static const char* const N[LANG_COUNT][P_COUNT]={{"Empty","Steps","Battery","Day","Seconds","Sun","Temperature","Date","Weekday","Day and month","Month","Alarm","High and low","Battery days","Week","Feels like","Wind","Chance of rain","Weather dog"},{"Leeg","Stappen","Accu","Dag","Seconden","Zon","Temperatuur","Datum","Weekdag","Dag en maand","Maand","Wekker","Hoog en laag","Accudagen","Week","Voelt als","Wind","Kans op regen","Weerhond"},{"Puste","Kroki","Bateria","Doba","Sekundy","Słońce","Temperatura","Data","Dzień tygodnia","Dzień i miesiąc","Miesiąc","Budzik","Maks. i min.","Dni baterii","Tydzień","Odczuwalna","Wiatr","Szansa opadów","Pies pogodowy"}}; return N[gLang][p%P_COUNT]; }
 void slotsReset(uint8_t s[FACE_COUNT][SLOTS]){ for(int f=0;f<FACE_COUNT;f++) for(int i=0;i<SLOTS;i++) s[f][i]=SLOT[f][i].def; }
 static uint8_t sl(const Ui& u,int i){ const uint8_t p=u.slot[u.face][i]; const Slot& s=SLOT[u.face][i]; return pieceFits(p,s.kind)?p:s.def; }   // een stukje dat hier niet past, wordt het standaardstukje
 static bool timerOrAlarm(char* b,const Ui& u,const char*& name);
 static void degTxt(char* b,const Ui& u,int t); static int windIn(const Ui& u,int kmh);
+static void dog(Cv& c,const Ui& u,int mid,int foot,uint32_t none);
 static bool wxHas(const Ui& u,int page){ return u.wxState==WXS_OK&&u.wx.has>>page&1; }
 struct Val { const char* name; char v[20], full[32]; float p; bool dim; };   // korte waarde, tekst die zonder naam te begrijpen is, en 0 t/m 1 voor een meter
 static Val val(const Ui& u,uint8_t p){ Val o={"","","",0,false}; const tm& n=u.now; const int l=n.tm_hour*60+n.tm_min;
@@ -193,6 +195,7 @@ static Val val(const Ui& u,uint8_t p){ Val o={"","","",0,false}; const tm& n=u.n
     case P_FEEL: o.name=TR("Voelt","Feels","Odczuw."); if(!wxHas(u,WXP_FEEL)){ strcpy(o.v,"--°"); o.dim=true; break; } degTxt(o.v,u,u.wx.feel); break;
     case P_WIND: o.name=TR("Wind","Wind","Wiatr"); if(!wxHas(u,WXP_WIND)){ strcpy(o.v,"--"); o.dim=true; break; } sprintf(o.v,"%d %s",windIn(u,u.wx.wind),setOpt(SET_WIND,u.windUnit)); break;
     case P_RAIN: { const bool sn=u.wx.c==WX_SNOW||(u.wx.c<WX_DRIZZLE&&u.wx.t<5); const bool ok=wxHas(u,WXP_RAIN); o.name=ok&&sn?TR("Sneeuw","Snow","Śnieg"):TR("Regen","Rain","Deszcz"); if(!ok){ strcpy(o.v,"--%"); o.dim=true; break; } sprintf(o.v,"%d%%",u.wx.rain); o.p=u.wx.rain/100.f; break; }   // zelfde keus tussen regen en sneeuw als in de app Weer
+    case P_DOG: o.name=TR("Hond","Dog","Pies"); break;
     case P_DATE: o.name=TR("Datum","Date","Data"); date(o.v,u); break;
     case P_WDAY: o.name=TR("Datum","Date","Data"); if(u.timeOk) sprintf(o.v,"%s %d",DAY[n.tm_wday%7],n.tm_mday); break;
     case P_DM: o.name=TR("Datum","Date","Data"); if(u.timeOk) sprintf(o.v,"%d %s",n.tm_mday,MON[n.tm_mon%12]); break;
@@ -212,9 +215,10 @@ static void pico(Cv& c,const Ui& u,uint8_t p,int x,int y,uint32_t col,uint32_t b
   else if(p==P_WIND){ static const uint8_t W3[3][3]={{2,13,13},{2,9,17},{5,5,14}}; for(auto& l:W3) seg(c,x+l[0],y-l[1],x+l[2],y-l[1],1,col); seg(c,x+13,y-13,x+14,y-15,1,col); seg(c,x+14,y-5,x+15,y-3,1,col); }
   else if(p==P_RAIN){ c.fillSmoothCircle(x+10,y-5,5,K(c,col)); c.fillTriangle(x+10,y-16,x+6,y-7,x+14,y-7,K(c,col)); }   // druppel
   else if(p==P_ALARM){ c.fillSmoothCircle(x+10,y-6,7,K(c,col)); c.fillSmoothCircle(x+10,y-6,5,K(c,back)); seg(c,x+10,y-6,x+10,y-9,.8f,col); seg(c,x+10,y-6,x+12,y-6,.8f,col); } }
-// Een stukje als losse tekst: liefst voluit, anders icoon met waarde, in het eerste lettertype dat past.
-static void tag(Cv& c,const Ui& u,uint8_t p,int x,int y,int w,std::initializer_list<Fnt*> f,uint32_t col,uint32_t back,Al a=L,uint32_t icol=0,bool words=false){
-  if(!p) return; if(p==P_BAT) col=batCol(u,col); Fnt& last=**(f.end()-1);
+// Een stukje als losse tekst: liefst voluit, anders icoon met waarde, in het eerste lettertype dat past. De hond is geen tekst: die staat met zijn poten foot punten onder de grondlijn y.
+static void tag(Cv& c,const Ui& u,uint8_t p,int x,int y,int w,std::initializer_list<Fnt*> f,uint32_t col,uint32_t back,Al a=L,uint32_t icol=0,bool words=false,int foot=6){
+  if(!p) return; if(p==P_DOG){ dog(c,u,a==L?x+17:a==R_?x-17:x,y+foot,mix(back,col,40)); return; }
+  if(p==P_BAT) col=batCol(u,col); Fnt& last=**(f.end()-1);
   if(p==P_DATE&&u.timeOk){ char q[16]; date(q,u); if(W(c,q,last)>w) p=P_WDAY; }   // te smal voor de hele datum: dan zonder maand
   Val v=val(u,p); if(!v.v[0]) return; if(p==P_WIND&&W(c,v.v,last)>w) if(char* e=strchr(v.v,' ')){ *e=0; strcpy(v.full,v.v); }   // en een storm in een smal vak zonder eenheid
   const char* s=v.full; bool ic=false;
@@ -235,7 +239,7 @@ static void toeren(Cv& c,const Ui& u){
   for(int i=0;i<=40;i++){ float v=i*1.5f,a=(-135+v*4.5f)*(float)M_PI/180; bool on=v<=s; uint32_t col=dialCol(dp,v,on); float r1=r-(i%5==0?14:9);
     seg(c,cx+sinf(a)*r1,cy-cosf(a)*r1,cx+sinf(a)*(r-1),cy-cosf(a)*(r-1),1.3f,col); }
   ringTxt(c,u,dp,(int)cx,70,121);
-  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,233,34+(ZH[zf][0]+1)/2,b,Zs(),th->fg,R_); tag(c,u,sl(u,1),233,78,99,{&F20,&F18},th->mut,th->bg,R_,0,true);
+  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,233,(sl(u,1)==P_DOG?31:34)+(ZH[zf][0]+1)/2,b,Zs(),th->fg,R_); tag(c,u,sl(u,1),233,78,99,{&F20,&F18},th->mut,th->bg,R_,0,true,3);   // de tijd maakt plaats voor de oren van de hond
   for(int i=0;i<2;i++){ const uint8_t p=sl(u,2+i); if(!p) continue; const int y=98+i*24; const Val v=val(u,p); const uint32_t vc=p==P_BAT?batCol(u,th->fg):v.dim?th->mut:th->fg,bc=p==P_BAT?vc:th->a1; if(W(c,v.name,F18)+W(c,v.v,F20)<=100||!hasIcon(p)) TF(c,136,y,v.name,F18,th->mut,100-W(c,v.v,F20)); else pico(c,u,p,134,y,th->mut,th->bg); T(c,233,y,v.v,W(c,v.v,F20)>97?F18:F20,vc,R_);
     R(c,136,y+4,97,4,track); if(pieceFits(p,K_GAUGE)) R(c,136,y+4,(int)(97*(v.p>1?1:v.p)),4,bc); }
 }
@@ -259,7 +263,7 @@ static void digi(Cv& c,const Ui& u){ backdrop(c,u); char b[32],h[4],m[4];
   tag(c,u,sl(u,2),8,130,66,{&F18,&F16},th->fg,th->bg,L,th->a2); tag(c,u,sl(u,3),134,130,108,{&F18,&F16},th->mut,th->bg,C_,th->a2,true); tag(c,u,sl(u,4),232,130,44,{&F18,&F16},th->fg,th->bg,R_,th->a2); }
 static void ringen(Cv& c,const Ui& u){ backdrop(c,u); char b[16],h[4],m[4]; const int cx=63,cy=67; float p[3]; uint32_t col[3]={th->a1,th->a2,th->m[1]}; Val v3[3]; for(int i=0;i<3;i++){ v3[i]=val(u,sl(u,i)); p[i]=v3[i].p; if(sl(u,i)==P_BAT) col[i]=batCol(u,col[i]); }
   for(int i=0;i<3;i++){ int ro=62-i*16,ri=ro-12; float v=p[i]>1?1:p[i]; c.fillArc(cx,cy,ri,ro,0,360,K(c,mix(th->bg,col[i],20))); if(v>.004f){ c.fillArc(cx,cy,ri,ro,-90,-90+360*v,K(c,col[i])); float a=v*2*(float)M_PI,rm=(ro+ri)/2.f; c.fillSmoothCircle(cx,(int)(cy-rm+.5f),6,K(c,col[i])); c.fillSmoothCircle((int)(cx+sinf(a)*rm+.5f),(int)(cy-cosf(a)*rm+.5f),6,K(c,col[i])); } }
-  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,233,28+(ZH[zf][0]+1)/2,b,Zs(),th->fg,R_); tag(c,u,sl(u,3),233,70,99,{&F18,&F16},th->mut,th->bg,R_,0,true);
+  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,233,28+(ZH[zf][0]+1)/2,b,Zs(),th->fg,R_); tag(c,u,sl(u,3),233,70,99,{&F18,&F16},th->mut,th->bg,R_,0,true,8);
   for(int i=0;i<3;i++){ int y=92+i*19; const uint8_t q=sl(u,i); const Val& v=v3[i]; c.fillSmoothCircle(134,y-6,4,K(c,col[i])); if(W(c,v.name,F18)+W(c,v.v,F18)<87) T(c,143,y,v.name,F18,th->mut); else if(hasIcon(q)) pico(c,u,q,143,y,th->mut,th->bg); T(c,233,y,v.v,F18,th->fg,R_); } }
 static void retro(Cv& c,const Ui& u){ uint32_t top=mix(th->bg,th->a1,8),low=mix(th->bg,th->a1,45); char b[16],h[4],m[4]; bool light=th==&THEMES[5];
   for(int y=0;y<92;y+=4) R(c,0,y,240,4,mix(top,low,y));
@@ -267,7 +271,7 @@ static void retro(Cv& c,const Ui& u){ uint32_t top=mix(th->bg,th->a1,8),low=mix(
   for(int y=-40;y<=40;y++){ int Y=60+y; if(Y>=92) break; if(y>2){ float q=fmodf(y+90-fmodf(t*5,9),9); if(q<(y-2)/8.f) continue; } int w=(int)sqrtf(1600-y*y); c.drawFastHLine(120-w,Y,2*w,K(c,mix(th->a2,th->a1,(y+40)*100/80))); }
   uint32_t fl=light?mix(th->bg,th->a1,14):mix(0x000000,th->bg,70),ln=th->a1; R(c,0,92,240,43,fl); R(c,0,91,240,2,ln); for(int i=0;i<9;i++){ float z=1+i-fmodf(t*1.4f,1); if(z<.5f) z=.5f; int y=(int)(92+26/z); if(y<135) c.drawFastHLine(0,y,240,K(c,mix(fl,ln,z>6?30:66-(int)(z*6)))); } for(int i=-9;i<=9;i++) c.drawLine(120+i*9,93,120+i*34,134,K(c,mix(fl,ln,60)));
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); int y=54+(ZH[zf][2]+1)/2; uint32_t sh=light?th->bg:mix(0x000000,th->bg,60); T(c,122,y+2,b,Zx(),sh,C_); T(c,119,y-1,b,Zx(),sh,C_); T(c,120,y,b,Zx(),light||th==&THEMES[THEME_RED]?th->fg:0xFFFFFF,C_);
-  for(int i=0;i<2;i++) if(const uint8_t p=sl(u,i)){ const int w=tagW(c,u,p,F20); R(c,i?224-w:0,113,w+16,22,fl); tag(c,u,p,i?232:8,130,108,{&F20},th->fg,fl,i?R_:L,th->a2); } }
+  for(int i=0;i<2;i++) if(const uint8_t p=sl(u,i)){ if(p!=P_DOG){ const int w=tagW(c,u,p,F20); R(c,i?224-w:0,113,w+16,22,fl); } tag(c,u,p,i?232:8,130,108,{&F20},th->fg,fl,i?R_:L,th->a2,false,3); } }
 // De tijd in woorden, op vijf minuten nauwkeurig. De puntjes rechts tellen de minuten ertussen.
 struct Words { const char *a,*b; char h[16]; bool za; };    // twee regels en het uur; za: in het Pools "za kwadrans piąta", dan is za het kleine woord
 static Words words(const Ui& u){ static const char* const NLH[12]={"twaalf","een","twee","drie","vier","vijf","zes","zeven","acht","negen","tien","elf"}; static const char* const ENH[12]={"twelve","one","two","three","four","five","six","seven","eight","nine","ten","eleven"};
@@ -278,9 +282,9 @@ static Words words(const Ui& u){ static const char* const NLH[12]={"twaalf","een
   else { static const char* const A[12]={"it is","five","ten","quarter","twenty","twenty-five","half","twenty-five","twenty","quarter","ten","five"}; a=A[q]; b=q==0?"":q<=6?"past":"to"; strcpy(l3,ENH[(H+(q>6?1:0))%12]); }
   if(!u.timeOk){ a=TR("geen","no","brak"); b=TR("tijd","time","godziny"); l3[0]=0; } return o; }
 static void woord(Cv& c,const Ui& u){ backdrop(c,u); const Words w=words(u); const char *a=w.a,*b=w.b,*l3=w.h; const bool za=w.za; const int rest=u.now.tm_min%5;
-  if(b[0]){ T(c,12,35,a,M36,za?th->mut:th->fg); T(c,12,69,b,M36,za?th->fg:th->mut); T(c,12,103,l3,M36,th->a1); } else { T(c,12,54,a,M36,th->mut); T(c,12,92,l3,M36,th->a1); }
+  if(b[0]){ const int y=sl(u,0)==P_DOG?28:35;   /* de staart van een j of g komt anders op de hond */ T(c,12,y,a,M36,za?th->mut:th->fg); T(c,12,y+34,b,M36,za?th->fg:th->mut); T(c,12,y+68,l3,M36,th->a1); } else { T(c,12,54,a,M36,th->mut); T(c,12,92,l3,M36,th->a1); }
   if(u.timeOk) for(int i=0;i<4;i++) c.fillSmoothCircle(226,24+i*20,5,K(c,i<rest?th->a2:mix(th->bg,th->fg,16)));
-  tag(c,u,sl(u,0),12,130,106,{&F18},th->mut,th->bg,L,0,true); tag(c,u,sl(u,1),232,130,106,{&F18},th->mut,th->bg,R_,0,true); }
+  tag(c,u,sl(u,0),12,130,106,{&F18},th->mut,th->bg,L,0,true,5); tag(c,u,sl(u,1),232,130,106,{&F18},th->mut,th->bg,R_,0,true,5); }
 // Hoekstuk voor de LCARS-platen: een kolom links met een balk bovenaan, of onderaan als onder waar is. ro en ri zijn de ronding buiten en binnen.
 static void elbow(Cv& c,int x,int y,int w,int h,int col,int balk,int ro,int ri,bool onder,uint32_t v){ int by=onder?y+h-balk:y,iy=onder?by-ri:y+balk,oy=onder?y+h-ro:y;
   R(c,x,y,col,h,v); R(c,x,by,w,balk,v); R(c,x+col,iy,ri,ri,v); R(c,x,oy,ro,ro,th->bg);
@@ -300,8 +304,8 @@ static void console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h
   elbow(c,0,85,50,24,40,16,20,8,false,th->a1); const uint8_t r0=sl(u,3),r1=sl(u,4); R(c,0,112,40,23,r1==P_BAT?batCol(u,k[3]):k[3]); R(c,53,85,60,17,k[3]); R(c,116,85,60,17,k[0]); pil(c,179,85,61,17,8,true,k[2]);
   if(u.timeOk){ T(c,35,18,DAY[u.now.tm_wday%7],F18,ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,35,65,b,D23,ink,R_); } { const Val a=val(u,r0),z=val(u,r1); T(c,35,103,small(r0,a.v).s,F18,ink,R_); T(c,r1==P_BAT&&u.bat>99?37:35,130,small(r1,z.v).s,F18,ink,R_); }
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,141,36+(ZH[zf][1]+1)/2,b,Zm(),th->fg,C_);
-  static const uint8_t px[3]={57,118,182},pv[3]={56,119,182}; const uint32_t pk[3]={k[3],k[0],k[2]};
-  for(int i=0;i<3;i++){ uint8_t p=sl(u,i); if(!p) continue; if(p==P_DATE) p=P_WDAY; const Val v=val(u,p); Tsmall(c,px[i],98,v.name,56,ink,pk[i]); Fnt& f=W(c,v.v,F25)<=(i?57:58)?F25:W(c,v.v,F20)<=58?F20:F18; const int w=W(c,v.v,f); T(c,i==2&&w>56?238-w:pv[i],127,v.v,f,v.dim?th->mut:i?th->fg:th->a2); } }
+  static const uint8_t px[3]={57,118,182},pv[3]={56,119,182},pm[3]={83,146,209}; const uint32_t pk[3]={k[3],k[0],k[2]};
+  for(int i=0;i<3;i++){ uint8_t p=sl(u,i); if(!p) continue; if(p==P_DATE) p=P_WDAY; const Val v=val(u,p); Tsmall(c,px[i],98,v.name,56,ink,pk[i]); if(p==P_DOG){ dog(c,u,pm[i],133,mix(th->bg,th->mut,60)); continue; } Fnt& f=W(c,v.v,F25)<=(i?57:58)?F25:W(c,v.v,F20)<=58?F20:F18; const int w=W(c,v.v,f); T(c,i==2&&w>56?238-w:pv[i],127,v.v,f,v.dim?th->mut:i?th->fg:th->a2); } }
 // Tekst rond cx verkleind tot z, op de achtergrond van het thema. Elke pixel is het gemiddelde van wat eronder valt; setTextSize slaat rijen over en geeft rafels.
 static void Tz(Cv& c,int cx,int y,const char* s,Fnt& f,uint32_t col,float z,uint32_t back){ enum { SW=144, SH=96, SB=88 }; static Cv g; static bool ok=false; if(!ok){ g.setColorDepth(lgfx::grayscale_8bit); g.setPsram(true); ok=g.createSprite(SW,SH); }
   if(z>=1||!ok){ c.setTextSize(z); T(c,cx,y,s,f,col,C_); c.setTextSize(1); return; }
@@ -317,9 +321,10 @@ static void digits(Cv& c,const Ui& u,int w,int h){ static const uint8_t GW[ZCOUN
 static void systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16]; const uint32_t ink=th->ia; const uint32_t* k=th->m;
   digits(c,u,91,135); R(c,91,0,6,40,k[1]); R(c,91,43,6,60,k[3]); R(c,91,106,6,29,th->a1);
   uint32_t col[4]={k[3],k[0],k[1],th->a1}; Val v4[4]; for(int i=0;i<4;i++){ v4[i]=val(u,sl(u,i)); if(sl(u,i)==P_BAT) col[i]=batCol(u,col[i]); if(strcmp(v4[i].name,"Charging")==0||W(c,v4[i].name,F16)>46) v4[i].name=pieceShort(sl(u,i)); }
-  for(int i=0;i<4;i++){ int y=i*28,on=(int)(v4[i].p*8+.5f); pil(c,101,y,50,24,12,false,col[i]); T(c,149,y+18,v4[i].name,F16,ink,R_); for(int j=0;j<8;j++) R(c,154+j*5,y,4,24,j<on?col[i]:mix(th->bg,col[i],22));
+  const int step=sl(u,4)==P_DOG?27:28;   // de hond is hoger dan de balk: de meters maken plaats voor zijn kop
+  for(int i=0;i<4;i++){ int y=i*step,on=(int)(v4[i].p*8+.5f); pil(c,101,y,50,24,12,false,col[i]); T(c,149,y+18,v4[i].name,F16,ink,R_); for(int j=0;j<8;j++) R(c,154+j*5,y,4,24,j<on?col[i]:mix(th->bg,col[i],22));
     strcpy(b,v4[i].v); T(c,238,y+19,b,W(c,b,F20)>43?F16:F20,th->fg,R_); }
-  c.fillSmoothRoundRect(101,113,139,22,11,K(c,mix(th->bg,k[1],30))); tag(c,u,sl(u,4),170,130,125,{&F18},th->fg,mix(th->bg,k[1],30),C_,0,true); }
+  c.fillSmoothRoundRect(101,113,139,22,11,K(c,mix(th->bg,k[1],30))); tag(c,u,sl(u,4),170,130,125,{&F18},th->fg,mix(th->bg,k[1],30),C_,0,true,5); }
 static const uint16_t* nixiePx(){ static uint8_t* px=nullptr; if(!px) px=unpack(nixie_z,sizeof nixie_z,nixie_n); return (const uint16_t*)px; }
 static void nixie(Cv& c,const Ui& u){
   c.fillScreen(K(c,0x120C09)); int nh=H12(u,u.now.tm_hour); int d[4]={nh/10,nh%10,u.now.tm_min/10,u.now.tm_min%10}; const int x[4]={5,59,130,184}; char b[16];
@@ -344,7 +349,7 @@ static void horizon(Cv& c,const Ui& u){ const int t=u.now.tm_hour*60+u.now.tm_mi
   c.fillTriangle(196,107,199,72,211,72,K(c,mill)); c.fillTriangle(196,107,211,72,214,107,K(c,mill)); c.fillSmoothCircle(205,71,6,K(c,mill));
   float wa=(float)M_PI/4+fmodf(u.ms/1000.f*.55f,2*(float)M_PI); for(int i=0;i<2;i++){ float a=wa+i*(float)M_PI/2,dx=cosf(a)*30,dy=sinf(a)*30; seg(c,205-dx,68-dy,205+dx,68+dy,1.4f,mill); } R(c,0,112,240,23,0x1B1730);
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,9,35+(ZH[zf][1]+1)/2,b,Zm(),0xFFFFFF); tag(c,u,sl(u,0),10,82,122,{&F20},mode==0?0x10304A:0xFFE0A0,sky[2],L,0,true);
-  if(sl(u,1)==P_SUN){ hzSun(b,u); T(c,9,130,b,F18,0xFFE0A0); } else tag(c,u,sl(u,1),9,130,124,{&F18},0xFFE0A0,0x1B1730,L,0,true); tag(c,u,sl(u,2),231,130,90,{&F20,&F18},0xFFFFFF,0x1B1730,R_,0,true);
+  if(sl(u,1)==P_SUN){ hzSun(b,u); T(c,9,130,b,F18,0xFFE0A0); } else tag(c,u,sl(u,1),9,130,124,{&F18},0xFFE0A0,0x1B1730,L,0,true,0); tag(c,u,sl(u,2),231,130,90,{&F20,&F18},0xFFFFFF,0x1B1730,R_,0,true);
 }
 static const char* const AUTH_T[LANG_COUNT][8]={{"open","WEP","WPA","WPA2","WPA2/3","WPA3","enterprise","unknown"},{"open","WEP","WPA","WPA2","WPA2/3","WPA3","bedrijf","onbekend"},{"otwarta","WEP","WPA","WPA2","WPA2/3","WPA3","firmowa","nieznana"}};
 #define AUTH AUTH_T[gLang]

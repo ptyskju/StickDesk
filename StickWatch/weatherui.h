@@ -200,15 +200,19 @@ static uint32_t pxCol(char ch){ uint32_t v; switch(ch){
   case 'o': v=0x4A2E14; break; case 'b': v=0xE9C27C; break; case 'l': v=0xF8E4B8; break; case 's': v=0xC8944E; break; case 'e': v=0xCF9548; break; case 'E': v=0xA86F30; break; case 'n': v=0x1E1410; break; case 'w': v=0xFFFFFF; break; case 'c': v=0xC8372D; break; case 'y': v=0xFFD24A; break;
   case 'G': v=0x8F979F; break; case 'H': v=0xBAC1C7; break; case 'D': v=0x69717A; break; case 'O': v=0x30353B; break; case 'Y': v=0xD9291C; break; case 'Z': v=0xF2574A; break; case 'X': v=0xA5190F; break; case 'R': v=0xF2F6F8; break; case 'K': v=0x3E0B08; break; case 'm': v=0xF4F1EA; break; default: v=0xC9D6DE; }
   if(th->one){ int l=((v>>16)*30+(v>>8&255)*59+(v&255)*11)/255; v=mix(BG,FG,l<14&&mono()?14:l); } return v; }
-static void spr(Cv& c,const Spr& s,int x,int y,int32_t one=-1){ const char* p=s.px; for(int j=0;j<s.h;j++) for(int i=0;i<s.w;){ const char ch=p[i+j*s.w]; int n=1; while(i+n<s.w&&p[i+n+j*s.w]==ch) n++; if(ch!='.') R(c,x+i*2,y+j*2,n*2,2,one>=0?(uint32_t)one:pxCol(ch)); i+=n; } }   // twee keer vergroot
-static void walk(Cv& c,int x,int gy,const Ui& u){ const bool f=u.ms/220&1; const int t=cel(u.wx.t),y=gy-54+2*f; spr(c,f?SP_WALK_B:SP_WALK_A,x,y); if(t<0) spr(c,SP_WALK_JACKET,x,y); else if(t<=5) spr(c,SP_WALK_SWEATER,x,y); }   // poten op gy
+static void spr(Cv& c,const Spr& s,int x,int y,int32_t one=-1,int z=2){ const char* p=s.px; for(int j=0;j<s.h;j++) for(int i=0;i<s.w;){ const char ch=p[i+j*s.w]; int n=1; while(i+n<s.w&&p[i+n+j*s.w]==ch) n++; if(ch!='.') R(c,x+i*z,y+j*z,n*z,z,one>=0?(uint32_t)one:pxCol(ch)); i+=n; } }   // z keer vergroot
+// De hond, aangekleed voor de temperatuur. De app Weer en de wijzerplaten tekenen hem allebei hiermee, dus hij draagt overal hetzelfde.
+static void dressed(Cv& c,int x,int y,int z,const Ui& u){ const int t=cel(u.wx.t); spr(c,u.ms/DOG_STEP&1?SP_WALK_B:SP_WALK_A,x,y,-1,z); if(t<0) spr(c,SP_WALK_JACKET,x,y,-1,z); else if(t<=5) spr(c,SP_WALK_SWEATER,x,y,-1,z); }
+static void walk(Cv& c,int x,int gy,const Ui& u){ dressed(c,x,gy-54+2*(u.ms/DOG_STEP&1),2,u); }   // poten op gy
+// Op een wijzerplaat, half zo groot: midden op mid, poten net boven foot. Zonder weer weet hij niet wat hij aan moet: dan alleen zijn omtrek, in kleur none.
+static void dog(Cv& c,const Ui& u,int mid,int foot,uint32_t none){ const int x=mid-SP_WALK_A.w/2,y=foot-SP_WALK_A.h; if(u.wxState==WXS_OK) dressed(c,x,y,1,u); else spr(c,SP_WALK_A,x,y,none,1); }
 
 // Tekstwolkje van de hond na een verzoek om nieuw weer: puntjes zolang het ophalen loopt, dan een vinkje of kruisje. x en gy als bij walk(); de punt wijst naar zijn bek, met wat lucht ertussen, en gaat met zijn stappen mee. Rechts van x is 119 pixels nodig.
 static void mark(Cv& c,int bx,int by,const Ui& u){ const uint32_t wit=mono()?FG:0xFFFFFF,ink=mono()?BG:0x101418; c.fillSmoothRoundRect(bx,by,36,25,9,K(c,wit)); const int m=bx+18,n=by+12;
   if(u.wxMark==WXM_BUSY){ const int at=u.ms?u.ms/250%3:1; for(int i=0;i<3;i++) c.fillSmoothCircle(m-9+i*9,n,i==at?4:3,K(c,i==at?ink:mix(wit,ink,45))); return; }
   const uint32_t k=th->one?ink:u.wxMark==WXM_OK?0x1C7340:0xC22733;
   if(u.wxMark==WXM_OK){ seg(c,m-7,n,m-2,n+5,1.6f,k); seg(c,m-2,n+5,m+7,n-5,1.6f,k); } else { seg(c,m-5,n-5,m+5,n+5,1.6f,k); seg(c,m+5,n-5,m-5,n+5,1.6f,k); } }
-static void say(Cv& c,int x,int gy,const Ui& u){ if(!u.wxMark) return; const int bx=x+83,by=gy-64; c.fillTriangle(bx+4,by+15,bx+16,by+22,x+77,gy-54+2*(u.ms/220&1)+20,K(c,mono()?FG:0xFFFFFF)); mark(c,bx,by,u); }
+static void say(Cv& c,int x,int gy,const Ui& u){ if(!u.wxMark) return; const int bx=x+83,by=gy-64; c.fillTriangle(bx+4,by+15,bx+16,by+22,x+77,gy-54+2*(u.ms/DOG_STEP&1)+20,K(c,mono()?FG:0xFFFFFF)); mark(c,bx,by,u); }
 
 // ---- Getallen ------------------------------------------------------------------
 static int deg(const Ui& u,int t){ return u.fahr?(int)lroundf(t*.18f+32):cel(t); }

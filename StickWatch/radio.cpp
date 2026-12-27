@@ -192,7 +192,7 @@ static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 // Wijzerplaten met vakken: per vak de soort, de plek liggend en staand, en het standaardstukje; per stukje de naam in welke soorten het past, de groep en of het weer ervoor nodig is.
 const uint8_t* (*facePic)(uint8_t face,size_t& n);
-static void jslots(String& o){ char b[64]; o+=",\"pn\":["; for(int p=0;p<P_COUNT;p++){ if(p) o+=','; jstr(o,pieceName(p)); } o+="],\"pk\":["; for(int p=0;p<P_COUNT;p++){ sprintf(b,"%s%d",p?",":"",pieceFits(p,K_TEXT)|pieceFits(p,K_GAUGE)<<1|pieceFits(p,K_SMALL)<<2); o+=b; }
+static void jslots(String& o){ char b[64]; o+=",\"pn\":["; for(int p=0;p<P_COUNT;p++){ if(p) o+=','; jstr(o,pieceName(p)); } o+="],\"pk\":["; for(int p=0;p<P_COUNT;p++){ sprintf(b,"%s%d",p?",":"",pieceFits(p,K_TEXT)|pieceFits(p,K_GAUGE)<<1|pieceFits(p,K_SMALL)<<2|pieceFits(p,K_DOG)<<3); o+=b; }
   o+="],\"pg\":["; for(int p=0;p<P_COUNT;p++){ sprintf(b,"%s%d",p?",":"",pieceGroup(p)); o+=b; } o+="],\"pw\":["; for(int p=0;p<P_COUNT;p++) o+=p?pieceWx(p)?",1":",0":"0";
   o+="],\"sl\":["; for(int f=0;f<FACE_COUNT;f++){ o+=f?",[":"["; for(int i=0;i<SLOTS;i++){ sprintf(b,"%s%d",i?",":"",pc.slot[f][i]); o+=b; } o+=']'; }
   o+="],\"zo\":["; for(int f=0;f<FACE_COUNT;f++){ o+=f?",[":"["; for(int i=0;i<SLOTS;i++){ const Slot& s=SLOT[f][i]; const Zone &l=s.land,&t=s.tall; if(!l.w&&!t.w) break; sprintf(b,"%s[%d,%d,%d,%d,%d,%d,%d,%d,%d,%d]",i?",":"",s.kind,s.def,l.x,l.y,l.w,l.h,t.x,t.y,t.w,t.h); o+=b; } o+=']'; } o+=']'; }

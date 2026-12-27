@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.4.0"
+#define SW_VERSION "1.4.1"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -62,9 +62,9 @@ struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; ui
 int wxStep(const WxNow& w, int page);                    // het volgende scherm waarvoor er gegevens zijn
 
 // Stukjes voor de vakken van een wijzerplaat. De volgorde ligt vast: ze staan zo in het geheugen van het horloge.
-enum Piece : uint8_t { P_NONE, P_STEPS, P_BAT, P_DAY, P_SEC, P_SUN, P_TEMP, P_DATE, P_WDAY, P_DM, P_MON, P_ALARM, P_HILO, P_LEFT, P_WEEK, P_FEEL, P_WIND, P_RAIN, P_COUNT };
+enum Piece : uint8_t { P_NONE, P_STEPS, P_BAT, P_DAY, P_SEC, P_SUN, P_TEMP, P_DATE, P_WDAY, P_DM, P_MON, P_ALARM, P_HILO, P_LEFT, P_WEEK, P_FEEL, P_WIND, P_RAIN, P_DOG, P_COUNT };
 enum : uint8_t { PG_NONE, PG_TIME, PG_WX, PG_APPS, PG_BAT };   // waar een stukje zijn waarde vandaan haalt; de instellingenpagina zet ze zo bij elkaar: leeg, tijd en datum, weer en zon, apps, accu
-enum : uint8_t { K_TEXT, K_GAUGE, K_SMALL };             // vak: alles, alleen iets met een meter, of alleen korte waarden
+enum : uint8_t { K_TEXT, K_GAUGE, K_SMALL, K_DOG };      // vak: alles behalve de hond, alleen iets met een meter, alleen korte waarden, of alles en hoog genoeg voor de hond
 enum { SLOTS = 6 };
 struct Zone { uint8_t x, y, w, h; };                      // w 0: dit vak bestaat niet in deze stand
 struct Slot { uint8_t kind, def; Zone land, tall; };
@@ -123,7 +123,9 @@ int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerpl
 enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
 int uiDots(Screen s, const Ui& u, int& at);  // aantal dingen waar je hier doorheen loopt en welke er staat; onder de 2 zijn er geen stippen
 enum { DOTS = 5 };                                       // zoveel stippen passen er; is er meer, dan schuiven ze door
-bool uiAnimated(const Ui& u); void uiInit();
+enum { DOG_STEP = 220 };                                 // ms per stap van de hond
+int uiAnimated(const Ui& u, bool tall);                  // beweegt er iets op deze wijzerplaat? Zo ja: ms per beeld, anders 0
+void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);               // het scherm in rust
 bool uiShow(Cv& c, Screen s, Ui& u, uint32_t t, bool on);  // hetzelfde, met de beweging erheen; true: nog onderweg, dus meteen weer aanroepen. on=false: niets beweegt
 int uiHold(Cv& c, Screen s, const Ui& u, float p);       // de lijn die volloopt terwijl je een knop vasthoudt; geeft terug vanaf welke rij hij staat
