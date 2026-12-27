@@ -55,7 +55,7 @@ kd:[[['menu, otwórz, start lub stop','dodatki, np. okrążenie lub odtworzenie 
 [['menu na zegarze, potem wybierz, przełącz, start lub stop','następna strona w Ustawieniach'],['następna tarcza, pozycja menu, ustawienie lub opcja','powrót do zegara'],['jeden ekran wstecz','3 sekundy, potem puść: wyłącza'],['jeden ekran wstecz','','wyłącza StickDesk']]]}];
 const LG=['en','nl','pl'];   // zelfde volgorde als TX en de LANG_-lijst in ui.h
 // Voorbeelden: een plaatje per taal en thema van GitHub Pages, met alle wijzerplaten en apps onder elkaar. Gemaakt door tools/preview.py; lukt laden niet, dan blijft de eigen tekening staan.
-const PREV=2,CDN='https://ptyskju.github.io/StickWatch-Ptyskju-version/previews/'+PREV+'/';
+const PREV=2,CDN='https://ptyskju.github.io/StickDesk/previews/'+PREV+'/';
 const MC='00011222223333334',UNDER={trackers:4,tv:7,fahr:10,wind:10,wx:10};   // menukleur per app; onder welke app een instelling hoort
 let D,X=TX[Math.max(0,LG.indexOf(navigator.language.slice(0,2).toLowerCase()))],tm,url='',good='';
 const R=k=>D.rows.find(r=>r.k==k),rgb=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,p)=>a.map((v,i)=>Math.round(v+(b[i]-v)*p)),css=c=>'rgb('+c+')';

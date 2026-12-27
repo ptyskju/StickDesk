@@ -7,7 +7,7 @@
 
 Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget: a clock, a weather station, a Pomodoro timer and a TV remote on one 1.14 inch screen. It works upright or on its side, and its magnetic back sticks to anything steel.
 
-**[Install it from your browser](https://ptyskju.github.io/StickWatch-Ptyskju-version/)** · [Changelog](CHANGELOG.md) · [Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
+**[Install it from your browser](https://ptyskju.github.io/StickDesk/)** · [Changelog](CHANGELOG.md) · [Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
 
 ![The eleven clock faces, upright](docs/img/faces-upright.png)
 
@@ -72,7 +72,7 @@ A new install starts upright, at 90°. An update keeps the position you had. For
 
 ## Install
 
-Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge on a computer and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
+Open **https://ptyskju.github.io/StickDesk/** in Chrome or Edge on a computer and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
@@ -272,7 +272,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 
 ## Builds and releases
 
-The [Firmware workflow](https://github.com/ptyskju/StickWatch-Ptyskju-version/actions/workflows/firmware.yml) compiles the sketch and publishes the install page above. It runs on every push to `main`, which includes merged pull requests. To run it by hand, open the workflow and press **Run workflow**. A run from another branch only builds; it doesn't publish.
+The [Firmware workflow](https://github.com/ptyskju/StickDesk/actions/workflows/firmware.yml) compiles the sketch and publishes the install page above. It runs on every push to `main`, which includes merged pull requests. To run it by hand, open the workflow and press **Run workflow**. A run from another branch only builds; it doesn't publish.
 
 One-time setup:
 
@@ -280,7 +280,7 @@ One-time setup:
 2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
 
 ### Test a branch on your StickDesk
-The [test page](https://ptyskju.github.io/StickWatch-Ptyskju-version/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:
+The [test page](https://ptyskju.github.io/StickDesk/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:
 
 - **A branch:** open the workflow, press **Run workflow**, leave **Use workflow from** on `main` and type the branch name. When the run is done, reload the test page and press **Install this build**. There is one test build at a time. It stays until the next one, for as long as GitHub keeps the download (90 days by default).
 - **A file:** choose a `stickdesk.bin` or a full image from your computer. It goes to StickDesk over USB and isn't uploaded.

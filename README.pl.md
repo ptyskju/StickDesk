@@ -16,7 +16,7 @@ Otwarte oprogramowanie, które zmienia **M5Stack StickS3** w mały gadżet na bi
 ![Ruchome tła](docs/img/motion.gif)
 
 ## Instalacja
-Otwórz **https://ptyskju.github.io/StickWatch-Ptyskju-version/** w Chrome lub Edge na komputerze i naciśnij Install. Taka aktualizacja zachowuje ustawienia, o ile nie zaznaczysz „erase device”.
+Otwórz **https://ptyskju.github.io/StickDesk/** w Chrome lub Edge na komputerze i naciśnij Install. Taka aktualizacja zachowuje ustawienia, o ile nie zaznaczysz „erase device”.
 
 Oprócz Podczerwieni w menu są dwa piloty do telewizora: **Google TV** przez Bluetooth, do Google TV i Android TV, oraz [Chromecast](#chromecast) przez Wi-Fi. Działają na zmianę: otwarcie Google TV kończy połączenie z Chromecastem.
 
