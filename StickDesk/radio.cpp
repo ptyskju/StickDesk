@@ -238,7 +238,8 @@ void pairStart(Ui& u,const PairCfg& c){
   uint8_t mac[6]; esp_read_mac(mac,ESP_MAC_WIFI_STA); sprintf(u.apSsid,"StickDesk-%02X%02X",mac[4],mac[5]); static const char A[]="abcdefghjkmnpqrstuvwxyz23456789"; for(int i=0;i<10;i++) u.apPass[i]=A[esp_random()%31]; u.apPass[10]=0; sprintf(u.qr,"WIFI:T:WPA;S:%s;P:%s;;",u.apSsid,u.apPass);
   WiFi.mode(WIFI_AP_STA); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100); dns=new DNSServer; dns->start(53,"*",WiFi.softAPIP()); web=new Web(80);
   web->on("/",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",PAIR_GZ,sizeof PAIR_GZ); });
-  web->on("/info",HTTP_GET,[]{ web->send(200,"application/json","{\"nets\":"+netJson+",\"la\":"+String(pc.lang)+",\"set\":"+String(pc.locSet)+",\"v\":\"" DESK_VERSION "\"}"); });
+  web->on("/info",HTTP_GET,[]{ String th; for(int k=0;k<3;k++){ char b[8]; sprintf(b,"%06x",(unsigned)themeWeb(pc.theme,k)); th+=b; }   // de pagina krijgt de kleuren van het gekozen thema
+    web->send(200,"application/json","{\"nets\":"+netJson+",\"th\":\""+th+"\",\"la\":"+String(pc.lang)+",\"set\":"+String(pc.locSet)+",\"v\":\"" DESK_VERSION "\"}"); });
   web->on("/status",HTTP_GET,[]{ web->send(200,"text/plain",String(pairSt)); });
   web->on("/wifi",HTTP_POST,[]{ common(); String s=web->arg("s"),p=web->arg("p"); if(!s.length()||s.length()>32||p.length()>64||(p.length()&&p.length()<8)){ pairSt=4; web->send(400,"text/plain","error"); return; } strlcpy(wantS,s.c_str(),33); strlcpy(wantP,p.c_str(),65); web->send(200,"text/plain","ok"); pairSt=2; connT0=0; });
   setRoutes();

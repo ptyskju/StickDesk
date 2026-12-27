@@ -20,7 +20,8 @@ static const Theme THEMES[THEME_COUNT]={
  {"Papier","Paper","Papier",0xF1EDE2,0x1A1C1E,0x676B6C,0xCF2E3A,0x1F5FBF,0xFFFFFF,0x1A1C1E,0xCF2E3A,0xFFFFFF,0xE4DECB,{0x9CC7EE,0xC5B6F0,0xF2AFC6,0xF0C94A,0xCFD3D2},0x1C7340,0xC22733,false,{0x1F5FBF,0x6A4BB8,0xB0305F,0xA05000,0x565B5D}},
  {"Nachtrood","Night red","Nocna czerwień",0x000000,0xFF4A3A,0x9C2A20,0xFF4A3A,0xC2362A,0x8E1D14,0x000000,0x1C0504,0xFF4A3A,0x1A0403,{0xB8352A,0xB8352A,0xB8352A,0xB8352A,0xB8352A},0xFF7868,0xC2362A,true,{0xD94033,0xD94033,0xD94033,0xD94033,0xD94033}},
  {"Zwart-wit","Mono","Czarno-biały",0x000000,0xFFFFFF,0x9B9B9B,0xFFFFFF,0xBDBDBD,0xFFFFFF,0x000000,0x262626,0xFFFFFF,0x141414,{0xE8E8E8,0xD6D6D6,0xC4C4C4,0xF4F4F4,0xCCCCCC},0xFFFFFF,0x7A7A7A,true},
- {"LCARS","LCARS","LCARS",0x000000,0xFFF3E0,0xB8A08C,0xE8674A,0xFFB65C,0xFF9A2E,0x000000,0x9A5B8F,0xFFFFFF,0x1E1830,{0x99B4FF,0xCC99CC,0xFFBF99,0xFF9A2E,0xDDCCBB},0x9FD98A,0xFF5A4A}};
+ {"LCARS","LCARS","LCARS",0x000000,0xFFF3E0,0xB8A08C,0xE8674A,0xFFB65C,0xFF9A2E,0x000000,0x9A5B8F,0xFFFFFF,0x1E1830,{0x99B4FF,0xCC99CC,0xFFBF99,0xFF9A2E,0xDDCCBB},0x9FD98A,0xFF5A4A},
+ {"StickDesk","StickDesk","StickDesk",0x14161A,0xFFF6DF,0xB9B09A,0xF2C230,0xFFE9A8,0xF2C230,0x14161A,0x14161A,0xF2C230,0x2B2A22,{0xFFE08A,0xE0A91C,0xFFF0C4,0xF2C230,0xE9DFC4},0x8FDCA8,0xFF6B4A}};   // geel en zwart, de kleuren van de installatiepagina
 static const Theme* th=&THEMES[0]; static uint8_t zf=0;
 const char* themeName(int i){ const Theme& t=THEMES[i%THEME_COUNT]; return TR(t.nl,t.en,t.pl); }
 static uint32_t mix(uint32_t a,uint32_t b,int p){ uint32_t o=0; for(int k=0;k<24;k+=8) o|=(uint32_t)((((a>>k)&255)*(100-p)+((b>>k)&255)*p)/100)<<k; return o; }
@@ -490,7 +491,7 @@ static void pair(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); char b[40];
 static void alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; const uint32_t bg=th->m[3],ink=on(bg); c.fillScreen(K(c,bg)); hhmm(h,m,u); I(c,9,32,I_TIMER,IC70,ink); T(c,92,38,u.alarmText?u.alarmText:"",F25,ink); sprintf(b,"%s:%s",h,m); T(c,90,92,b,D66,ink); T(c,92,121,TR("Druk op een knop","Press any button","Naciśnij przycisk"),F20,ink); }
 
 static void msg(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); }
-static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickDesk",M36,FG,C_); T(c,120,74,"M5Stack StickS3",F18,th->a2,C_); bar(c,30,91,180,5,u.boot,th->a2); T(c,120,120,u.msg2,F18,MUT,C_); }
+static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickDesk",M36,FG,C_); T(c,120,74,"M5Stack StickS3",F18,th->a1,C_); bar(c,30,91,180,5,u.boot,th->a1); T(c,120,120,u.msg2,F18,MUT,C_); }
 
 #include "portrait.h"
 #include "weatherui.h"
@@ -515,7 +516,7 @@ static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 
   if(u.glide) act(v+STEP*go(.3f,.75f),v+STEP*go(0,.45f)); else act(0,0); }
 
 static void plain(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();   // zonder de stippen
-  setTheme(&THEMES[s==S_BOOT?0:u.theme%THEME_COUNT]); zf=u.font%ZCOUNT;   // het opstartscherm heeft vaste kleuren: het thema is nog niet gekozen
+  setTheme(&THEMES[s==S_BOOT?THEME_DESK:u.theme%THEME_COUNT]); zf=u.font%ZCOUNT;   // het opstartscherm heeft vaste kleuren: het thema is nog niet gekozen
   switch(s){
     case S_FACE: switch(u.face){ case FACE_BLOK: DRAW(blok); break; case FACE_ANALOOG: DRAW(analoog); break; case FACE_NIXIE: DRAW(nixie); break; case FACE_HORIZON: DRAW(horizon); break; case FACE_DIGI: DRAW(digi); break; case FACE_RINGEN: DRAW(ringen); break; case FACE_RETRO: DRAW(retro); break; case FACE_WOORD: DRAW(woord); break; case FACE_CONSOLE: DRAW(console_); break; case FACE_SYSTEEM: DRAW(systeem); break; default: DRAW(toeren);} break;
     case S_MENU: DRAW(menu); break; case S_WIFI: DRAW(wifi); break; case S_WDETAIL: DRAW(wdetail); break; case S_GUARD: DRAW(guard); break; case S_CHAN: DRAW(chan); break;
