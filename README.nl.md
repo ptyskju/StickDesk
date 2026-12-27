@@ -112,7 +112,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - De eerste keer verbinden duurt een paar seconden. Daarna onthoudt het horloge je router en de Chromecast, en hoeft het die niet meer te zoeken.
 - Na 45 seconden zonder knopdruk gaat het scherm uit, maar de verbinding blijft tot 10 minuten na je laatste druk staan, ook als je teruggaat naar de klok. Druk op een knop of draai je pols om verder te gaan. Dit kost extra batterij. Schermen die de radio nodig hebben, zoals Wifi-scan, verbreken de verbinding.
 - Tot een uur nadat je een verbonden Chromecast hebt gebruikt, verbindt het horloge alvast als je het wekt. Een mislukte poging start dat uur niet, en lukt alvast verbinden niet, dan stopt het daarmee tot je Chromecast weer gebruikt.
-- Zolang het horloge verbonden is, staat er linksboven in het menu een klein Chromecast-icoon.
+- Zolang het horloge verbonden is, staat er linksboven in het menu een klein Chromecast-icoon, op de plek van de accu.
 - Onder 15% batterij blijft het horloge niet verbonden en verbindt het ook niet alvast.
 - Getest op een echte Chromecast.
 

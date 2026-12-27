@@ -112,7 +112,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - Pierwsze połączenie trwa kilka sekund. Potem zegarek pamięta router i Chromecasta i nie musi ich już szukać.
 - Po 45 sekundach bez naciśnięcia przycisku ekran gaśnie, ale połączenie trwa do 10 minut od ostatniego naciśnięcia, także po powrocie do zegara. Naciśnij przycisk lub obróć nadgarstek, aby kontynuować. Zużywa to więcej baterii. Ekrany, które potrzebują radia, np. Skan Wi-Fi, przerywają połączenie.
 - Przez godzinę od użycia połączonego Chromecasta zegarek łączy się z nim zawczasu, gdy go wybudzisz. Nieudana próba nie uruchamia tej godziny, a jeśli łączenie zawczasu się nie powiedzie, ustaje do następnego użycia Chromecasta.
-- Gdy zegarek jest połączony, w lewym górnym rogu menu widać małą ikonę Chromecasta.
+- Gdy zegarek jest połączony, w lewym górnym rogu menu zamiast baterii widać małą ikonę Chromecasta.
 - Poniżej 15% baterii zegarek nie utrzymuje połączenia i nie łączy się zawczasu.
 - Przetestowano na prawdziwym Chromecaście.
 

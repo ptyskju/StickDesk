@@ -210,7 +210,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - The first connection takes a few seconds. After that the watch remembers your router and the Chromecast, and skips searching for them.
 - After 45 seconds without a button press the screen turns off, but the connection stays for 10 minutes after your last press, also when you go back to the clock. Press a button or raise your wrist to continue. This costs extra battery. Screens that need the radio, such as Wi-Fi scan, end the connection.
 - For an hour after you last used a connected Chromecast, the watch already connects when you wake it. An attempt that didn't connect doesn't start that hour, and if connecting in advance fails, it stops trying until you use Chromecast again.
-- While the watch is connected, the menu shows a small Chromecast icon at the top left.
+- While the watch is connected, the menu shows a small Chromecast icon at the top left, in place of the battery.
 - Below 15% battery the watch neither stays connected nor connects in advance.
 - Tested on a real Chromecast.
 - For the home button, arrows and volume on a Google TV, use **Google TV** in the menu, which works over Bluetooth. The two take turns: opening Google TV ends the Chromecast connection.

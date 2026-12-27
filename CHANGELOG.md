@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.3.5 (27 December 2026)
-- The menu has dots too, next to the arrows.
+- The menu has the same bar as the apps, with the battery, dots and time. It replaces the arrows.
 - Every press now moves the dots: per menu item, setting, network or device, no longer per page. The active dot glides to the next one, also on battery. With **Motion** off it jumps.
 - Weather: every screen now says what the number is, such as “Chance of rain” or “Wind speed”, upright too.
 

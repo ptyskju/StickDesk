@@ -272,10 +272,6 @@ static void horizon(Cv& c,const Ui& u){ const int t=u.now.tm_hour*60+u.now.tm_mi
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,9,35+(ZH[zf][1]+1)/2,b,Zm(),0xFFFFFF); date(b,u); T(c,10,82,b,F20,mode==0?0x10304A:0xFFE0A0);
   hzSun(b,u); T(c,9,130,b,F18,0xFFE0A0); batTxt(b,u); T(c,231,130,b,F20,batCol(u,0xFFFFFF),R_);
 }
-static void menu(Cv& c,const Ui& u){ int i=u.menu; const uint32_t bg=th->m[MENU_COL[i]],ink=on(bg); c.fillScreen(K(c,bg)); I(c,9,32,(Ico)MENU_ICO[i],IC70,ink); if(u.castLink) I(c,8,3,I_CAST,IC28,ink);   // verbonden met de Chromecast
-  T(c,92,30,MENU_NAMES[menuStep(u.hide,i,-1)],F20,ink); const int mw=W(c,MENU_NAMES[i],M36); if(mw>138) T(c,92,77,MENU_NAMES[i],F25,ink); else T(c,mw>126?80:92,79,MENU_NAMES[i],M36,ink); T(c,92,121,MENU_NAMES[menuStep(u.hide,i,1)],F20,ink);
-  seg(c,222,28,228,22,1.2f,ink); seg(c,228,22,234,28,1.2f,ink); seg(c,222,111,228,117,1.2f,ink); seg(c,228,117,234,111,1.2f,ink); }
-
 static const char* const AUTH_T[LANG_COUNT][8]={{"open","WEP","WPA","WPA2","WPA2/3","WPA3","enterprise","unknown"},{"open","WEP","WPA","WPA2","WPA2/3","WPA3","bedrijf","onbekend"},{"otwarta","WEP","WPA","WPA2","WPA2/3","WPA3","firmowa","nieznana"}};
 #define AUTH AUTH_T[gLang]
 static uint32_t authCol(uint8_t a){ return a<=2?CRED:a==4||a==5?OK:MUT; }
@@ -432,10 +428,9 @@ int uiDots(Screen s,const Ui& u,int& at){ at=0; auto list=[&](int n,int sel){ at
     case S_WEATHER: { const char *a,*b; if(wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
     default: return 0; } }
 // Tot en met DOTS is er een stip per ding en loopt de actieve erlangs. Bij meer rekt de actieve zich uit naar de volgende stip, waarna de hele rij hem terugbrengt naar het midden: zo loop je eindeloos rond. De randen vervagen.
-// In de balk, behalve in het menu: daar is geen balk en staan ze bij de pijltjes, staand rechts naast het icoon.
-static void dots(Cv& c,const Ui& u,Screen s,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(),menu=s==S_MENU,ver=menu||!tall; const int x=menu?(tall?126:228):tall?60:18,y=menu?(tall?101:69):tall?15:61;
-  const auto q=ver?c.readPixelRGB(x,y-(menu?30:21)):c.readPixelRGB(x,2); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg); const float t=u.glide?u.glide/100.f:1;
-  auto go=[&](float a,float b){ const float v=t<=a?0:t>=b?1:(t-a)/(b-a); return v*v*(3-2*v); }; auto px=[&](float d){ return ver?x:x+d; }; auto py=[&](float d){ return ver?y+d:y; };
+static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const int x=tall?60:18,y=tall?15:61;
+  const auto q=tall?c.readPixelRGB(x,2):c.readPixelRGB(x,40); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg); const float t=u.glide?u.glide/100.f:1;
+  auto go=[&](float a,float b){ const float v=t<=a?0:t>=b?1:(t-a)/(b-a); return v*v*(3-2*v); }; auto px=[&](float d){ return tall?x+d:x; }; auto py=[&](float d){ return tall?y:y+d; };
   auto dot=[&](float d,int a){ c.fillSmoothCircle((int)lroundf(px(d)),(int)lroundf(py(d)),2,K(c,mix(bg,k,a))); }; auto act=[&](float a,float b){ seg(c,px(a),py(a),px(b),py(b),3,k); };
   if(n<=DOTS){ const float o=(n-1)*STEP/2,z=at*STEP-o,v=(u.glide?u.dotFrom:at)*STEP-o; for(int i=0;i<n;i++) dot(i*STEP-o,38); act(v+(z-v)*go(.3f,1),v+(z-v)*go(0,.7f)); return; }
   static const uint8_t A[]={38,38,18,0}; const float off=u.glide?STEP*(1-go(.4f,1)):0,v=off-STEP; for(int i=-3;i<=2;i++){ const float d=i*STEP+off,e=fabsf(d)/STEP; const int j=(int)e; if(e<3) dot(d,(int)(A[j]+((j<3?A[j+1]:0)-A[j])*(e-j))); }
@@ -457,4 +452,4 @@ void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
 #endif
     case S_POMO: DRAW(pomodoro); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;
   }
-  int at; const int n=uiDots(s,u,at); dots(c,u,s,n,at); }
+  int at; const int n=uiDots(s,u,at); dots(c,u,n,at); }
