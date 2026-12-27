@@ -257,9 +257,9 @@ static void pageIcon(Cv& c,int m,int x,int y,bool snow,uint32_t k,uint32_t b){  
   else if(m==WXP_WIND){ seg(c,x+3,y+10,x+18,y+10,1.3f,k); c.fillArc(x+18,y+6,3,5,-90,90,K(c,k)); c.fillArc(x+18,y+6,3,5,180,270,K(c,k)); seg(c,x+3,y+15,x+24,y+15,1.3f,k); seg(c,x+6,y+20,x+16,y+20,1.3f,k); c.fillArc(x+16,y+24,3,5,-90,90,K(c,k)); }
   else if(snow){ for(int i=0;i<3;i++){ const float a=i*(float)M_PI/3+(float)M_PI/6,X=cosf(a)*11,Y=sinf(a)*11; seg(c,x+14-X,y+14-Y,x+14+X,y+14+Y,1.3f,k); } }
   else { c.fillSmoothCircle(x+14,y+17,8,K(c,k)); c.fillTriangle(x+14,y+1,x+7,y+13,x+21,y+13,K(c,k)); } }
-static void pageBar(Cv& c,const Ui& u,bool snow){ const uint32_t col=th->m[3],k=on(col),dim=mix(col,k,38); char h[4],m[4],b[8]; hhmm(h,m,u); const bool tall=c.height()>c.width(); int n=0,at=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; }
+static void pageBar(Cv& c,const Ui& u,bool snow){ const uint32_t col=th->m[3],k=on(col); char h[4],m[4],b[8]; hhmm(h,m,u); const bool tall=c.height()>c.width();
   if(tall){ R(c,0,0,PW,HD,col); R(c,0,HD,PW,2,seam()); sprintf(b,"%s:%s",h,m); T(c,PR,22,b,F20,k,R_); } else { R(c,0,0,36,135,col); R(c,36,0,2,135,seam()); T(c,18,106,h,D23,k,C_); T(c,18,127,m,D23,k,C_); }
-  pageIcon(c,u.wxPage,tall?2:4,tall?1:5,snow,k,col); for(int i=0;i<n;i++) c.fillSmoothCircle(tall?56-(n-1)*5+i*10:18,tall?15:45+i*10,i==at?3:2,K(c,i==at?k:dim)); }
+  pageIcon(c,u.wxPage,tall?2:4,tall?1:5,snow,k,col); }
 struct Say { const char *name,*unit,*tip; char fact[56],brief[40]; int v; uint8_t b; bool snow; };   // brief: het feit voor het smalle, staande scherm; b: stap in RAMP
 static void pageText(const Ui& u,Say& s){ const WxNow& w=u.wx; char a[12],b[12]; s.snow=false; s.unit="";
   if(u.wxPage==WXP_FEEL){ const int f=cel(w.feel),d=f-cel(w.t); s.name=TR("Voelt als","Feels like","Odczuwalna"); s.v=deg(u,w.feel); s.b=band(f);

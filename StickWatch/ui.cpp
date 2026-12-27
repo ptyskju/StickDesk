@@ -49,7 +49,7 @@ const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
 const char* faceName(int i){ static const char* const n[LANG_COUNT][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words","Twin console","Systems"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden","Dubbele console","Systemen"},{"Obrotomierz","Bloki","Analogowa","Nixie","Horyzont","Cyfrowa","Pierścienie","Zachód słońca","Słowa","Podwójna konsola","Systemy"}}; return n[gLang][i%FACE_COUNT]; }
 static const char* const MENU_T[LANG_COUNT][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Weather","Steps","Stopwatch","Timer","Pomodoro","Dice","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Weer","Stappen","Stopwatch","Timer","Pomodoro","Dobbelen","Batterij","Instellingen"},{"Skan Wi-Fi","Wi-Fi guard","Kanały","Skan BT","Trackery","Google TV","Chromecast","Podczerwień","Hałas","Memo","Pogoda","Kroki","Stoper","Minutnik","Pomodoro","Kości","Bateria","Ustawienia"}};
-static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Red at night","Brightness","Screen off after","Raise to wake","Rotate screen","Sound","Alarm","Trackers","Time sync","Night mode","TV brand","Clock","Temperature","Wind speed","Location","Language","Buttons","Shortcut","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Nachtrood","Licht","Scherm uit na","Pols optillen","Scherm draaien","Geluid","Wekker","Trackers","Tijdsync","Nachtrust","Tv-merk","Klok","Temperatuur","Windsnelheid","Plaats","Taal","Knoppen","Sneltoets","Web","Wifi koppelen"},{"Motyw","Cyfry","Tło","Animacja","Czerwień nocą","Jasność","Wygaszanie po","Budzenie gestem","Obrót ekranu","Dźwięk","Budzik","Trackery","Synchr. czasu","Tryb nocny","Marka TV","Zegar","Temperatura","Wiatr","Położenie","Język","Przyciski","Skrót","Web","Połącz z Wi-Fi"}};
+static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Brightness","Screen off after","Raise to wake","Rotate screen","Red at night","Night mode","Sound","Alarm","Trackers","TV brand","Temperature","Wind speed","Clock","Time sync","Location","Language","Buttons","Shortcut","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Licht","Scherm uit na","Pols optillen","Scherm draaien","Nachtrood","Nachtrust","Geluid","Wekker","Trackers","Tv-merk","Temperatuur","Windsnelheid","Klok","Tijdsync","Plaats","Taal","Knoppen","Sneltoets","Web","Wifi koppelen"},{"Motyw","Cyfry","Tło","Animacja","Jasność","Wygaszanie po","Budzenie gestem","Obrót ekranu","Czerwień nocą","Tryb nocny","Dźwięk","Budzik","Trackery","Marka TV","Temperatura","Wiatr","Zegar","Synchr. czasu","Położenie","Język","Przyciski","Skrót","Web","Połącz z Wi-Fi"}};
 #define MENU_NAMES MENU_T[gLang]
 #define SET_NAMES SET_T[gLang]
 const char* menuName(int i){ return MENU_NAMES[i%MENU_COUNT]; }
@@ -280,7 +280,7 @@ static const char* const AUTH_T[LANG_COUNT][8]={{"open","WEP","WPA","WPA2","WPA2
 #define AUTH AUTH_T[gLang]
 static uint32_t authCol(uint8_t a){ return a<=2?CRED:a==4||a==5?OK:MUT; }
 static void wait(Cv& c,const char* a,const char* b){ T(c,138,64,a,F25,FG,C_); T(c,138,90,b,F18,MUT,C_); }
-template<class Fn> static void rows(Cv& c,int count,int sel,uint32_t hi,Fn fn){ int off=sel>2?sel-2:0; for(int r=0;r<3&&r+off<count;r++){ int y=r*45; if(r+off==sel) R(c,36,y,204,45,hi); else if(r) R(c,45,y,187,1,LINE); fn(r+off,y); } }
+template<class Fn> static void rows(Cv& c,int count,int sel,uint32_t hi,Fn fn){ const int off=sel/3*3; for(int r=0;r<3&&r+off<count;r++){ int y=r*45; if(r+off==sel) R(c,36,y,204,45,hi); else if(r) R(c,45,y,187,1,LINE); fn(r+off,y); } }
 static const char* ssidName(const Net& n){ return n.ssid[0]?n.ssid:TR("(verborgen)","(hidden)","(ukryta)"); }
 static void wifi(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); if(u.busy){ wait(c,TR("Zoeken…","Searching…","Szukam…"),TR("een paar seconden","a few seconds","kilka sekund")); return; } if(!u.netCount){ wait(c,TR("Geen netwerken","No networks","Brak sieci"),TR("alleen 2,4 GHz","2.4 GHz only","tylko 2,4 GHz")); return; }
   rows(c,u.netCount,u.sel,mix(BG,CBLU,22),[&](int i,int y){ const Net& n=u.nets[i]; char b[32]; TF(c,45,y+20,ssidName(n),F20,FG,156); sprintf(b,TR("kanaal %d · %s","channel %d · %s","kanał %d · %s"),n.ch,AUTH[n.auth]); T(c,45,y+38,b,F18,authCol(n.auth)); sig(c,207,y+26,n.rssi); sprintf(b,"−%d",-n.rssi); T(c,232,y+41,b,F16,MUT,R_); }); }
@@ -343,7 +343,7 @@ static void cast(Cv& c,const Ui& u){ rail(c,u,I_CAST,th->m[2]); char b[48];
     case CS_CONNECT: T(c,45,64,TR("Verbinden…","Connecting…","Łączenie…"),F25); TF(c,45,90,u.castDev,F18,MUT,187); return;
     case CS_NOWIFI: case CS_NONE: case CS_LOST: T(c,45,48,castFail(u),F25);
       if(u.castState==CS_LOST) TF(c,45,74,castWhy(u),F18,MUT,187); else T(c,45,74,castWhy(u),F18,MUT); T(c,45,110,TR("KEY1: opnieuw","KEY1: try again","KEY1: spróbuj ponownie"),F18,YEL); return;
-    case CS_LIST: { int n=u.castCount,a=u.castSel>1&&n>3?(u.castSel>n-2?n-3:u.castSel-1):0; T(c,45,22,TR("Kies een apparaat","Choose a device","Wybierz urządzenie"),F20,PNK);
+    case CS_LIST: { int n=u.castCount,a=u.castSel/3*3; T(c,45,22,TR("Kies een apparaat","Choose a device","Wybierz urządzenie"),F20,PNK);
       for(int i=a;i<n&&i<a+3;i++){ int y=32+(i-a)*34; bool s=i==u.castSel; c.fillSmoothRoundRect(44,y,188,31,5,K(c,s?PNK:BTN)); TF(c,53,y+22,u.castList[i],F20,s?on(PNK):FG,170); } return; }
     default: break; }
   const char* fn=castFnName(u); T(c,232,21,fn,F20,!(u.castCan>>u.castFn%CAST_FN&1)?MUT:u.castFlash?OK:PNK,R_); TF(c,45,21,u.castDev,F18,MUT,180-W(c,fn,F20));
@@ -405,8 +405,8 @@ static void batLeft(char* b,const Ui& u){ if(u.daysLeft>=2) sprintf(b,TR("%d dag
 static void batt(Cv& c,const Ui& u){ rail(c,u,I_BAT,th->m[4]); char b[24]; batTxt(b,u); T(c,44,48,b,D56,u.charging?OK:u.bat<=15?CRED:FG); if(u.charging){ T(c,232,26,TR("aan de lader","on charger","podłączono"),F18,MUT,R_); T(c,232,49,u.bat>=99?TR("Vol","Full","Pełna"):TR("Laden","Charging","Ładuje"),F25,OK,R_);} else { T(c,232,26,TR("nog ongeveer","about","jeszcze ok."),F18,MUT,R_); batLeft(b,u); T(c,232,49,b,F25,u.daysLeft<2?CRED:OK,R_); }
   float t=u.mAhScreen+u.mAhRadio+u.mAhSleep; if(t<=0) t=1; int w1=(int)(183*u.mAhScreen/t),w2=(int)(183*u.mAhRadio/t); R(c,45,62,w1,14,pal.d[0]); R(c,47+w1,62,w2,14,pal.d[1]); R(c,49+w1+w2,62,183-w1-w2,14,pal.d[2]);
   const char* n[3]={TR("Scherm","Screen","Ekran"),"Radio",TR("Slaap","Sleep","Uśpienie")}; float v[3]={u.mAhScreen,u.mAhRadio,u.mAhSleep}; uint32_t *cl=pal.d; for(int i=0;i<3;i++){ int x=45+i*68; T(c,x,94,n[i],F18,cl[i]); sprintf(b,TR("%d,%d","%d.%d","%d,%d"),(int)v[i],(int)(v[i]*10)%10); T(c,x,112,b,F20); } T(c,45,130,TR("mAh vandaag, geschat","mAh today, estimated","mAh dzisiaj, szacunkowo"),F16,MUT); }
-static void settings(Cv& c,const Ui& u){ rail(c,u,I_SET,th->m[4]); int off=u.setSel>3?u.setSel-3:0; for(int r=0;r<4;r++){ int i=r+off,y=(int)(r*33.75f); bool s=i==u.setSel; if(s) R(c,36,y,204,34,mix(BG,GRY,18)); else if(r) R(c,45,y,181,1,LINE); T(c,45,y+24,SET_NAMES[i],F20); const char* v=u.setVal[i]?u.setVal[i]:""; bool fit=W(c,SET_NAMES[i],F20)+W(c,v,F20)<172; TF(c,226,y+(fit?24:23),v,fit?F20:F16,s?YEL:FG,177-W(c,SET_NAMES[i],F20),R_); }
-  R(c,234,4,3,127,LINE); R(c,234,4+off*127/SET_COUNT,3,4*127/SET_COUNT,GRY); }
+static void setTile(Cv& c,int x,int y,int w,int h,const char* n,const char* v,bool sel);
+static void settings(Cv& c,const Ui& u){ rail(c,u,I_SET,th->m[4]); const int a=u.setSel/SET_TILES*SET_TILES; for(int i=0;i<SET_TILES;i++) setTile(c,41+i%2*99,4+i/2*65,96,62,SET_NAMES[a+i],u.setVal[a+i]?u.setVal[a+i]:"",a+i==u.setSel); }
 static void pair(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); char b[40];
   if(u.pairState==0){ R(c,36,0,135,135,0xFFFFFF); c.qrcode(u.qr,45,9,117,3); T(c,178,24,TR("Scan","Scan","Skanuj"),F20); T(c,178,44,TR("met je","with a","kod"),F18,MUT); { const char* q=TR("telefoon","phone","telefonem"); T(c,178,62,q,W(c,q,F18)>60?F16:F18,MUT); } T(c,178,94,TR("sluit over","closes in","zostało"),F16,MUT); sprintf(b,"%u:%02u",u.pairLeft/60,u.pairLeft%60); T(c,178,114,b,F20,YEL); }
   else if(u.pairState==1){ T(c,45,28,TR("Telefoon verbonden","Phone connected","Telefon połączony"),F20,OK); T(c,45,56,TR("Kies je netwerk op de","Pick your network on","Wybierz sieć na stronie,"),F18); T(c,45,75,TR("pagina die opent.","the page that opens.","która się otworzy."),F18); T(c,45,103,TR("Opent er niets? Ga naar","Nothing opens? Go to","Nic się nie otwiera? Wejdź na"),F18,MUT); T(c,45,125,"192.168.4.1",F20,YEL); }
@@ -421,6 +421,20 @@ static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickWat
 #include "weatherui.h"
 // Elk scherm bestaat twee keer: liggend (hierboven) en staand (p_ ervoor, in portrait.h). De vorm van het beeld bepaalt welke het wordt.
 #define DRAW(f) (tall?p_##f(c,u):f(c,u))
+// ---- Pagina's: de stippen in de balk --------------------------------------------------
+// Alles wat meer dan een pagina heeft staat hier; uiDraw zet de stippen. Lijsten gaan per volle pagina, niet per regel.
+int uiPages(Screen s,const Ui& u,bool tall,int& at){ at=0; const int per=tall?5:3; auto list=[&](int n,int sel){ at=sel/per; return (n+per-1)/per; };
+  switch(s){ case S_SETTINGS: at=u.setSel/SET_TILES; return SET_COUNT/SET_TILES; case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel);
+    case S_WDETAIL: if(u.keys!=KEYS_PTYSKJU) return 0; at=u.sel; return u.netCount;   // alleen daar kun je hier door naar het volgende netwerk
+    case S_LEARN: at=u.learnFn%5; return 5; case S_CAST: return u.castState==CS_LIST?list(u.castCount,u.castSel):0;
+    case S_WEATHER: { const char *a,*b; if(!u.wxPage||wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
+    default: return 0; } }
+// Tot en met DOTS pagina's is er een stip per pagina. Bij meer staat de actieve in het midden en schuift de rij bij elke stap een plek op, eindeloos rond; de randen vervagen.
+static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const auto q=tall?c.readPixelRGB(60,2):c.readPixelRGB(18,40); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg);
+  auto dot=[&](int d,int r,int a){ c.fillSmoothCircle(tall?60+d:18,tall?15:61+d,r,K(c,mix(bg,k,a))); };   // d: afstand tot het midden
+  if(n<=DOTS){ for(int i=0;i<n;i++) dot(i*STEP-(n-1)*STEP/2,i==at?3:2,i==at?100:38); return; }
+  static const uint8_t A[]={100,38,18,0}; const int off=u.slide*STEP/100; for(int i=-3;i<=2;i++){ const int d=i*STEP+off,e=abs(d),j=e/STEP,f=e%STEP; if(e<3*STEP) dot(d,e<STEP/2?3:2,A[j]+(A[j+1]-A[j])*f/STEP); } }
+
 void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
   setTheme(&THEMES[s==S_BOOT?0:u.theme%THEME_COUNT]); zf=u.font%ZCOUNT;   // het opstartscherm heeft vaste kleuren: het thema is nog niet gekozen
   switch(s){
@@ -437,4 +451,4 @@ void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
 #endif
     case S_POMO: DRAW(pomodoro); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;
   }
-}
+  int at; const int n=uiPages(s,u,tall,at); dots(c,u,n,at); }

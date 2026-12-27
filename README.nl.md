@@ -59,7 +59,7 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 - **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet het horloge. Zonder internet, zoals vaak op het wifi van het horloge zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon. Staat het scherm rechtop, dan staan de voorbeelden en de tekening van de knoppen dat ook.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
 
-**Via je eigen wifi:** is het horloge gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1. Op de regel verschijnt het IP-adres van het horloge; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de regel weer op KEY1 om het uit te zetten.
+**Via je eigen wifi:** is het horloge gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1. Op de tegel verschijnt het IP-adres van het horloge; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de tegel weer op KEY1 om het uit te zetten.
 
 - Het gaat vanzelf uit 5 minuten nadat je de pagina voor het laatst opende of iets wijzigde, en als je een functie opent die de radio nodig heeft, zoals Wifi-scan. Het horloge blijft zolang wakker en dat kost accu.
 - Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Je wifi-netwerken en wachtwoorden zijn daar niet te zien of te wijzigen.
@@ -68,6 +68,10 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Kies een knoppenset bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In beide sets gaat **lang KEY2** vanuit elk ander scherm naar de klok, tenzij je een sneltoets kiest.
 
 **Sneltoets:** **lang KEY2** kan in beide sets vanaf elk scherm een app naar keuze openen. Druk in die app nog eens lang om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; het horloge toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
+
+**Stippen in de balk** betekenen dat er meer pagina's zijn. Tot en met vijf pagina's is er een stip per pagina. Bij meer blijft de stip van de huidige pagina in het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze bij Instellingen, Weer, Leren en lange lijsten. In `ptyskju-variation` ook bij de wifi-details, waar KEY2 naar het volgende netwerk gaat.
+
+![Instellingen als tegels, met stippen in de balk](docs/img/settings.png)
 
 **`ptyskju-variation`**
 - **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Lang indrukken doet niets.

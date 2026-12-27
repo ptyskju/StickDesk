@@ -26,9 +26,15 @@ extern uint8_t gLang;
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 18, SET_NEW = 5, SET_COUNT = 19 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
-enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_TEMP, SET_WIND, SET_PLACE, SET_LANG, SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };
-static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
+enum { MENU_COUNT = 18, SET_COUNT = 24, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
+// Op het horloge staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina.
+enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
+       SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT,           // scherm
+       SET_NRED, SET_NIGHT, SET_SOUND, SET_ALARM,        // nacht en geluid
+       SET_TRACK, SET_TV, SET_TEMP, SET_WIND,            // apps
+       SET_CLOCK, SET_SYNC, SET_PLACE, SET_LANG,         // tijd en plaats
+       SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };          // knoppen en verbinden
+static_assert(SET_PAIR == SET_COUNT - 1 && SET_COUNT % SET_TILES == 0, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_DEFAULT, KEYS_PTYSKJU, KEYS_COUNT };       // knoppensets: zoals het oorspronkelijke project, of KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
 enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2): geen, een menu-item + 1, of de klok
@@ -87,6 +93,7 @@ struct Ui {
   // weer
   WxNow wx; uint8_t wxState; bool wxBusy, fahr; uint8_t wxMark, wxPage, windUnit;
   // instellingen
+  uint8_t slide;                                          // de stippen schuiven nog: zoveel % van een stap te gaan
   uint8_t keys, setSel; const char* setVal[SET_COUNT];
   // koppelen
   char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; // 0 qr 1 telefoon verbonden 2 testen 3 gelukt 4 mislukt
@@ -102,5 +109,7 @@ int menuStep(uint32_t hide, int from, int dir);   // volgend (1) of vorig (-1) z
 enum { FACE_ALL = (1 << FACE_COUNT) - 1 };         // alle wijzerplaten verborgen: mag niet
 int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerplaat; from als er geen andere is
 enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
+int uiPages(Screen s, const Ui& u, bool tall, int& at);  // aantal pagina's van dit scherm en welke er staat; onder de 2 zijn er geen stippen
+enum { DOTS = 5 };                                       // zoveel stippen passen er; bij meer pagina's schuiven ze door
 bool uiAnimated(const Ui& u); void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);

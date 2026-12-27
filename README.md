@@ -82,7 +82,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
 
-**Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The row shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
+**Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The tile shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
 
 - It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. The watch stays awake while it is on, which costs battery.
 - There is no password: while it is on, anyone on your Wi-Fi can change the watch's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
@@ -123,6 +123,10 @@ KEY1 is the big front button. Hold the StickS3 upright with KEY1 below the scree
 There are two button sets. Choose one on the watch under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In both sets, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut.
 
 **Shortcut:** **hold KEY2** can open an app of your choice from any screen, in both sets. Hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; the watch itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
+
+**Dots in the bar** mean there are more pages. With up to five pages there is one dot per page. With more, the dot for the current page stays in the middle and the row moves along as you go round, so you can keep going. You see them in Settings, Weather, Learn and long lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
+
+![Settings in tiles, with dots in the bar](docs/img/settings.png)
 
 ### ptyskju-variation
 

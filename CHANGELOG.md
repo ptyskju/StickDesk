@@ -4,6 +4,9 @@
 - Weather: three more screens, for what it **feels like**, the **wind** and the chance of **rain** or snow. Each shows one big number, a short piece of advice and one more fact, such as gusts or when it gets dry again. The colour tells you how bad it is.
 - Go through them with KEY2 in `ptyskju-variation`, or by holding KEY1 in `default`. Holding KEY1 there used to update the weather, like a short press; the short press still does.
 - New setting **Wind speed**: km/h, m/s or mph, on the watch and on the settings page.
+- Settings on the watch are now tiles, four per page and sorted by subject: look, screen, night and sound, apps, time and place, buttons and connections.
+- Dots in the bar show that there are more pages, the same way everywhere: Settings, Weather, Learn, and the Wi-Fi, Bluetooth and Chromecast lists. In `ptyskju-variation` also in the Wi-Fi details. Up to five pages have a dot each; with more, the dots move along.
+- Long lists now turn a whole page at a time instead of moving up one row.
 
 ## 1.3.3 (26 December 2026)
 - Twin console: while the timer is running, the alarm field counts it down instead. A running Pomodoro shows “work” or “break” there. The timer comes first, then Pomodoro, then the alarm. When the timer or Pomodoro stops, is paused or finishes, the next one in line comes back.

@@ -59,7 +59,7 @@ Na zegarku otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze
 - **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie zegarek. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego zegarka, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie. Gdy ekran jest ustawiony pionowo, podglądy i rysunek przycisków też są pionowe.
 - Strona działa, dopóki na zegarku jest otwarty ekran parowania. Zamyka się on 5 minut po ostatniej zmianie.
 
-**Przez własne Wi-Fi:** gdy zegarek jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1. W wierszu pojawi się adres IP zegarka; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym wierszu jeszcze raz.
+**Przez własne Wi-Fi:** gdy zegarek jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1. Na kafelku pojawi się adres IP zegarka; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym kafelku jeszcze raz.
 
 - Strona wyłącza się sama 5 minut po ostatnim otwarciu lub zmianie oraz gdy otworzysz funkcję, która potrzebuje radia, np. Skan Wi-Fi. Przez ten czas zegarek nie zasypia, co zużywa baterię.
 - Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Zapisanych sieci i haseł nie da się tam zobaczyć ani zmienić.
@@ -68,6 +68,10 @@ Na zegarku otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze
 KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W obu układach **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara, chyba że wybierzesz skrót.
 
 **Skrót:** w obu układach **przytrzymanie KEY2** może otwierać z dowolnego ekranu wybraną aplikację. Przytrzymaj ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; zegarek pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu.
+
+**Kropki na pasku** oznaczają, że jest więcej stron. Do pięciu stron każda ma swoją kropkę. Gdy jest ich więcej, kropka bieżącej strony zostaje na środku, a rząd przesuwa się razem z Tobą, więc możesz krążyć bez końca. Zobaczysz je w Ustawieniach, Pogodzie, Nauce i na długich listach. W `ptyskju-variation` także w szczegółach Wi-Fi, gdzie KEY2 przechodzi do następnej sieci.
+
+![Ustawienia jako kafelki, z kropkami na pasku](docs/img/settings.png)
 
 **`ptyskju-variation`**
 - **KEY1** wybiera, przełącza, uruchamia i zatrzymuje, a na zegarze otwiera menu. Przytrzymanie nic nie robi.
