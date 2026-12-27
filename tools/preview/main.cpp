@@ -20,6 +20,7 @@ static void dev(int i, const char* n, const char* k, int rssi) { strcpy(u.devs[i
 
 static void demo(bool tall) {   // made-up values, the same moment as the pictures in docs/img
   u.now.tm_hour = 16; u.now.tm_min = 51; u.now.tm_sec = 36; u.now.tm_wday = 2; u.now.tm_mday = 22; u.now.tm_mon = 11; u.now.tm_year = 126;
+  slotsReset(u.slot); u.now.tm_yday = 355;
   u.timeOk = u.trackOn = true; u.bat = 82; u.daysLeft = 19; u.mAhScreen = 4.4f; u.mAhRadio = 2.6f; u.mAhSleep = 2.1f;
   u.steps = 6482; u.goal = 8000; u.sunriseMin = 527; u.sunsetMin = 992;
   static const uint16_t hist[] = {0, 0, 0, 0, 0, 0, 120, 640, 910, 260, 180, 420, 1150, 380, 240, 610, 1572}; memcpy(u.hist, hist, sizeof hist);

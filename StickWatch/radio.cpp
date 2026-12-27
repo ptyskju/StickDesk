@@ -188,10 +188,18 @@ static void common(){                                      // taal, klok, tijdzo
 static bool home=false; static uint32_t lostT;             // home: de pagina loopt via het eigen wifi-netwerk
 static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
+// Wijzerplaten met vakken: per vak de soort, de plek liggend en staand, en het standaardstukje; per stukje de naam en in welke soorten het past.
+const uint8_t* (*facePic)(uint8_t face,size_t& n);
+static void jslots(String& o){ char b[64]; o+=",\"pn\":["; for(int p=0;p<P_COUNT;p++){ if(p) o+=','; jstr(o,pieceName(p)); } o+="],\"pk\":["; for(int p=0;p<P_COUNT;p++){ sprintf(b,"%s%d",p?",":"",pieceFits(p,K_TEXT)|pieceFits(p,K_GAUGE)<<1|pieceFits(p,K_SMALL)<<2); o+=b; }
+  o+="],\"sl\":["; for(int f=0;f<FACE_COUNT;f++){ o+=f?",[":"["; for(int i=0;i<SLOTS;i++){ sprintf(b,"%s%d",i?",":"",pc.slot[f][i]); o+=b; } o+=']'; }
+  o+="],\"zo\":["; for(int f=0;f<FACE_COUNT;f++){ o+=f?",[":"["; for(int i=0;i<SLOTS;i++){ const Slot& s=SLOT[f][i]; const Zone &l=s.land,&t=s.tall; if(!l.w&&!t.w) break; sprintf(b,"%s[%d,%d,%d,%d,%d,%d,%d,%d,%d,%d]",i?",":"",s.kind,s.def,l.x,l.y,l.w,l.h,t.x,t.y,t.w,t.h); o+=b; } o+=']'; } o+=']'; }
+static bool slots(const char* key,int f,PairCfg& c){       // s5=6,1,12,11,2,0: precies zes stukjes, en elk past in zijn vak
+  const String s=web->arg(key); const char* p=s.c_str(); if(s.length()>3*SLOTS) return false; for(int i=0;i<SLOTS;i++){ if(!isdigit((uint8_t)*p)) return false; int v=0; while(isdigit((uint8_t)*p)) if((v=v*10+*p++-'0')>99) return false; if(v>=P_COUNT||!pieceFits(v,SLOT[f][i].kind)) return false; c.slot[f][i]=v; if(*p++!=(i<SLOTS-1?',':0)) return false; } return true; }
+static void sendFace(){ long f; size_t n=0; const uint8_t* b=num("f",0,FACE_COUNT-1,f)&&facePic?facePic(f,n):nullptr; pairT0=millis(); if(!b){ web->send(404,"text/plain","error"); return; } web->sendHeader("Cache-Control","no-store"); web->send_P(200,"image/bmp",(const char*)b,n); }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(5632); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"own\":"; o+=pc.locSet==LOC_OWN?1:0; o+=",\"place\":"; jstr(o,pc.place); o+=",\"rows\":["; bool first=true;
+  pairT0=millis(); String o; o.reserve(8192); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"own\":"; o+=pc.locSet==LOC_OWN?1:0; o+=",\"place\":"; jstr(o,pc.place); o+=",\"rows\":["; bool first=true;
   for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,fldName(f)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
-  char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,(unsigned)pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+="]}";
+  char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,(unsigned)pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+=']'; jslots(o); o+='}';
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets
   PairCfg c=pc; long v; int got=0; bool ok=true;
@@ -204,6 +212,7 @@ static void saveSettings(){                                // alleen de meegestu
   if(web->hasArg("fhide")){ got++; if(num("fhide",0,FACE_ALL-1,v)) c.faceHide=v; else ok=false; }   // FACE_ALL zelf mag niet: er blijft altijd een wijzerplaat over
   if(c.faceHide>>c.face&1){ if(web->hasArg("face")) c.faceHide&=~(1<<c.face); else c.face=faceStep(c.faceHide,c.face); }   // een gekozen wijzerplaat gaat aan; gaat de huidige uit, dan komt de volgende
   for(int i=0;i<POMO_SETS;i++) for(int b=0;b<2;b++){ char k[3]={b?'b':'w',(char)('0'+i),0}; if(web->hasArg(k)){ got++; if(num(k,1,POMO_MAX,v)) (b?c.pomo.brk:c.pomo.work)[i]=v; else ok=false; } }
+  for(int f=0;f<FACE_COUNT;f++){ char k[5]; sprintf(k,"s%d",f); if(web->hasArg(k)){ got++; ok=slots(k,f,c)&&ok; } }
   if(web->hasArg("lat")||web->hasArg("lon")){ got++; if(deg("lat",90,c.lat)&&deg("lon",180,c.lon)) c.locSet=LOC_OWN; else ok=false;   // de naam hoort bij deze coördinaten; zonder naam vervalt de vorige
     String n=web->arg("place"); if(n.length()>=sizeof c.place) ok=false; for(char q:n) if((uint8_t)q<0x20) ok=false; strlcpy(c.place,n.c_str(),sizeof c.place); }
   if(!ok||!got){ web->send(400,"text/plain","error"); return; } if(web->hasArg("lang")) ownLang=true; if(web->hasArg("h12")) ownClock=true; pc=c; cfgNew=true; pairT0=millis(); web->send(200,"text/plain","ok"); }
@@ -213,7 +222,7 @@ static void sendPage(const char* type,const uint8_t* gz,size_t n){ web->sendHead
 static void setRoutes(){
   web->on("/style.css",HTTP_GET,[]{ sendPage("text/css",CSS_GZ,sizeof CSS_GZ); });
   web->on("/settings",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",SETTINGS_GZ,sizeof SETTINGS_GZ); });
-  web->on("/set.json",HTTP_GET,[]{ if(allowed()) sendSettings(); }); web->on("/set",HTTP_POST,[]{ if(allowed()) saveSettings(); }); }
+  web->on("/set.json",HTTP_GET,[]{ if(allowed()) sendSettings(); }); web->on("/face.bmp",HTTP_GET,[]{ if(allowed()) sendFace(); }); web->on("/set",HTTP_POST,[]{ if(allowed()) saveSettings(); }); }
 void homeStop(){ if(!home) return; home=false; web->stop(); delete web; web=nullptr; radioOff(); }
 bool homeStart(char* ip){
   homeStop(); if(!wifiConnectKnown(9000,nullptr)){ radioOff(); return false; } home=true; cfgNew=false; pairT0=lostT=millis(); strlcpy(ip,WiFi.localIP().toString().c_str(),16);

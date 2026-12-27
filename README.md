@@ -24,6 +24,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
 | **Screen position** | Sideways, either way round | Also [upright](#upright-on-your-desk), with its own layout for every face and app |
+| **Your own pieces on a face** | Not available | Choose what each watch face shows, in your browser |
 | **Watch faces and themes** | Nine faces, eight themes | Two more faces, Twin console and Systems, and an LCARS theme for all faces that follow the theme |
 
 ## Install
@@ -77,6 +78,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 - Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the three Pomodoro presets. Changes are saved and applied right away.
 - **Look:** the page and all previews take the colours of the theme you choose.
 - **Watch faces:** tap a picture to show that face now. Switch a face off and the watch skips it when you go to the next one. At least one stays on.
+- **Pieces:** every face except Nixie has 2 to 5 slots for things like steps, battery, sun, temperature, date or alarm. Tap a face, tap a slot in the picture below it, then tap a piece. Dials, rings and bars take only pieces with a scale. The same choice applies upright, in its own places; Systems has one extra slot there in place of the date bar. The temperature and the high and low need [your location](#weather).
 - **Apps:** turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
 - **Location**, at the bottom of the page: type a town and press **Search**, then pick it from the list. Or enter latitude and longitude, for example `52.1, 5.3`. The search needs internet, so open the page over your own Wi-Fi for that. Your browser looks the name up at [Open-Meteo](https://open-meteo.com/), not the watch. The watch shows the choice under **Settings, Location**; letters it doesn't have are simplified (Århus becomes Arhus), and for other scripts it shows the coordinates.
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.

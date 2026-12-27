@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.3.3"
+#define SW_VERSION "1.4.0"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -50,7 +50,18 @@ enum { PLACE_LEN = 40 };                                 // ruimte voor de plaat
 enum { WX_STRIP = 6 };                                   // uren in de strook
 struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; uint8_t atH, atM; };   // old: niet meer bijgewerkt sinds atH:atM
 
+// Stukjes voor de vakken van een wijzerplaat. De volgorde ligt vast: ze staan zo in het geheugen van het horloge.
+enum Piece : uint8_t { P_NONE, P_STEPS, P_BAT, P_DAY, P_SEC, P_SUN, P_TEMP, P_DATE, P_WDAY, P_DM, P_MON, P_ALARM, P_HILO, P_LEFT, P_WEEK, P_COUNT };
+enum : uint8_t { K_TEXT, K_GAUGE, K_SMALL };             // vak: alles, alleen iets met een meter, of alleen korte waarden
+enum { SLOTS = 6 };
+struct Zone { uint8_t x, y, w, h; };                      // w 0: dit vak bestaat niet in deze stand
+struct Slot { uint8_t kind, def; Zone land, tall; };
+extern const Slot SLOT[FACE_COUNT][SLOTS];
+bool pieceFits(uint8_t piece, uint8_t kind); const char* pieceName(uint8_t piece);
+void slotsReset(uint8_t s[FACE_COUNT][SLOTS]);          // de standaardstukjes: zo ziet elke wijzerplaat eruit als er niets gekozen is
+
 struct Ui {
+  uint8_t slot[FACE_COUNT][SLOTS];
   tm now; bool timeOk, h12, trackOn;
   uint8_t bat; bool charging; float daysLeft; float mAhScreen, mAhRadio, mAhSleep;
   uint32_t steps, goal; uint16_t hist[24];
@@ -99,3 +110,4 @@ int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerpl
 enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
 bool uiAnimated(const Ui& u); void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);
+size_t bmpSize(int w, int h); void bmpWrite(uint8_t* out, const uint8_t* px, int w, int h);   // px: de punten van een Cv van 16 bits, als bmp voor de instellingenpagina

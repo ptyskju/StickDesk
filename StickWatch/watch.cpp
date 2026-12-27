@@ -34,6 +34,10 @@ static const uint8_t LIGHT[4]={40,95,160,255}; static const uint8_t OFFS[3]={5,1
 static uint32_t nowS(){ return (uint32_t)time(nullptr); }
 static void runNow(){ u.pomoRun=rt.pomo.run; u.pomoBrk=rt.pomo.brk; u.timerRun=rt.timerRun; uint32_t t=nowS(); u.timerLeft=rt.timerRun?(rt.timerEnd>t?rt.timerEnd-t:0):rt.timerLeft; }
 static int64_t nowMs(){ timeval t; gettimeofday(&t,nullptr); return (int64_t)t.tv_sec*1000+t.tv_usec/1000; }
+// De stukjes op de wijzerplaten staan apart van cfg, dus een andere wijzerplaat of een extra stukje raakt de oude instellingen niet. Zonder deze sleutel is alles standaard.
+static void slotsSave(){ Preferences p; p.begin("watch",false); p.putBytes("slots",u.slot,sizeof u.slot); p.end(); }
+static void slotsLoad(){ slotsReset(u.slot); Preferences p; p.begin("watch",true); const size_t n=p.getBytesLength("slots"); if(n&&n<=sizeof u.slot&&n%SLOTS==0) p.getBytes("slots",u.slot,n); p.end();   // een wijzerplaat die er later bij kwam, houdt haar standaardstukjes
+  for(int f=0;f<FACE_COUNT;f++) for(int i=0;i<SLOTS;i++) if(!pieceFits(u.slot[f][i],SLOT[f][i].kind)) u.slot[f][i]=SLOT[f][i].def; }
 static void cfgSave(){ Preferences p; p.begin("watch",false); p.putBytes("cfg",&cfg,sizeof cfg); p.end(); }
 // De koppelpagina raadde de plaats uit de tijdzone en bewaarde die tot versie 13 als een echte. Aan de waarden is het te zien: twee vaste plaatsen, of breedte 45 of -33 met een lengte die bij hele kwartieren tijdverschil hoort.
 static bool guessed(float la,float lo){ auto is=[](float a,float b){ return fabsf(a-b)<.001f; }; return (is(la,52.1f)&&is(lo,5.3f))||(is(la,52.2f)&&is(lo,21))||((is(la,45)||is(la,-33))&&is(lo*4/15,roundf(lo*4/15))); }
@@ -72,10 +76,11 @@ static void drift(){                                     // de slaapklok loopt n
   if(!rt.sleepAt) return; int64_t n=nowMs(),d=n-rt.sleepAt; if(d>0&&d<90000000LL){ account(d/1000.f,0.11f,rt.mSleep); int64_t c=(int64_t)(d*rt.ppm/1e6f); if(c){ n+=c; timeval t={(time_t)(n/1000),(suseconds_t)(n%1000*1000)}; settimeofday(&t,nullptr); } } rt.sleepAt=0;
 }
 // ---- Weer ------------------------------------------------------------------
-// Ververst op de achtergrond, net als Trackers, en op het scherm zelf. Nachtrust zet dat stil; KEY1 op het scherm werkt altijd. Een verborgen app ververst niet, tenzij de sneltoets hem opent.
+// Ververst op de achtergrond, net als Trackers, en op het scherm zelf. Nachtrust zet dat stil; KEY1 op het scherm werkt altijd. Een verborgen app ververst niet, tenzij de sneltoets hem opent of de wijzerplaat het weer toont.
 RTC_DATA_ATTR static Wx wx; RTC_DATA_ATTR static uint32_t wxNext; RTC_DATA_ATTR static uint8_t wxBad; static uint32_t wxT0, wxMarkT; static bool wxRun, wxShare;   // wxBad: mislukte pogingen op rij
 static bool wxCan(){ return cfg.locSet==LOC_OWN&&knownCount; }
-static bool wxAuto(){ return cfg.wxEvery&&wxCan()&&(!(cfg.hide>>MENU_WEATHER&1)||cfg.hold==MENU_WEATHER+1)&&!nightNow(); }
+static bool wxFace(){ for(int i=0;i<SLOTS;i++){ const Zone& z=cfg.rot&1?SLOT[cfg.face][i].tall:SLOT[cfg.face][i].land; const uint8_t p=u.slot[cfg.face][i]; if(z.w&&(p==P_TEMP||p==P_HILO)) return true; } return false; }   // staat het weer op de gekozen wijzerplaat?
+static bool wxAuto(){ return cfg.wxEvery&&wxCan()&&(!(cfg.hide>>MENU_WEATHER&1)||cfg.hold==MENU_WEATHER+1||wxFace())&&!nightNow(); }
 static uint32_t wxSecs(){ static const uint8_t m[WX_EVERY]={15,15,30,60,180}; return m[cfg.wxEvery]*60u; }   // de eerste stand haalt alleen op bij het openen
 static void wxDone(bool ok){ uint32_t s=wxSecs(); if(ok) wxBad=0; else { if(wxBad<4) wxBad++; s=min(s<<(wxBad-1),max<uint32_t>(s,7200)); } wxNext=nowS()+s; }   // onderweg, zonder bekend netwerk, steeds minder vaak proberen: hooguit elke twee uur
 static void wxAlong(){ if(!wxAuto()||nowS()<wxNext) return; uint32_t m=millis(); static Wx n; bool ok=wxFetch(cfg.lat,cfg.lon,n); if(ok) wx=n; wxDone(ok); account((millis()-m)/1000.f,100,rt.mRadio); }   // wifi staat toch al aan
@@ -159,10 +164,16 @@ static PairCfg pairCfg(){ PairCfg c={};
 #define X(f) c.f=cfg.f;
   PAIR_FIELDS(X)
 #undef X
-  strlcpy(c.tz,cfg.tz,sizeof c.tz); strlcpy(c.place,cfg.place,sizeof c.place); return c; }
+  strlcpy(c.tz,cfg.tz,sizeof c.tz); strlcpy(c.place,cfg.place,sizeof c.place); memcpy(c.slot,u.slot,sizeof c.slot); return c; }
 static void radioBill(){ if(radioBusy){ account((millis()-radioT0)/1000.f,95,rt.mRadio); radioBusy=false; } }
 static void radioStart(){ radioBill(); radioT0=millis(); radioBusy=true; }
-static void webStop(){ if(webSt==WEB_ON){ if(wxShare) wxDrop(); homeStop(); account((millis()-webT0)/1000.f,95,rt.mRadio); } webSt=WEB_OFF; }
+// Een wijzerplaat zoals hij nu op het horloge zou staan, voor de instellingenpagina. Beeld en bmp staan in het grote geheugen en blijven bewaard tot de pagina uit gaat.
+static Cv* picCv; static uint8_t* picBmp;
+static void picFree(){ delete picCv; picCv=nullptr; free(picBmp); picBmp=nullptr; }
+static const uint8_t* picDraw(uint8_t face,size_t& n){
+  const int w=M5.Display.width(),h=M5.Display.height(); if(!picCv||picCv->width()!=w){ picFree(); picCv=new Cv; picCv->setColorDepth(16); picCv->setPsram(true); picBmp=(uint8_t*)ps_malloc(bmpSize(w,h)); if(!picCv->createSprite(w,h)||!picBmp){ picFree(); return nullptr; } }
+  static Ui v; wxUi(); v=u; v.face=face; v.ms=0; uiDraw(*picCv,S_FACE,v); n=bmpSize(w,h); bmpWrite(picBmp,(const uint8_t*)picCv->getBuffer(),w,h); return picBmp; }
+static void webStop(){ if(webSt==WEB_ON){ if(wxShare) wxDrop(); homeStop(); picFree(); account((millis()-webT0)/1000.f,95,rt.mRadio); } webSt=WEB_OFF; }
 static void webToggle(){
   if(webSt==WEB_ON){ webStop(); return; } castDrop(); strcpy(u.msg1,"Web"); strcpy(u.msg2,TR("verbinden met wifi…","connecting to Wi-Fi…","łączenie z Wi-Fi…")); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0);
   webT0=millis(); bool ok=homeStart(webIp); webSt=ok?WEB_ON:WEB_FAIL; if(!ok) account((millis()-webT0)/1000.f,95,rt.mRadio); lastTouch=millis(); }
@@ -205,7 +216,7 @@ static void diceTick(uint32_t t){ if(!diceRun) return; static const int N=8,END=
 static void wxLoad(){ const bool on=castOn&&u.castState==CS_ON; if(!wxCan()||wxRun) return; if(castOn&&!on) castDrop(); wxBegin(on||webSt==WEB_ON); wxUi(); dirty=true; }   // op verzoek; met een Chromecast of de webpagina is er al verbinding
 static void wxAsk(){ wxLoad(); u.wxMark=wxRun?WXM_BUSY:WXM_FAIL; wxMarkT=millis(); dirty=true; }   // met KEY1: de hond laat zien hoe het gaat, ook als er al een ophaalronde liep
 static void leave(){
-  switch(scr){ case S_CAST: if(!castKeep()) castDrop(); break; case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); follow=false; break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: if(u.memoState) memoStop(); M5.Mic.end(); break; case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); break; default: break; }
+  switch(scr){ case S_CAST: if(!castKeep()) castDrop(); break; case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); follow=false; break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: if(u.memoState) memoStop(); M5.Mic.end(); break; case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); picFree(); break; default: break; }
   radioBill(); u.busy=false; }
 static void go(Screen s){
   if(!((scr==S_WIFI&&s==S_WDETAIL)||(scr==S_WDETAIL&&s==S_WIFI))) leave(); Screen from=scr; scr=s; dirty=true; lastTouch=scrT0=millis();
@@ -242,7 +253,9 @@ static void pairApply(const PairCfg& c){                   // instellingen van d
   PAIR_FIELDS(X)
 #undef X
   strlcpy(cfg.tz,c.tz,sizeof cfg.tz); strlcpy(cfg.place,c.place,sizeof cfg.place); u.face=cfg.face; if(rot) turn(); if(imu) rt.imuOk=false; if(keys) keysPower(); if(snd&&scr!=S_MEMO&&scr!=S_SOUND) beep(1800,60);   // niet door een opname heen
+  if(memcmp(u.slot,c.slot,sizeof u.slot)){ memcpy(u.slot,c.slot,sizeof u.slot); slotsSave(); }
   if(place){ wxDrop(); wx.at=0; wxBad=0; } if(place||every) wxNext=wx.at?wx.at+wxSecs():0;
+  if(webSt==WEB_ON&&wxFace()&&(!wx.at||nowS()>=wx.at+wxSecs())) wxLoad();   // het weer net op de wijzerplaat gezet: meteen ophalen, de verbinding is er toch
   cfgApply(); imuRedo(); cfgSave(); setVals(); dirty=true; }
 static void setChange(){
   switch(u.setSel){ case 0: nextTheme(); break; case 1: cfg.font=(cfg.font+1)%fontCount(); break; case 2: cfg.bg=(cfg.bg+1)%BG_COUNT; break; case 3: cfg.motion=(cfg.motion+1)%3; break; case 4: cfg.nred^=1; redPause=false; break; }
@@ -376,7 +389,7 @@ static void boot(float p,const char* s){ u.boot=p; strlcpy(u.msg2,s,sizeof u.msg
 static void bootSync(int step,float part){
   if(step==SYNC_SCAN) boot(.4f,TR("wifi zoeken…","looking for Wi-Fi…","szukam Wi-Fi…")); else if(step==SYNC_CONN) boot(.6f+.2f*part,TR("verbinden…","connecting…","łączenie…")); else boot(.8f+.2f*part,TR("tijd gelijkzetten…","setting the time…","ustawianie czasu…")); }
 void setup(){
-  esp_sleep_wakeup_cause_t why=esp_sleep_get_wakeup_cause(); for(int p:{PIN_KEY1,PIN_KEY2,PIN_IRQ}){ rtc_gpio_deinit((gpio_num_t)p); } pinMode(PIN_KEY1,INPUT_PULLUP); pinMode(PIN_KEY2,INPUT_PULLUP); pinMode(PIN_IRQ,INPUT_PULLUP); cfgLoad(); cfgApply();
+  esp_sleep_wakeup_cause_t why=esp_sleep_get_wakeup_cause(); for(int p:{PIN_KEY1,PIN_KEY2,PIN_IRQ}){ rtc_gpio_deinit((gpio_num_t)p); } pinMode(PIN_KEY1,INPUT_PULLUP); pinMode(PIN_KEY2,INPUT_PULLUP); pinMode(PIN_IRQ,INPUT_PULLUP); cfgLoad(); slotsLoad(); cfgApply(); facePic=picDraw;
   bool cold=rt.magic!=MAGIC||why==ESP_SLEEP_WAKEUP_UNDEFINED; bootWhy=why; bootCold=cold; if(!cold){ i2cStart(); wakeLog(why); drift(); if(why==ESP_SLEEP_WAKEUP_TIMER) background(); }
   Serial.begin(115200); Serial.setTxTimeoutMs(50);
   tm_[0]=millis(); i2cStart(); pm1Wake(); M5.In_I2C.release(); tm_[1]=millis();            // voedingschip eerst wekken, anders wordt het scherm niet gevonden
@@ -393,7 +406,7 @@ void setup(){
   else if(cold) go(S_PAIR);
   if(rt.trkAlert>=0&&!rt.trkShown&&why==ESP_SLEEP_WAKEUP_TIMER){ rt.trkShown=true; go(S_TRACK); beep(2400,200); }
   if(cold) pomoLoad(); if(rt.pomo.run&&rt.pomoShow&&scr==S_FACE) go(S_POMO); rt.pomoShow=false;
-  if(scr!=S_ALARM) checkDue(); uiDraw(canvas,scr,u); canvas.pushSprite(0,0); M5.Display.setBrightness(LIGHT[cfg.light]); lastTouch=bootMs=millis(); setCpuFrequencyMhz(80);      /* op volle snelheid opstarten, daarna zuinig */ if(!cold){ wakeMs=bootMs; wakeFont=unpackUs/1000; }
+  if(scr!=S_ALARM) checkDue(); if(wxFace()) wxUi(); uiDraw(canvas,scr,u); canvas.pushSprite(0,0); M5.Display.setBrightness(LIGHT[cfg.light]); lastTouch=bootMs=millis(); setCpuFrequencyMhz(80);      /* op volle snelheid opstarten, daarna zuinig */ if(!cold){ wakeMs=bootMs; wakeFont=unpackUs/1000; }
   if(why==ESP_SLEEP_WAKEUP_EXT1&&(scr==S_FACE||scr==S_POMO)&&castLast&&nowS()-castLast<CAST_SOON&&u.bat>=CAST_BAT) castBegin(true);   // pols of knop, kort na het vorige gebruik
 }
 void loop(){
@@ -405,7 +418,7 @@ void loop(){
   if(scr!=S_WEATHER) u.wxMark=WXM_NONE;
   if(wxTick()){ dirty=true; if(scr==S_WEATHER){ wxUi(); lastTouch=t; } } else if(onUsb&&!wxRun&&!castOn&&webSt!=WEB_ON&&(scr==S_FACE||scr==S_WEATHER||scr==S_POMO)&&wxAuto()&&nowS()>=wxNext) wxBegin(false);   // aan de lader slaapt het horloge niet
   if(t-awake>=5000){ account((t-awake)/1000.f,(dark?28:28+LIGHT[cfg.light]*0.09f)+(moving()&&(scr==S_FACE?uiAnimated(u):scr==S_WEATHER&&u.wxState==WXS_OK)?8:0),rt.mScreen); awake=t; }
-  if(dirty&&!dark){ dirty=false; lastDraw=t; u.ms=moving()?(uint32_t)(nowMs()%3600000LL)+1:0; uiDraw(canvas,scr,u); uint32_t d=millis(); canvas.pushSprite(0,0); drawMs=d-t; pushMs=millis()-d; frames++; }
+  if(dirty&&!dark){ dirty=false; lastDraw=t; u.ms=moving()?(uint32_t)(nowMs()%3600000LL)+1:0; if(scr==S_FACE&&wxFace()) wxUi(); uiDraw(canvas,scr,u); uint32_t d=millis(); canvas.pushSprite(0,0); drawMs=d-t; pushMs=millis()-d; frames++; }
   if(dark&&castOn&&cfg.wrist&&!nightNow()){ static uint32_t p=0; int16_t v[3]; if(t-p>=100){ p=t; if(imuPoll(v)){ lightUp(); if(scr==S_CAST) lastTouch-=37000; } } }   // slaapt niet, dus de polsbeweging zelf lezen; Chromecast dan 8 s tonen in plaats van 45
   if(!onUsb&&u.bat<2&&scr!=S_PAIR&&scr!=S_ALARM&&!usbNow()){ deepSleep(); }   // een wekker mag eerst uitklinken
   t=millis(); uint32_t idle=t-lastTouch,lim=OFFS[cfg.off]*1000; bool stay=(coldBoot&&t<45000&&scr==S_FACE)||scr==S_PAIR||scr==S_ALARM||webSt==WEB_ON||u.busy||(scr==S_WEATHER&&wxRun)||pwrHeld()||(scr==S_MEMO&&u.memoState);

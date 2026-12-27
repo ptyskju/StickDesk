@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 (27 December 2026)
+Put your own pieces on the watch faces.
+- Every watch face except Nixie now has 2 to 5 slots, and on the settings page you choose what goes in each. Tap a face, tap a slot, tap a piece. With a mouse you can also drag.
+- Fourteen pieces: steps, battery, day, seconds, sun, temperature, date, weekday, day and month, month, alarm, high and low, battery days and week number. Many slots can also stay empty.
+- Dials, rings and bars take only pieces with a scale. A piece that is too wide for its slot leaves out its name, its icon or the month.
+- The watch draws the preview itself, so it shows your own theme, digits and values, also without internet.
+- Until you change something, every face looks exactly as before.
+- With the temperature or the high and low on the current face, the watch keeps updating the weather, even if the Weather app is hidden.
+
 ## 1.3.3 (26 December 2026)
 - Twin console: while the timer is running, the alarm field counts it down instead. A running Pomodoro shows “work” or “break” there. The timer comes first, then Pomodoro, then the alarm. When the timer or Pomodoro stops, is paused or finishes, the next one in line comes back.
 
