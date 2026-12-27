@@ -133,7 +133,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 
 **Shortcut:** **hold KEY2** can open an app of your choice from any screen, in both sets. Hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; the watch itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
 
-**Dots in the bar** mean there are more pages. With up to five pages there is one dot per page. With more, the dot for the current page stays in the middle and the row moves along as you go round, so you can keep going. You see them in Settings, Weather, Learn and long lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
+**Dots** show that you can step through something: every press moves the active dot one further. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `ptyskju-variation` also in the Wi-Fi details, where KEY2 goes to the next network.
 
 ![Settings in tiles, with dots in the bar](docs/img/settings.png)
 
@@ -219,7 +219,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - The first connection takes a few seconds. After that the watch remembers your router and the Chromecast, and skips searching for them.
 - After 45 seconds without a button press the screen turns off, but the connection stays for 10 minutes after your last press, also when you go back to the clock. Press a button or raise your wrist to continue. This costs extra battery. Screens that need the radio, such as Wi-Fi scan, end the connection.
 - For an hour after you last used a connected Chromecast, the watch already connects when you wake it. An attempt that didn't connect doesn't start that hour, and if connecting in advance fails, it stops trying until you use Chromecast again.
-- While the watch is connected, the menu shows a small Chromecast icon at the top left.
+- While the watch is connected, the menu shows a small Chromecast icon at the top left, in place of the battery.
 - Below 15% battery the watch neither stays connected nor connects in advance.
 - Tested on a real Chromecast.
 - For the home button, arrows and volume on a Google TV, use **Google TV** in the menu, which works over Bluetooth. The two take turns: opening Google TV ends the Chromecast connection.

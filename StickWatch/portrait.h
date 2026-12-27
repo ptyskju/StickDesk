@@ -88,9 +88,14 @@ static void p_systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16];
   for(int i=0;i<4;i++){ int y=121+i*30,o=(int)(v4[i].p*8+.5f); pil(c,0,y,50,27,12,false,col[i]); T(c,48,y+19,v4[i].name,F16,ink,R_); for(int j=0;j<8;j++) R(c,53+j*5,y,4,27,j<o?col[i]:mix(th->bg,col[i],22)); Tfit(c,133,y+20,v4[i].v,38,{&F20,&F18,&F16},th->fg,R_); } }
 
 // ---- Menu en apps ----------------------------------------------------------
-static void p_menu(Cv& c,const Ui& u){ const int i=u.menu; const uint32_t bg=th->m[MENU_COL[i]],ink=on(bg); c.fillScreen(K(c,bg)); I(c,32,66,(Ico)MENU_ICO[i],IC70,ink); if(u.castLink) I(c,5,1,I_CAST,IC28,ink);
-  T(c,PC,42,MENU_NAMES[menuStep(u.hide,i,-1)],F20,ink,C_); Tfit(c,PC,172,MENU_NAMES[i],125,{&M36,&F25,&F20},ink,C_); T(c,PC,211,MENU_NAMES[menuStep(u.hide,i,1)],F20,ink,C_);
-  seg(c,PC-6,15,PC,9,1.2f,ink); seg(c,PC,9,PC+6,15,1.2f,ink); seg(c,PC-6,225,PC,231,1.2f,ink); seg(c,PC,231,PC+6,225,1.2f,ink); }
+// De balk staat waar elke app hem heeft, in een donkerder tint van de tegel. Op de plek van het icoon de accu, of het Chromecast-icoon zolang die verbonden is.
+static void menuBar(Cv& c,const Ui& u,uint32_t col){ const bool tall=c.height()>c.width(); const uint32_t k=on(col),b=mix(col,k,14); const int x=tall?5:4,y=tall?1:7; char h[4],m[4],t[8]; hhmm(h,m,u);
+  if(tall){ R(c,0,0,135,30,b); sprintf(t,"%s:%s",h,m); T(c,127,22,t,F20,k,R_); } else { R(c,0,0,36,135,b); T(c,18,106,h,D23,k,C_); T(c,18,127,m,D23,k,C_); }
+  if(u.castLink){ I(c,x,y,I_CAST,IC28,k); return; } c.fillSmoothRoundRect(x+2,y+8,22,13,3,K(c,k)); R(c,x+4,y+10,18,9,b); R(c,x+24,y+12,2,5,k); R(c,x+5,y+11,u.bat>5?16*u.bat/100:1,7,k); }
+static void menu(Cv& c,const Ui& u){ const int i=u.menu; const char* n=MENU_NAMES[i]; const uint32_t bg=th->m[MENU_COL[i]],ink=on(bg),dim=mix(bg,ink,68); c.fillScreen(K(c,bg)); I(c,42,32,(Ico)MENU_ICO[i],IC70,ink);
+  T(c,118,30,MENU_NAMES[menuStep(u.hide,i,-1)],F20,dim); if(W(c,n,M36)<=118) T(c,118,79,n,M36,ink); else Tfit(c,118,77,n,118,{&F25,&F20},ink); T(c,118,121,MENU_NAMES[menuStep(u.hide,i,1)],F20,dim); menuBar(c,u,bg); }
+static void p_menu(Cv& c,const Ui& u){ const int i=u.menu; const uint32_t bg=th->m[MENU_COL[i]],ink=on(bg),dim=mix(bg,ink,68); c.fillScreen(K(c,bg)); I(c,32,79,(Ico)MENU_ICO[i],IC70,ink);
+  T(c,PC,59,MENU_NAMES[menuStep(u.hide,i,-1)],F20,dim,C_); Tfit(c,PC,184,MENU_NAMES[i],125,{&M36,&F25,&F20},ink,C_); T(c,PC,222,MENU_NAMES[menuStep(u.hide,i,1)],F20,dim,C_); menuBar(c,u,bg); }
 static void p_wifi(Cv& c,const Ui& u){ hdr(c,u,I_WIFI,th->m[0]); if(u.busy){ pwait(c,TR("Zoeken…","Searching…","Szukam…"),TR("een paar seconden","a few seconds","kilka sekund")); return; } if(!u.netCount){ pwait(c,TR("Geen netwerken","No networks","Brak sieci"),TR("alleen 2,4 GHz","2.4 GHz only","tylko 2,4 GHz")); return; }
   prows(c,u.netCount,u.sel,mix(BG,CBLU,22),[&](int i,int y){ const Net& n=u.nets[i]; char b[32]; TF(c,PX,y+19,ssidName(n),F20,FG,PT); sprintf(b,TR("kan. %d · %s","ch %d · %s","kan. %d · %s"),n.ch,AUTH[n.auth]); Tfit(c,PX,y+37,b,103,{&F18,&F16},authCol(n.auth)); psig(c,y+37,n.rssi); }); }
 static void p_wdetail(Cv& c,const Ui& u){ hdr(c,u,I_WIFI,th->m[0]); const Net& n=u.nets[u.sel]; char b[24]; const char *a,*d; const uint32_t col=verdict(u,a,d),ink=on(col); Tfit(c,PX,55,ssidName(n),PT,{&F25,&F20},FG);

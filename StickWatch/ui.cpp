@@ -346,10 +346,6 @@ static void horizon(Cv& c,const Ui& u){ const int t=u.now.tm_hour*60+u.now.tm_mi
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,9,35+(ZH[zf][1]+1)/2,b,Zm(),0xFFFFFF); tag(c,u,sl(u,0),10,82,122,{&F20},mode==0?0x10304A:0xFFE0A0,sky[2],L,0,true);
   if(sl(u,1)==P_SUN){ hzSun(b,u); T(c,9,130,b,F18,0xFFE0A0); } else tag(c,u,sl(u,1),9,130,124,{&F18},0xFFE0A0,0x1B1730,L,0,true); tag(c,u,sl(u,2),231,130,90,{&F20,&F18},0xFFFFFF,0x1B1730,R_,0,true);
 }
-static void menu(Cv& c,const Ui& u){ int i=u.menu; const uint32_t bg=th->m[MENU_COL[i]],ink=on(bg); c.fillScreen(K(c,bg)); I(c,9,32,(Ico)MENU_ICO[i],IC70,ink); if(u.castLink) I(c,8,3,I_CAST,IC28,ink);   // verbonden met de Chromecast
-  T(c,92,30,MENU_NAMES[menuStep(u.hide,i,-1)],F20,ink); const int mw=W(c,MENU_NAMES[i],M36); if(mw>155) T(c,92,77,MENU_NAMES[i],F25,ink); else T(c,mw>126?83:92,79,MENU_NAMES[i],M36,ink); T(c,92,121,MENU_NAMES[menuStep(u.hide,i,1)],F20,ink);
-  seg(c,222,28,228,22,1.2f,ink); seg(c,228,22,234,28,1.2f,ink); seg(c,222,111,228,117,1.2f,ink); seg(c,228,117,234,111,1.2f,ink); }
-
 static const char* const AUTH_T[LANG_COUNT][8]={{"open","WEP","WPA","WPA2","WPA2/3","WPA3","enterprise","unknown"},{"open","WEP","WPA","WPA2","WPA2/3","WPA3","bedrijf","onbekend"},{"otwarta","WEP","WPA","WPA2","WPA2/3","WPA3","firmowa","nieznana"}};
 #define AUTH AUTH_T[gLang]
 static uint32_t authCol(uint8_t a){ return a<=2?CRED:a==4||a==5?OK:MUT; }
@@ -496,19 +492,23 @@ static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickWat
 #include "weatherui.h"
 // Elk scherm bestaat twee keer: liggend (hierboven) en staand (p_ ervoor, in portrait.h). De vorm van het beeld bepaalt welke het wordt.
 #define DRAW(f) (tall?p_##f(c,u):f(c,u))
-// ---- Pagina's: de stippen in de balk --------------------------------------------------
-// Alles wat meer dan een pagina heeft staat hier; uiDraw zet de stippen. Lijsten gaan per volle pagina, niet per regel.
-int uiPages(Screen s,const Ui& u,bool tall,int& at){ at=0; const int per=tall?5:3; auto list=[&](int n,int sel){ at=sel/per; return (n+per-1)/per; };
-  switch(s){ case S_SETTINGS: at=u.setSel/SET_TILES; return SET_COUNT/SET_TILES; case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel);
-    case S_WDETAIL: if(u.keys!=KEYS_PTYSKJU) return 0; at=u.sel; return u.netCount;   // alleen daar kun je hier door naar het volgende netwerk
-    case S_LEARN: at=u.learnFn%5; return 5; case S_CAST: return u.castState==CS_LIST?list(u.castCount,u.castSel):0;
+// ---- De stippen ------------------------------------------------------------------------
+// Overal waar je met een knop ergens doorheen loopt: elke druk is een stip verder. Hier staat op welk scherm dat is; uiDraw zet de stippen.
+int uiDots(Screen s,const Ui& u,int& at){ at=0; auto list=[&](int n,int sel){ at=sel; return n; };
+  switch(s){ case S_MENU: { int n=0; for(int i=0;i<MENU_COUNT;i++) if(i==MENU_COUNT-1||!(u.hide>>i&1)){ if(i==u.menu) at=n; n++; } return n; }
+    case S_SETTINGS: return list(SET_COUNT,u.setSel); case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel);
+    case S_WDETAIL: return u.keys==KEYS_PTYSKJU?list(u.netCount,u.sel):0;   // alleen daar kun je hier door naar het volgende netwerk
+    case S_LEARN: return list(5,u.learnFn%5); case S_CAST: return u.castState==CS_LIST?list(u.castCount,u.castSel):0;
     case S_WEATHER: { const char *a,*b; if(wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
     default: return 0; } }
-// Tot en met DOTS pagina's is er een stip per pagina. Bij meer staat de actieve in het midden en schuift de rij bij elke stap een plek op, eindeloos rond; de randen vervagen.
-static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const auto q=tall?c.readPixelRGB(60,2):c.readPixelRGB(18,40); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg);
-  auto dot=[&](int d,int r,int a){ c.fillSmoothCircle(tall?60+d:18,tall?15:61+d,r,K(c,mix(bg,k,a))); };   // d: afstand tot het midden
-  if(n<=DOTS){ for(int i=0;i<n;i++) dot(i*STEP-(n-1)*STEP/2,i==at?3:2,i==at?100:38); return; }
-  static const uint8_t A[]={100,38,18,0}; const int off=u.slide*STEP/100; for(int i=-3;i<=2;i++){ const int d=i*STEP+off,e=abs(d),j=e/STEP,f=e%STEP; if(e<3*STEP) dot(d,e<STEP/2?3:2,A[j]+(A[j+1]-A[j])*f/STEP); } }
+// Tot en met DOTS is er een stip per ding en loopt de actieve erlangs. Bij meer rekt de actieve zich uit naar de volgende stip, waarna de hele rij hem terugbrengt naar het midden: zo loop je eindeloos rond. De randen vervagen.
+static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const int x=tall?60:18,y=tall?15:61;
+  const auto q=tall?c.readPixelRGB(x,2):c.readPixelRGB(x,40); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg); const float t=u.glide?u.glide/100.f:1;
+  auto go=[&](float a,float b){ const float v=t<=a?0:t>=b?1:(t-a)/(b-a); return v*v*(3-2*v); }; auto px=[&](float d){ return tall?x+d:x; }; auto py=[&](float d){ return tall?y:y+d; };
+  auto dot=[&](float d,int a){ c.fillSmoothCircle((int)lroundf(px(d)),(int)lroundf(py(d)),2,K(c,mix(bg,k,a))); }; auto act=[&](float a,float b){ seg(c,px(a),py(a),px(b),py(b),3,k); };
+  if(n<=DOTS){ const float o=(n-1)*STEP/2,z=at*STEP-o,v=(u.glide?u.dotFrom:at)*STEP-o; for(int i=0;i<n;i++) dot(i*STEP-o,38); act(v+(z-v)*go(.3f,1),v+(z-v)*go(0,.7f)); return; }
+  static const uint8_t A[]={38,38,18,0}; const float off=u.glide?STEP*(1-go(.4f,1)):0,v=off-STEP; for(int i=-3;i<=2;i++){ const float d=i*STEP+off,e=fabsf(d)/STEP; const int j=(int)e; if(e<3) dot(d,(int)(A[j]+((j<3?A[j+1]:0)-A[j])*(e-j))); }
+  if(u.glide) act(v+STEP*go(.3f,.75f),v+STEP*go(0,.45f)); else act(0,0); }
 
 void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
   setTheme(&THEMES[s==S_BOOT?0:u.theme%THEME_COUNT]); zf=u.font%ZCOUNT;   // het opstartscherm heeft vaste kleuren: het thema is nog niet gekozen
@@ -526,7 +526,7 @@ void uiDraw(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.width();
 #endif
     case S_POMO: DRAW(pomodoro); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;
   }
-  int at; const int n=uiPages(s,u,tall,at); dots(c,u,n,at); }
+  int at; const int n=uiDots(s,u,at); dots(c,u,n,at); }
 // Een bmp met 16 bits per punt, rij 0 bovenaan. De kop zegt welke bits rood, groen en blauw zijn; rijen zijn een veelvoud van 4 bytes. Een Cv bewaart de hoge byte eerst, een bmp de lage.
 static int bmpRow(int w){ return (w*2+3)&~3; }
 enum { BMP_HEAD=66 };
