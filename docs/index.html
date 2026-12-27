@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install StickWatch Ptyskju version on your StickS3</title>
-<meta name="description" content="Smartwatch firmware for the M5Stack StickS3. Install it from your browser.">
-<meta property="og:title" content="StickWatch Ptyskju version"><meta property="og:description" content="Smartwatch firmware for the M5Stack StickS3."><meta property="og:image" content="https://ptyskju.github.io/StickWatch-Ptyskju-version/img/social.jpg"><meta name="twitter:card" content="summary_large_image">
+<title>StickWatch Ptyskju version: smartwatch firmware for the M5Stack StickS3</title>
+<meta name="description" content="Open-source firmware that turns an M5Stack StickS3 into a smartwatch: eleven watch faces, seventeen apps and an upright desk clock. Install it from your browser.">
+<link rel="canonical" href="https://ptyskju.github.io/StickWatch-Ptyskju-version/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161A'/%3E%3Cpath d='M16 7v10l7 4' fill='none' stroke='%23F2C230' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ptyskju.github.io/StickWatch-Ptyskju-version/"><meta property="og:title" content="StickWatch Ptyskju version"><meta property="og:description" content="Open-source firmware that turns an M5Stack StickS3 into a smartwatch: eleven watch faces, seventeen apps and an upright desk clock. Install it from your browser.">
+<meta property="og:image" content="https://ptyskju.github.io/StickWatch-Ptyskju-version/img/social.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="StickS3 on an orange strap, showing the Systems watch face"><meta name="twitter:card" content="summary_large_image">
 <script type="module" src="esp-web-tools/install-button.js"></script>
 <style>
 @font-face{font-family:"Barlow Condensed";font-weight:400;font-display:swap;src:url(fonts/barlow-condensed-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
 esp-web-install-button:not(:defined) .no{display:none}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}.gh{font-weight:600;font-size:24px;padding:8px 0}.top p.note{font-size:21px;margin:20px 0 0}
+h3{font-weight:600;font-size:28px;line-height:1.1;margin:44px 0 16px}.shots.four{grid-template-columns:repeat(4,1fr)}
 *{box-sizing:border-box}
 body{margin:0;background:#C9D3D6;color:#14161A;font:21px/1.4 "Barlow Condensed",system-ui,sans-serif}
 main,footer{max-width:1040px;margin:auto;padding:0 20px}
@@ -29,64 +34,84 @@ section{padding:56px 0 0}ol{padding-left:1.3em;margin:0;max-width:40em}li{margin
 .wide{display:block;width:100%;height:auto;border-radius:12px;margin:24px 0}.help{max-width:40em}.help dt{font-weight:600;margin-top:16px}.help dd{margin:4px 0 0}
 table{width:100%;border-collapse:collapse}th,table td{padding:12px 16px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid #9FADB3}th{font-weight:600}tbody th{width:22%}tbody td{width:39%}.lead{margin:-8px 0 16px}
 a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
-@media(max-width:760px){.top main{grid-template-columns:1fr;gap:0}.top main>div:first-child{padding:36px 0 0}.shots{grid-template-columns:1fr 1fr;gap:20px 12px}h2{font-size:34px}thead{display:none}tbody th,tbody td{display:block;width:auto;border:0;padding:0 0 4px}tbody th{padding-top:14px;font-size:24px}tbody td:last-child{padding-bottom:14px;border-bottom:1px solid #9FADB3}tbody td:before{content:attr(data-l) ": ";font-weight:600}}
+@media(max-width:760px){.top main{grid-template-columns:1fr;gap:0}.top main>div:first-child{padding:36px 0 0}.shots,.shots.four{grid-template-columns:1fr 1fr;gap:20px 12px}h2{font-size:34px}thead{display:none}tbody th,tbody td{display:block;width:auto;border:0;padding:0 0 4px}tbody th{padding-top:14px;font-size:24px}tbody td:last-child{padding-bottom:14px;border-bottom:1px solid #9FADB3}tbody td:before{content:attr(data-l) ": ";font-weight:600}}
 </style>
 </head>
 <body>
 <div class="top"><main>
-<div><h1>StickWatch <span>Ptyskju version</span></h1><p>Turn your M5Stack StickS3 into a smartwatch, with eleven watch faces, nine colour themes, Wi-Fi and Bluetooth safety tools, the weather, a Pomodoro timer and remotes for Google TV, Chromecast and infrared TVs.</p>
-<esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></div>
+<div><h1>StickWatch <span>Ptyskju version</span></h1><p>Turn your M5Stack StickS3 into a smartwatch. Eleven watch faces, seventeen apps, and you choose in your browser what each face shows.</p>
+<div class="act"><esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">To install, open this page in Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button><a class="gh" href="https://github.com/ptyskju/StickWatch-Ptyskju-version">View on GitHub</a></div>
+<p class="note">Free and open source. No account and no phone app needed.</p></div>
 <div class="watch"><img src="img/watch.webp" width="836" height="699" alt="StickS3 on an orange strap, showing the Systems watch face"></div>
 </main></div>
 <main>
+<section><h2>Eleven watch faces</h2><p class="lead">With nine colour themes, eight digit styles and five moving backgrounds. On every face except Nixie you choose the pieces, such as steps, temperature, wind, week number or the next alarm.</p><div class="shots">
+<figure><img loading="lazy" src="img/face-console.png" width="720" height="405" alt="Twin console watch face in the LCARS theme"><figcaption>Twin console, in the LCARS theme</figcaption></figure>
+<figure><img loading="lazy" src="img/face-systems.png" width="720" height="405" alt="Systems watch face in the LCARS theme"><figcaption>Systems, with four gauges</figcaption></figure>
+<figure><img loading="lazy" src="img/face-sunset.png" width="720" height="405" alt="Sunset watch face in the Neon theme"><figcaption>Sunset, in the Neon theme</figcaption></figure>
+<figure><img loading="lazy" src="img/face-nixie.png" width="720" height="405" alt="Nixie watch face"><figcaption>Nixie</figcaption></figure>
+<figure><img loading="lazy" src="img/face-horizon.png" width="720" height="405" alt="Horizon watch face at dusk"><figcaption>Horizon follows the real sunrise and sunset</figcaption></figure>
+<figure><img loading="lazy" src="img/face-rings.png" width="720" height="405" alt="Rings watch face"><figcaption>Rings for steps, day and battery</figcaption></figure>
+<figure><img loading="lazy" src="img/face-digital.png" width="720" height="405" alt="Digital watch face in the Ocean theme"><figcaption>Digital, in the Ocean theme</figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/code-rain.png"><img loading="lazy" src="img/code-rain.gif" width="720" height="405" alt="Rev counter watch face in green with code rain in the background"></picture><figcaption>Rev counter, with code rain</figcaption></figure>
+<figure><img loading="lazy" src="img/face-block.png" width="720" height="405" alt="Block watch face"><figcaption>Block, readable at a glance</figcaption></figure>
+<figure><img loading="lazy" src="img/face-words.png" width="720" height="405" alt="Words watch face: ten to five"><figcaption>Words tells the time in words</figcaption></figure>
+<figure><img loading="lazy" src="img/face-analog.png" width="720" height="405" alt="Analog watch face"><figcaption>Analog</figcaption></figure>
+<figure><img loading="lazy" src="img/night-red.png" width="720" height="405" alt="Block watch face in dim red"><figcaption>Red at night, from 11 pm to 7 am</figcaption></figure>
+</div></section>
+<section><h2>Seventeen apps</h2><p class="lead">Hide the ones you don't use. Not pictured: the Battery screen.</p>
+<h3>Every day</h3><div class="shots four">
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/weather.png"><img loading="lazy" src="img/weather.gif" width="720" height="405" alt="Weather app: a labrador walks through sun and rain, then updates the weather and puts on a red jacket for the snow"></picture><figcaption>Weather, with a dressed-up dog</figcaption></figure>
+<figure><img loading="lazy" src="img/pomodoro-timeline.png" width="720" height="405" alt="Pomodoro timer with three presets"><figcaption>Pomodoro with three presets</figcaption></figure>
+<figure><img loading="lazy" src="img/timer.png" width="720" height="405" alt="Timer counting down, with the alarm time below it"><figcaption>Timer and alarm</figcaption></figure>
+<figure><img loading="lazy" src="img/stopwatch.png" width="720" height="405" alt="Stopwatch with three laps"><figcaption>Stopwatch with laps</figcaption></figure>
+<figure><img loading="lazy" src="img/steps.png" width="720" height="405" alt="Step counter with a bar per hour"><figcaption>Steps and your daily goal</figcaption></figure>
+<figure><img loading="lazy" src="img/dice.png" width="720" height="405" alt="Dice with two dice rolled"><figcaption>Dice, coin flip and 1 to 100</figcaption></figure>
+<figure><img loading="lazy" src="img/memo.png" width="720" height="405" alt="Voice memo recording"><figcaption>Voice memos up to 5 minutes</figcaption></figure>
+<figure><img loading="lazy" src="img/sound.png" width="720" height="405" alt="Sound level meter"><figcaption>Sound level, an estimate</figcaption></figure>
+</div>
+<h3>Remotes, Wi-Fi and Bluetooth</h3><p>The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or disconnect anything.</p><div class="shots four">
+<figure><img loading="lazy" src="img/google-tv.png" width="720" height="405" alt="Google TV remote with twelve buttons"><figcaption>Google TV remote over Bluetooth</figcaption></figure>
+<figure><img loading="lazy" src="img/chromecast.png" width="720" height="405" alt="Chromecast screen with play, skip, stop and device buttons"><figcaption>Chromecast control over Wi-Fi</figcaption></figure>
+<figure><img loading="lazy" src="img/infrared.png" width="720" height="405" alt="Infrared TV remote"><figcaption>Infrared for seven TV brands, and it learns other codes</figcaption></figure>
+<figure><img loading="lazy" src="img/tracker.png" width="720" height="405" alt="Tracker warning"><figcaption>Warns about tags that travel with you</figcaption></figure>
+<figure><img loading="lazy" src="img/wifi-guard.png" width="720" height="405" alt="Wi-Fi guard showing a possible attack"><figcaption>Warns about Wi-Fi deauth floods</figcaption></figure>
+<figure><img loading="lazy" src="img/wifi-scan.png" width="720" height="405" alt="List of nearby Wi-Fi networks with their security"><figcaption>Shows how well networks are secured</figcaption></figure>
+<figure><img loading="lazy" src="img/channels.png" width="720" height="405" alt="Airtime per Wi-Fi channel"><figcaption>Finds the quietest Wi-Fi channel</figcaption></figure>
+<figure><img loading="lazy" src="img/bt-scan.png" width="720" height="405" alt="List of nearby Bluetooth devices"><figcaption>Lists Bluetooth LE devices nearby</figcaption></figure>
+</div></section>
 <section><h2>How to install</h2><ol>
 <li>Connect the StickS3 to your computer with a USB data cable.</li>
 <li>Press <b>Install on StickS3</b> and pick the port named USB JTAG/serial debug unit.</li>
 <li>On a first install, choose to erase the device. For an update, leave it unticked to keep your settings.</li>
 <li>Press the power button once if the screen stays black. Then scan the QR code on the watch to connect it to your Wi-Fi.</li></ol></section>
-<section><h2>Changes from the main project</h2><p class="lead">Compared with <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a> 1.1.0.</p>
-<table><thead><tr><td></td><th scope="col">Main project</th><th scope="col">This version</th></tr></thead><tbody>
-<tr><th scope="row">Settings</th><td data-l="Main project">On the watch</td><td data-l="This version">Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi</td></tr>
-<tr><th scope="row">Menu and watch faces</th><td data-l="Main project">All functions and faces always shown</td><td data-l="This version">Turn off the functions and faces you don't use</td></tr>
-<tr><th scope="row">Chromecast</th><td data-l="Main project">Not available</td><td data-l="This version">Play, pause, skip and stop over Wi-Fi</td></tr>
-<tr><th scope="row">Weather</th><td data-l="Main project">Not available</td><td data-l="This version">The weather now and in the next hours, with a dog that dresses for it</td></tr>
-<tr><th scope="row">Pomodoro</th><td data-l="Main project">Not available</td><td data-l="This version">Work and break timer with three presets you can change in the browser</td></tr>
-<tr><th scope="row">Dice</th><td data-l="Main project">Not available</td><td data-l="This version">One die, two dice, a coin or a number from 1 to 100</td></tr>
-<tr><th scope="row">Buttons</th><td data-l="Main project">One fixed layout</td><td data-l="This version">Two button sets: the original, or KEY1 to select, KEY2 for next and the power button for back</td></tr>
-<tr><th scope="row">Watch faces and themes</th><td data-l="Main project">Nine faces, eight themes</td><td data-l="This version">Two more faces, Twin console and Systems, and an LCARS theme</td></tr>
-<tr><th scope="row">Screen position</th><td data-l="Main project">Sideways, either way round</td><td data-l="This version">Also upright, with its own layout for every face and app</td></tr>
-</tbody></table></section>
-<section class="help"><h2>Settings page</h2><p>Change the watch's settings from your phone or computer. Changes are saved and applied right away, and the page takes the colours of the theme you choose.</p><img class="wide" loading="lazy" src="img/settings-page.webp" width="1677" height="1183" alt="Settings page on a phone: colour themes, watch faces and apps, each with a preview"><dl>
-<dt>What is on it</dt><dd>Theme and digits, which watch faces and apps you use, with a preview of each, alarm time and days, step goal, the three Pomodoro presets, buttons, brightness, raise to wake, sound and location. The previews need internet; without it you see simple placeholders.</dd>
+<section class="help"><h2>Set it up in your browser</h2><p>Change the watch's settings from your phone or computer. Changes are saved and applied right away, and the page takes the colours of the theme you choose.</p><img class="wide" loading="lazy" src="img/settings-page.webp" width="1677" height="1183" alt="Settings page on a phone: colour themes, watch faces and apps, each with a preview"><dl>
+<dt>What is on it</dt><dd>Theme and digits, the watch faces and what each one shows, the apps you use, alarm time and days, step goal, the three Pomodoro presets, buttons, brightness, raise to wake, sound and location. The previews need internet; without it you see simple placeholders.</dd>
 <dt>Open it without home Wi-Fi</dt><dd>On the watch, open <b>Settings, Pair Wi-Fi</b> and scan the QR code. Then tap <b>Settings</b> at the top of the page, or go to 192.168.4.1/settings.</dd>
 <dt>Open it over your home Wi-Fi</dt><dd>On a paired watch, open <b>Settings, Web</b> and press KEY1. Type the address shown on the watch into your browser, on the same network.</dd>
 <dt>Good to know</dt><dd>The page turns itself off after 5 minutes without use. It has no password: while it is on, anyone on your Wi-Fi can change the settings, but not see your Wi-Fi passwords.</dd></dl></section>
 <section class="help"><h2>Upright on your desk</h2><p>Set <b>Settings, Rotate screen</b> to 90° or 270° and every watch face, the menu and every app switch to an upright layout. On USB power the clock stays on, and dims after a minute.</p><img class="wide" loading="lazy" src="img/upright.png" width="1732" height="1008" alt="Twelve upright screens: watch faces, the menu and apps"></section>
-<section><h2>What you get</h2><div class="shots">
-<figure><img loading="lazy" src="img/face-console.png" width="720" height="405" alt="Twin console watch face in the LCARS theme"><figcaption>Twin console, in the LCARS theme</figcaption></figure>
-<figure><img loading="lazy" src="img/face-systems.png" width="720" height="405" alt="Systems watch face in the LCARS theme"><figcaption>Systems, with four gauges</figcaption></figure>
-<figure><img loading="lazy" src="img/face-sunset.png" width="720" height="405" alt="Sunset watch face in the Neon theme"><figcaption>Sunset, here in the Neon theme</figcaption></figure>
-<figure><img loading="lazy" src="img/face-digital.png" width="720" height="405" alt="Digital watch face with waves"><figcaption>Digital, with moving backgrounds</figcaption></figure>
-<figure><img loading="lazy" src="img/face-rings.png" width="720" height="405" alt="Rings watch face"><figcaption>Rings for steps, day and battery</figcaption></figure>
-<figure><img loading="lazy" src="img/face-nixie.png" width="720" height="405" alt="Nixie watch face"><figcaption>Nixie watch face</figcaption></figure>
-<figure><img loading="lazy" src="img/face-horizon.png" width="720" height="405" alt="Horizon watch face at dusk"><figcaption>Horizon follows the real sunset</figcaption></figure>
-<figure><img loading="lazy" src="img/face-block.png" width="720" height="405" alt="Block watch face"><figcaption>Block, readable at a glance</figcaption></figure>
-<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/weather.png"><img loading="lazy" src="img/weather.gif" width="720" height="405" alt="Weather app: a labrador walks through sun and rain, then updates the weather and puts on a red jacket for the snow"></picture><figcaption>Weather, with a dog dressed for it</figcaption></figure>
-<figure><img loading="lazy" src="img/google-tv.png" width="720" height="405" alt="Google TV remote with twelve buttons"><figcaption>Google TV remote over Bluetooth</figcaption></figure>
-<figure><img loading="lazy" src="img/chromecast.png" width="720" height="405" alt="Chromecast screen with play, skip, stop and device buttons"><figcaption>Chromecast control over Wi-Fi</figcaption></figure>
-<figure><img loading="lazy" src="img/infrared.png" width="720" height="405" alt="Infrared TV remote"><figcaption>Infrared remote for seven TV brands</figcaption></figure>
-<figure><img loading="lazy" src="img/wifi-guard.png" width="720" height="405" alt="Wi-Fi guard showing a possible attack"><figcaption>Warns about Wi-Fi deauth floods</figcaption></figure>
-<figure><img loading="lazy" src="img/channels.png" width="720" height="405" alt="Airtime per Wi-Fi channel"><figcaption>Finds the quietest Wi-Fi channel</figcaption></figure>
-<figure><img loading="lazy" src="img/tracker.png" width="720" height="405" alt="Tracker warning"><figcaption>Spots tags that travel with you</figcaption></figure>
-<figure><img loading="lazy" src="img/pomodoro-timeline.png" width="720" height="405" alt="Pomodoro timer with three presets"><figcaption>Pomodoro with three presets</figcaption></figure>
-<figure><img loading="lazy" src="img/dice.png" width="720" height="405" alt="Dice with two dice rolled"><figcaption>Dice, coin flip and 1 to 100</figcaption></figure>
-<figure><img loading="lazy" src="img/memo.png" width="720" height="405" alt="Voice memo recording"><figcaption>Voice memos up to 5 minutes</figcaption></figure>
-</div></section>
-<section class="help"><h2>If something goes wrong</h2><dl>
+<section><h2>Which StickWatch?</h2><p class="lead">This is a fork of <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>, and both are still being developed. Want to control your phone's music, or need another language? Take the original. This table compares version 1.2.0 of the original with 1.4.0 of this one.</p>
+<table><thead><tr><td></td><th scope="col">Original</th><th scope="col">This version</th></tr></thead><tbody>
+<tr><th scope="row">Watch faces and themes</th><td data-l="Original">Nine faces, eight themes</td><td data-l="This version">Eleven faces, nine themes</td></tr>
+<tr><th scope="row">What a face shows</th><td data-l="Original">Fixed</td><td data-l="This version">You choose the pieces on ten of the eleven faces</td></tr>
+<tr><th scope="row">Settings</th><td data-l="Original">On the watch, a few on the setup page</td><td data-l="This version">On the watch, and all of them in your browser with previews</td></tr>
+<tr><th scope="row">Screen position</th><td data-l="Original">Sideways</td><td data-l="This version">Sideways or upright, with its own layout for every face and app</td></tr>
+<tr><th scope="row">Buttons</th><td data-l="Original">One layout</td><td data-l="This version">Two layouts, and a shortcut to an app of your choice</td></tr>
+<tr><th scope="row">Hide what you don't use</th><td data-l="Original">Menu items</td><td data-l="This version">Menu items and watch faces</td></tr>
+<tr><th scope="row">Weather</th><td data-l="Original">Now, rain for the next two hours, 24 hours and five days</td><td data-l="This version">Now, the next hours and today's high and low, feels-like, wind and rain</td></tr>
+<tr><th scope="row">TV remotes</th><td data-l="Original">Google TV and infrared</td><td data-l="This version">Google TV, infrared and Chromecast</td></tr>
+<tr><th scope="row">Extras</th><td data-l="Original">Phone music and camera remote, find my phone, flashlight, spoken time</td><td data-l="This version">Pomodoro and dice</td></tr>
+<tr><th scope="row">Languages</th><td data-l="Original">Eleven</td><td data-l="This version">Three: English, Dutch and Polish</td></tr>
+</tbody></table></section>
+<section class="help"><h2>Questions and problems</h2><dl>
 <dt>The StickS3 isn't in the list</dt><dd>If the watch uses the button set <code>ptyskju-variation</code>: plug it in, wake it with KEY1 or turn it on with the power button, then try again. Otherwise: turn it off, hold the power button on the side for about 2 seconds until the green LED blinks, then try again.</dd>
-<dt>I want the original firmware back</dt><dd>Install the factory firmware for StickS3 from M5Stack's website, <a href="https://burner.m5stack.com/">burner.m5stack.com</a>.</dd>
-<dt>Does this work on other M5Stack devices?</dt><dd>No. It is made for the StickS3 only.</dd></dl></section>
+<dt>I want the factory firmware back</dt><dd>Install the factory firmware for StickS3 from M5Stack's website, <a href="https://burner.m5stack.com/">burner.m5stack.com</a>.</dd>
+<dt>Does this work on other M5Stack devices?</dt><dd>No. It is made for the StickS3 only.</dd>
+<dt>How long does the battery last?</dt><dd>That is still being measured. The number on the Battery screen is an estimate.</dd>
+<dt>Does it show notifications from my phone?</dt><dd>No, it doesn't connect to your phone for that. You only need a phone or computer for the setup.</dd>
+<dt>What does it send over the internet?</dt><dd>It gets the time from the internet. If you use the weather, it sends the location you entered, rounded to about 1 km, to <a href="https://open-meteo.com/">Open-Meteo</a>.</dd></dl></section>
 </main>
-<footer>StickWatch Ptyskju version 1.4.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Not affiliated with M5Stack.</footer>
+<footer>StickWatch Ptyskju version 1.4.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. Not affiliated with M5Stack.</footer>
 </body>
 </html>

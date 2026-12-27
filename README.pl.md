@@ -2,7 +2,7 @@
 
 # StickWatch Ptyskju version
 
-Smartwatch na **M5Stack StickS3**, noszony poziomo na nadgarstku albo ustawiony pionowo na biurku. Jedenaście tarcz, dziewięć motywów kolorystycznych, ruchome tła, defensywne narzędzia Wi-Fi i Bluetooth, pilot do telewizora i nie tylko. Po polsku, angielsku i niderlandzku.
+Smartwatch na **M5Stack StickS3**, noszony poziomo na nadgarstku albo ustawiony pionowo na biurku. Jedenaście tarcz, dziewięć motywów kolorystycznych, ruchome tła, defensywne narzędzia Wi-Fi i Bluetooth, trzy piloty do telewizora, pogoda i nie tylko. Po polsku, angielsku i niderlandzku.
 
 [English](README.md) · [Nederlands](README.nl.md)
 
@@ -10,22 +10,22 @@ Smartwatch na **M5Stack StickS3**, noszony poziomo na nadgarstku albo ustawiony 
 
 ![Ruchome tła](docs/img/motion.gif)
 
-## Różnice względem głównego projektu
+## Porównanie z oryginałem
 
-W porównaniu ze [StickWatch autorstwa Badwordz](https://github.com/Badwordz/StickWatch) 1.1.0:
+To fork projektu [StickWatch autorstwa Badwordz](https://github.com/Badwordz/StickWatch). Obie wersje są nadal rozwijane. Jeśli chcesz sterować muzyką w telefonie albo potrzebujesz innego języka, wybierz oryginał. Tabelę ostatnio sprawdzono 27 grudnia 2026.
 
-| | Główny projekt | Ta wersja |
+| | Oryginał 1.2.0 | Ta wersja 1.4.0 |
 |---|---|---|
-| **Ustawienia** | Na zegarku | Także w przeglądarce, przez Wi-Fi zegarka lub Twoje własne |
-| **Menu i tarcze** | Zawsze wszystko | Wyłączasz funkcje i tarcze, których nie używasz |
-| **Chromecast** | Brak | Odtwarzanie, pauza, przewijanie i zatrzymanie przez Wi-Fi |
-| **Pogoda** | Brak | Pogoda teraz i w najbliższych godzinach, z psem ubranym stosownie do temperatury |
-| **Pomodoro** | Brak | Minutnik pracy i przerw z trzema opcjami, które zmieniasz w przeglądarce |
-| **Kości** | Brak | Jedna lub dwie kości, moneta albo liczba od 1 do 100 |
-| **Przyciski** | Jeden stały układ | Dwa układy: `default`, jak w głównym projekcie, i `ptyskju-variation` |
-| **Położenie ekranu** | Poziomo, na dwa sposoby | Także [pionowo](#pionowo-na-biurku), z osobnym układem każdej tarczy i aplikacji |
-| **Własne elementy na tarczy** | Brak | Wybierasz w przeglądarce, co pokazuje każda tarcza |
-| **Tarcze i motywy** | Dziewięć tarcz, osiem motywów | Dwie dodatkowe tarcze, Podwójna konsola i Systemy, oraz motyw LCARS dla wszystkich tarcz, które używają motywu |
+| **Tarcze i motywy** | Dziewięć tarcz, osiem motywów | Jedenaście tarcz, dziewięć motywów |
+| **Co pokazuje tarcza** | Stały zestaw | Na dziesięciu z jedenastu tarcz wybierasz elementy |
+| **Ustawienia** | Na zegarku, kilka na stronie parowania | Na zegarku, a wszystkie także w przeglądarce, z podglądem |
+| **Położenie ekranu** | Poziomo | Poziomo lub [pionowo](#pionowo-na-biurku), z osobnym układem każdej tarczy i aplikacji |
+| **Przyciski** | Jeden układ | [Dwa układy](#przyciski) i skrót do wybranej aplikacji |
+| **Ukrywanie zbędnych rzeczy** | Pozycje menu | Pozycje menu i tarcze |
+| **Pogoda** | Teraz, deszcz w ciągu dwóch godzin, 24 godziny i pięć dni | Teraz, najbliższe godziny oraz dzisiejsze: najwyższa i najniższa, odczuwalna, wiatr i deszcz |
+| **Piloty do TV** | Google TV i podczerwień | Google TV, podczerwień i Chromecast |
+| **Dodatki** | Sterowanie muzyką i aparatem telefonu, szukanie telefonu, latarka, czas na głos | Pomodoro i kości |
+| **Języki** | Jedenaście | Trzy: polski, angielski i niderlandzki |
 
 ## Instalacja
 Otwórz **https://ptyskju.github.io/StickWatch-Ptyskju-version/** w Chrome lub Edge na komputerze i naciśnij Install. Taka aktualizacja zachowuje ustawienia, o ile nie zaznaczysz „erase device”.
@@ -33,8 +33,6 @@ Otwórz **https://ptyskju.github.io/StickWatch-Ptyskju-version/** w Chrome lub E
 Oprócz Podczerwieni w menu są dwa piloty do telewizora: **Google TV** przez Bluetooth, do Google TV i Android TV, oraz [Chromecast](#chromecast) przez Wi-Fi. Działają na zmianę: otwarcie Google TV kończy połączenie z Chromecastem.
 
 GitHub Action buduje stronę przy każdym scaleniu z `main` albo ręcznie przez **Actions, Firmware, Run workflow**. Zobacz [Builds and releases](README.md#builds-and-releases).
-
-To fork projektu [StickWatch autorstwa Badwordz](https://github.com/Badwordz/StickWatch).
 
 Instalacja zastępuje oprogramowanie na StickS3. Fabryczne przywrócisz na stronie M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
@@ -84,7 +82,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **KEY2** przechodzi do następnej tarczy, pozycji menu, ustawienia lub opcji. Memo: odtwarzanie. Stoper: okrążenie lub zerowanie. Minutnik i Pomodoro: inny czas, gdy odliczanie stoi. Kości: następna opcja. Trackery: ignorowanie trackera.
 - **Przycisk zasilania** cofa o jeden ekran. Przytrzymaj go 3 sekundy i puść, aby wyłączyć zegarek.
 
-**`default`** działa jak główny projekt. Przycisk zasilania restartuje wtedy zegarek, dwa naciśnięcia go wyłączają, a przytrzymanie przez 2 sekundy uruchamia tryb pobierania.
+**`default`** działa jak wersja 1.1.0 oryginału. Przycisk zasilania restartuje wtedy zegarek, dwa naciśnięcia go wyłączają, a przytrzymanie przez 2 sekundy uruchamia tryb pobierania.
 
 | Gdzie | KEY1 | Przytrzymaj KEY1 | KEY2 |
 |---|---|---|---|

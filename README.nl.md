@@ -2,7 +2,7 @@
 
 # StickWatch Ptyskju version
 
-Een smartwatch voor de **M5Stack StickS3**, liggend op je pols of rechtop op je bureau. Met elf wijzerplaten, negen kleurenthema's, bewegende achtergronden, defensieve wifi- en bluetooth-hulpmiddelen, een tv-afstandsbediening en meer. In het Nederlands, Engels en Pools.
+Een smartwatch voor de **M5Stack StickS3**, liggend op je pols of rechtop op je bureau. Met elf wijzerplaten, negen kleurenthema's, bewegende achtergronden, defensieve wifi- en bluetooth-hulpmiddelen, drie tv-afstandsbedieningen, het weer en meer. In het Nederlands, Engels en Pools.
 
 [English](README.md) · [Polski](README.pl.md)
 
@@ -10,22 +10,22 @@ Een smartwatch voor de **M5Stack StickS3**, liggend op je pols of rechtop op je 
 
 ![Bewegende achtergronden](docs/img/motion.gif)
 
-## Wijzigingen ten opzichte van het hoofdproject
+## Vergeleken met het origineel
 
-Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch) 1.1.0:
+Dit is een fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch). Aan beide versies wordt nog gewerkt. Wil je de muziek op je telefoon bedienen of heb je een andere taal nodig, neem dan het origineel. Deze tabel is voor het laatst gecontroleerd op 27 december 2026.
 
-| | Hoofdproject | Deze versie |
+| | Origineel 1.2.0 | Deze versie 1.4.0 |
 |---|---|---|
-| **Instellingen** | Op het horloge | Ook in je browser, via het wifi van het horloge of je eigen wifi |
-| **Menu en wijzerplaten** | Altijd alles | Zet functies en wijzerplaten uit die je niet gebruikt |
-| **Chromecast** | Niet aanwezig | Afspelen, pauzeren, spoelen en stoppen via wifi |
-| **Weer** | Niet aanwezig | Het weer nu en de komende uren, met een hond die zich erop kleedt |
-| **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
-| **Dobbelen** | Niet aanwezig | Eén of twee dobbelstenen, een munt of een getal van 1 tot 100 |
-| **Knoppen** | Eén vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
-| **Stand van het scherm** | Liggend, op twee manieren | Ook [rechtop](#rechtop-op-je-bureau), met een eigen indeling voor elke wijzerplaat en app |
-| **Eigen stukjes op een wijzerplaat** | Niet aanwezig | Kies in je browser wat elke wijzerplaat toont |
-| **Wijzerplaten en thema's** | Negen wijzerplaten, acht thema's | Twee extra wijzerplaten, Dubbele console en Systemen, en een LCARS-thema voor alle wijzerplaten die het thema volgen |
+| **Wijzerplaten en thema's** | Negen wijzerplaten, acht thema's | Elf wijzerplaten, negen thema's |
+| **Wat een wijzerplaat toont** | Ligt vast | Op tien van de elf wijzerplaten kies je zelf de stukjes |
+| **Instellingen** | Op het horloge, een paar op de koppelpagina | Op het horloge, en allemaal in je browser, met voorbeelden |
+| **Stand van het scherm** | Liggend | Liggend of [rechtop](#rechtop-op-je-bureau), met een eigen indeling voor elke wijzerplaat en app |
+| **Knoppen** | Eén indeling | [Twee indelingen](#knoppen), en een sneltoets naar een app naar keuze |
+| **Verbergen wat je niet gebruikt** | Menukeuzes | Menukeuzes en wijzerplaten |
+| **Weer** | Nu, regen in de komende twee uur, 24 uur en vijf dagen | Nu, de komende uren en vandaag: hoogste en laagste, gevoelstemperatuur, wind en regen |
+| **Tv-bediening** | Google TV en infrarood | Google TV, infrarood en Chromecast |
+| **Extra's** | Muziek en camera van je telefoon bedienen, telefoon zoeken, zaklamp, gesproken tijd | Pomodoro en dobbelen |
+| **Talen** | Elf | Drie: Nederlands, Engels en Pools |
 
 ## Installeren
 Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome of Edge op een computer en druk op Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
@@ -33,8 +33,6 @@ Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome of Edge
 In het menu zitten twee afstandsbedieningen voor je tv naast Infrarood: **Google TV** via bluetooth, voor Google TV en Android TV, en [Chromecast](#chromecast) via wifi. Ze werken om de beurt: open je Google TV, dan stopt de verbinding met de Chromecast.
 
 De pagina wordt door de GitHub Action gebouwd bij elke merge naar `main`, of met de hand via **Actions, Firmware, Run workflow**. Zie [Builds and releases](README.md#builds-and-releases).
-
-Dit is een fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch).
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
@@ -84,7 +82,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Dobbelen: volgende keuze. Trackers: tag negeren.
 - **Aan/uit-knop** gaat één scherm terug. Houd hem 3 seconden vast en laat los om het horloge uit te zetten.
 
-**`default`** werkt zoals het hoofdproject. De aan/uit-knop herstart dan het horloge, dubbel drukken zet het uit en 2 seconden vasthouden start de downloadstand.
+**`default`** werkt zoals versie 1.1.0 van het origineel. De aan/uit-knop herstart dan het horloge, dubbel drukken zet het uit en 2 seconden vasthouden start de downloadstand.
 
 | Waar | KEY1 | Lang KEY1 | KEY2 |
 |---|---|---|---|

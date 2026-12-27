@@ -2,30 +2,55 @@
 
 # StickWatch Ptyskju version
 
-A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist or standing upright on your desk. Eleven watch faces, nine colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote, the weather and more, in English, Dutch and Polish.
+Open-source firmware that turns the **M5Stack StickS3** into a smartwatch, worn sideways on your wrist or standing upright on your desk.
 
-[Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
-
-This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch).
+**[Install it from your browser](https://ptyskju.github.io/StickWatch-Ptyskju-version/)** · [Changelog](CHANGELOG.md) · [Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
 
 ![The eleven watch faces](docs/img/faces.gif)
 
-## Changes from the main project
+- **Eleven watch faces** in nine colour themes. [You choose what each one shows](#settings-in-your-browser).
+- **Seventeen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
+- **Three TV remotes:** Google TV over Bluetooth, Chromecast over Wi-Fi, and infrared.
+- **Defensive Wi-Fi and Bluetooth tools:** they warn about deauth floods and about trackers that travel with you. They only listen and scan.
+- **Settings in your browser,** with previews. No account and no phone app needed.
+- **In English, Dutch and Polish.**
 
-Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1.1.0:
+This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch). [Which one should you take?](#compared-with-the-original)
 
-| | Main project | This version |
-|---|---|---|
-| **Settings** | On the watch | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
-| **Menu and watch faces** | All functions and faces always shown | Turn off the functions and faces you don't use |
-| **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
-| **Weather** | Not available | The weather now and in the next hours, with a dog that dresses for it |
-| **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
-| **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
-| **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
-| **Screen position** | Sideways, either way round | Also [upright](#upright-on-your-desk), with its own layout for every face and app |
-| **Your own pieces on a face** | Not available | Choose what each watch face shows, in your browser |
-| **Watch faces and themes** | Nine faces, eight themes | Two more faces, Twin console and Systems, and an LCARS theme for all faces that follow the theme |
+## What it does
+
+| | |
+|---|---|
+| **Watch faces** | Rev counter, Block, Analog, Nixie, Horizon (follows the real sunrise and sunset), Digital, Rings, Sunset, Words, and two in the style of the LCARS panels from Star Trek: Twin console and Systems |
+| **Your own pieces** | On every face except Nixie, choose what it shows: steps, temperature, wind, week number, the next alarm and more. See [Settings in your browser](#settings-in-your-browser) |
+| **Themes and digits** | Nine colour themes, LCARS among them, and eight digit styles. Red at night switches to a dim red theme from 11 pm to 7 am |
+| **Moving backgrounds** | Stars, Waves, Snow, Code rain and Aurora on four of the faces. Sunset and Horizon move by themselves |
+| **Wi-Fi scan** | Nearby networks and how well each is secured, including protection against fake deauth frames (PMF) |
+| **Wi-Fi guard** | Listens for deauth floods and warns you |
+| **Channels** | Live airtime per 2.4 GHz channel and the quietest choice |
+| **BT scan** | Nearby Bluetooth LE devices |
+| **Trackers** | Warns when the same Find My, SmartTag, Tile or Google tag keeps moving with you, and helps you find it |
+| **Google TV** | Full remote over Bluetooth, for Google TV and Android TV |
+| **Chromecast** | Play, pause, skip and stop whatever is being cast, over Wi-Fi. See [Chromecast](#chromecast) |
+| **Infrared** | TV remote with codes for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
+| **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
+| **Weather** | The weather now and in the next hours, plus high and low, feels-like, wind and rain, over Wi-Fi. See [Weather](#weather) |
+| **Pomodoro** | Work and break timer with three presets of your own |
+| **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
+| **Steps** | Step counter with a daily goal, also while the watch sleeps |
+| **Stopwatch, Timer, Alarm** | Laps, timers from 1 to 90 minutes, and an alarm for the days you choose |
+| **Battery** | The charge, and an estimate of what the screen, radio and sleep use |
+| **Upright** | Every face and app also has an upright layout. See [Upright on your desk](#upright-on-your-desk) |
+| **Raise to wake** | Three levels, and off at night if you like |
+| **Shortcut** | Hold KEY2 to open an app of your choice from any screen |
+
+![Moving backgrounds](docs/img/motion.gif)
+
+![Nine colour themes](docs/img/themes.png)
+
+![Eight digit styles](docs/img/digits.png)
+
+The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or disconnect anything.
 
 ## Install
 
@@ -41,34 +66,6 @@ If the StickS3 isn't found:
 `ptyskju-variation` locks download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `default` or install other firmware. If the firmware ever fails to start and USB doesn't find the watch, unplug it, let the battery run completely empty, and then hold the power button as above.
 
 If the screen stays black after installing, press the power button once. What the power button does while the watch is awake depends on the button set, see [Power button](#power-button).
-
-## Builds and releases
-
-The [Firmware workflow](https://github.com/ptyskju/StickWatch-Ptyskju-version/actions/workflows/firmware.yml) compiles the sketch and publishes the install page above. It runs on every push to `main`, which includes merged pull requests. To run it by hand, open the workflow and press **Run workflow**. A run from another branch only builds; it doesn't publish.
-
-One-time setup:
-
-1. **Actions** tab: enable workflows. GitHub turns them off on forks.
-2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
-
-### Test a branch on your watch
-The [test page](https://ptyskju.github.io/StickWatch-Ptyskju-version/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:
-
-- **A branch:** open the workflow, press **Run workflow**, leave **Use workflow from** on `main` and type the branch name. When the run is done, reload the test page and press **Install this build**. There is one test build at a time. It stays until the next one, for as long as GitHub keeps the download (90 days by default).
-- **A file:** choose a `stickwatch.bin` or a full image from your computer. It goes to the watch over USB and isn't uploaded.
-
-### Flash by hand
-Each run also has a `stickwatch-firmware` download with the .bin files: `stickwatch.bin` and the three files a stick with other firmware also needs. To flash them yourself (`pip install esptool`), with the stick already running StickWatch Ptyskju version and keeping its settings:
-
-```
-esptool.py --chip esp32s3 write_flash 0x10000 stickwatch.bin
-```
-
-On a stick with other firmware:
-
-```
-esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 stickwatch.bin
-```
 
 ## First start
 
@@ -95,35 +92,6 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 
 - It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. The watch stays awake while it is on, which costs battery.
 - There is no password: while it is on, anyone on your Wi-Fi can change the watch's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
-
-## What it does
-
-| | |
-|---|---|
-| **Watch faces** | Rev counter, Block, Analog, Nixie, Horizon (follows the real sunrise and sunset), Digital, Rings, Sunset, Words, and two in the style of the LCARS panels from Star Trek: Twin console and Systems |
-| **Themes and digits** | Nine colour themes, LCARS among them, and eight digit styles. Red at night switches to a dim red theme from 11 pm to 7 am |
-| **Moving backgrounds** | Stars, Waves, Snow, Code rain and Aurora on four of the faces. Sunset and Horizon move by themselves |
-| **Wi-Fi scan** | Nearby networks and how well each is secured, including protection against fake deauth frames (PMF) |
-| **Wi-Fi guard** | Listens for deauth floods and warns you |
-| **Channels** | Live airtime per 2.4 GHz channel and the quietest choice |
-| **BT scan** | Nearby Bluetooth LE devices |
-| **Trackers** | Warns when the same Find My, SmartTag, Tile or Google tag keeps moving with you, and helps you find it |
-| **Google TV** | Full remote over Bluetooth, for Google TV and Android TV |
-| **Chromecast** | Play, pause, skip and stop whatever is being cast, over Wi-Fi. See [Chromecast](#chromecast) |
-| **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
-| **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
-| **Weather** | The weather now and in the next hours, plus high and low, feels-like, wind and rain, over Wi-Fi. See [Weather](#weather) |
-| **Pomodoro** | Work and break timer with three presets of your own |
-| **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
-| **Steps, Stopwatch, Timer, Alarm, Battery** | The everyday things |
-
-![Moving backgrounds](docs/img/motion.gif)
-
-![Nine colour themes](docs/img/themes.png)
-
-![Eight digit styles](docs/img/digits.png)
-
-The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or disconnect anything.
 
 ## Buttons
 
@@ -170,7 +138,7 @@ The colour theme and digit style are in Settings.
 
 ### default
 
-The same as the main project, including the power button.
+The same as in version 1.1.0 of the original, including the power button.
 
 | Where | KEY1 | Hold KEY1 | KEY2 |
 |---|---|---|---|
@@ -296,9 +264,55 @@ Set **Settings, Rotate screen** to 90° or 270°, on the watch or in your browse
 - **Themes** colour nine of the eleven faces, the menu and all apps. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings, Sunset, Twin console and Systems.
 - **Red at night** can be turned off in Settings. Pick another theme during the night and it stays off until the next night.
 - **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%. The charger limit does not apply to the Weather app; the 20% rule does. The short movements between screens and the fading light always run, unless you turn Motion off: then everything switches at once, and you don't see the line for holding a button or the dimmed screen before sleep.
+- **Your phone:** the watch doesn't show notifications and can't control your phone's music. You only need a phone or computer for the setup.
 - **Battery life** is still being measured. The number on the Battery screen is an estimate.
 - The watch only sees **2.4 GHz** Wi-Fi.
 - Your Wi-Fi password is stored on the watch, unencrypted. Use Erase in the web flasher before you give the watch away.
+
+## Compared with the original
+
+Both versions are still being developed. If you want to control your phone's music or need another language, take [the original](https://github.com/Badwordz/StickWatch). This table was last checked on 27 December 2026.
+
+| | Original 1.2.0 | This version 1.4.0 |
+|---|---|---|
+| **Watch faces and themes** | Nine faces, eight themes | Eleven faces, nine themes |
+| **What a face shows** | Fixed | You choose the pieces on ten of the eleven faces |
+| **Settings** | On the watch, a few on the setup page | On the watch, and all of them in your browser with previews |
+| **Screen position** | Sideways | Sideways or [upright](#upright-on-your-desk), with its own layout for every face and app |
+| **Buttons** | One layout | [Two layouts](#buttons), and a shortcut to an app of your choice |
+| **Hide what you don't use** | Menu items | Menu items and watch faces |
+| **Weather** | Now, rain for the next two hours, 24 hours and five days | Now, the next hours and today's high and low, feels-like, wind and rain |
+| **TV remotes** | Google TV and infrared | Google TV, infrared and Chromecast |
+| **Extras** | Phone music and camera remote, find my phone, flashlight, spoken time | Pomodoro and dice |
+| **Languages** | Eleven | Three: English, Dutch and Polish |
+
+## Builds and releases
+
+The [Firmware workflow](https://github.com/ptyskju/StickWatch-Ptyskju-version/actions/workflows/firmware.yml) compiles the sketch and publishes the install page above. It runs on every push to `main`, which includes merged pull requests. To run it by hand, open the workflow and press **Run workflow**. A run from another branch only builds; it doesn't publish.
+
+One-time setup:
+
+1. **Actions** tab: enable workflows. GitHub turns them off on forks.
+2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
+
+### Test a branch on your watch
+The [test page](https://ptyskju.github.io/StickWatch-Ptyskju-version/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:
+
+- **A branch:** open the workflow, press **Run workflow**, leave **Use workflow from** on `main` and type the branch name. When the run is done, reload the test page and press **Install this build**. There is one test build at a time. It stays until the next one, for as long as GitHub keeps the download (90 days by default).
+- **A file:** choose a `stickwatch.bin` or a full image from your computer. It goes to the watch over USB and isn't uploaded.
+
+### Flash by hand
+Each run also has a `stickwatch-firmware` download with the .bin files: `stickwatch.bin` and the three files a stick with other firmware also needs. To flash them yourself (`pip install esptool`), with the stick already running StickWatch Ptyskju version and keeping its settings:
+
+```
+esptool.py --chip esp32s3 write_flash 0x10000 stickwatch.bin
+```
+
+On a stick with other firmware:
+
+```
+esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 stickwatch.bin
+```
 
 ## Build it yourself
 
