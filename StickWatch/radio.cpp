@@ -162,6 +162,8 @@ bool wifiConnectKnown(uint32_t ms,char* name,bool quick){
 bool timeSync(uint32_t ms){ if(esp_sntp_enabled()) esp_sntp_stop(); sntp_set_sync_status(SNTP_SYNC_STATUS_RESET); configTzTime(gTz,"pool.ntp.org","time.cloudflare.com"); uint32_t t=millis(); while(millis()-t<ms){ if(sntp_get_sync_status()==SNTP_SYNC_STATUS_COMPLETED){ esp_sntp_stop(); return true; } if(syncStep) syncStep(SYNC_TIME,(millis()-t)/(float)ms); delay(50); } esp_sntp_stop(); return false; }
 
 // ---- Koppelen ------------------------------------------------------------
+// WebServer helpt één browser tegelijk en wacht tot 5 s op een verbinding die niets stuurt. Browsers openen die op voorraad, en dan bleef opslaan hangen. Staat er iemand te wachten, dan gaat zo'n stille verbinding er na 0,4 s uit.
+struct Web:WebServer{ using WebServer::WebServer; void handleClient() override { if(_currentStatus==HC_WAIT_READ&&!_currentClient.available()&&millis()-_statusChange>400&&_server.hasClient()) _statusChange=millis()-HTTP_MAX_DATA_WAIT-1; WebServer::handleClient(); } };
 static WebServer* web; static DNSServer* dns; static String netJson; static uint32_t pairT0,connT0; static int pairSt; static char wantS[33],wantP[65]; static bool cfgNew; static PairCfg pc;
 // Alle instellingen. De pagina tekent wat /set.json opsomt, dus een nieuwe instelling hoeft alleen in FLD te staan.
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
@@ -227,14 +229,14 @@ static void setRoutes(){
 void homeStop(){ if(!home) return; home=false; web->stop(); delete web; web=nullptr; radioOff(); }
 bool homeStart(char* ip){
   homeStop(); if(!wifiConnectKnown(9000,nullptr)){ radioOff(); return false; } home=true; cfgNew=false; pairT0=lostT=millis(); strlcpy(ip,WiFi.localIP().toString().c_str(),16);
-  web=new WebServer(80); static const char* hdr[]={"Origin"}; web->collectHeaders(hdr,1); setRoutes(); web->onNotFound([]{ web->sendHeader("Location","/settings"); web->send(302,"text/plain",""); }); web->begin(); return true; }
+  web=new Web(80); static const char* hdr[]={"Origin"}; web->collectHeaders(hdr,1); setRoutes(); web->onNotFound([]{ web->sendHeader("Location","/settings"); web->send(302,"text/plain",""); }); web->begin(); return true; }
 bool homeTick(char* ip,PairCfg& c,bool& ch){
   if(!home) return false; pc=c; web->handleClient(); if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis();
   if(WiFi.status()==WL_CONNECTED){ lostT=t; strlcpy(ip,WiFi.localIP().toString().c_str(),16); } return t-lostT<15000&&t-pairT0<300000; }
 void pairStart(Ui& u,const PairCfg& c){
   pc=c; cfgNew=false; ownLang=ownClock=false; radioOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); int n=WiFi.scanNetworks(false,false,false,200); netJson="["; int put=0; for(int i=0;i<n&&put<15;i++){ String s=WiFi.SSID(i); if(!s.length()) continue; bool dup=false; for(int k=0;k<i;k++) if(WiFi.SSID(k)==s) dup=true; if(dup) continue; if(put++) netJson+=','; netJson+="{\"s\":"; jstr(netJson,s.c_str()); netJson+=",\"r\":"+String(WiFi.RSSI(i))+",\"o\":"+(WiFi.encryptionType(i)==WIFI_AUTH_OPEN?"1":"0")+"}"; } netJson+="]"; WiFi.scanDelete();
   uint8_t mac[6]; esp_read_mac(mac,ESP_MAC_WIFI_STA); sprintf(u.apSsid,"StickWatch-%02X%02X",mac[4],mac[5]); static const char A[]="abcdefghjkmnpqrstuvwxyz23456789"; for(int i=0;i<10;i++) u.apPass[i]=A[esp_random()%31]; u.apPass[10]=0; sprintf(u.qr,"WIFI:T:WPA;S:%s;P:%s;;",u.apSsid,u.apPass);
-  WiFi.mode(WIFI_AP_STA); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100); dns=new DNSServer; dns->start(53,"*",WiFi.softAPIP()); web=new WebServer(80);
+  WiFi.mode(WIFI_AP_STA); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100); dns=new DNSServer; dns->start(53,"*",WiFi.softAPIP()); web=new Web(80);
   web->on("/",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",PAIR_GZ,sizeof PAIR_GZ); });
   web->on("/info",HTTP_GET,[]{ web->send(200,"application/json","{\"nets\":"+netJson+",\"la\":"+String(pc.lang)+",\"set\":"+String(pc.locSet)+",\"v\":\"" SW_VERSION "\"}"); });
   web->on("/status",HTTP_GET,[]{ web->send(200,"text/plain",String(pairSt)); });

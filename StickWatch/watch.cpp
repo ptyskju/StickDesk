@@ -248,6 +248,7 @@ static void sendIr(){ bool ok; if(learned[u.fn].n){ ok=true; for(int i=0;i<3;i++
 static void imuRedo(){ if(!rt.imuOk){ stepsUpdate(); rt.imuOk=imuSetup(cfg.wrist,cfg.rot); rt.stepRaw=0; } }
 static void keysPower(){ pwrAwake(cfg.keys!=KEYS_DEFAULT); }   // bij "default" doet de voedingschip zelf wat de aan/uit-knop doet
 static void pairApply(const PairCfg& c){                   // instellingen van de webpagina overnemen
+  const bool had=wxFace();
   bool place=c.lat!=cfg.lat||c.lon!=cfg.lon||c.locSet!=cfg.locSet,every=c.wxEvery!=cfg.wxEvery,rot=c.rot!=cfg.rot,imu=rot||c.wrist!=cfg.wrist,snd=c.sound!=cfg.sound,keys=c.keys!=cfg.keys; if(c.theme!=cfg.theme&&redNow()) redPause=true; if(c.nred!=cfg.nred) redPause=false;
 #define X(f) cfg.f=c.f;
   PAIR_FIELDS(X)
@@ -255,7 +256,7 @@ static void pairApply(const PairCfg& c){                   // instellingen van d
   strlcpy(cfg.tz,c.tz,sizeof cfg.tz); strlcpy(cfg.place,c.place,sizeof cfg.place); u.face=cfg.face; if(rot) turn(); if(imu) rt.imuOk=false; if(keys) keysPower(); if(snd&&scr!=S_MEMO&&scr!=S_SOUND) beep(1800,60);   // niet door een opname heen
   if(memcmp(u.slot,c.slot,sizeof u.slot)){ memcpy(u.slot,c.slot,sizeof u.slot); slotsSave(); }
   if(place){ wxDrop(); wx.at=0; wxBad=0; } if(place||every) wxNext=wx.at?wx.at+wxSecs():0;
-  if(webSt==WEB_ON&&wxFace()&&(!wx.at||nowS()>=wx.at+wxSecs())) wxLoad();   // het weer net op de wijzerplaat gezet: meteen ophalen, de verbinding is er toch
+  if(webSt==WEB_ON&&(!had||place)&&wxFace()&&(!wx.at||nowS()>=wx.at+wxSecs())) wxLoad();   // het weer net op de wijzerplaat gezet: meteen ophalen, de verbinding is er toch
   cfgApply(); imuRedo(); cfgSave(); setVals(); dirty=true; }
 static void setChange(){
   switch(u.setSel){ case SET_THEME: nextTheme(); break; case SET_FONT: cfg.font=(cfg.font+1)%fontCount(); break; case SET_BG: cfg.bg=(cfg.bg+1)%BG_COUNT; break; case SET_MOTION: cfg.motion=(cfg.motion+1)%3; break; case SET_NRED: cfg.nred^=1; redPause=false; break;
