@@ -428,7 +428,7 @@ int uiPages(Screen s,const Ui& u,bool tall,int& at){ at=0; const int per=tall?5:
   switch(s){ case S_SETTINGS: at=u.setSel/SET_TILES; return SET_COUNT/SET_TILES; case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel);
     case S_WDETAIL: if(u.keys!=KEYS_PTYSKJU) return 0; at=u.sel; return u.netCount;   // alleen daar kun je hier door naar het volgende netwerk
     case S_LEARN: at=u.learnFn%5; return 5; case S_CAST: return u.castState==CS_LIST?list(u.castCount,u.castSel):0;
-    case S_WEATHER: { const char *a,*b; if(!u.wxPage||wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
+    case S_WEATHER: { const char *a,*b; if(wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
     default: return 0; } }
 // Tot en met DOTS pagina's is er een stip per pagina. Bij meer staat de actieve in het midden en schuift de rij bij elke stap een plek op, eindeloos rond; de randen vervagen.
 static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const auto q=tall?c.readPixelRGB(60,2):c.readPixelRGB(18,40); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg);

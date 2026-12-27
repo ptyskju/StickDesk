@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.4.0"
+#define SW_VERSION "1.3.4"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -54,7 +54,7 @@ enum : uint8_t { WXS_OK, WXS_PLACE, WXS_PAIR, WXS_WAIT, WXS_FAIL };   // te zien
 enum : uint8_t { LOC_NONE, LOC_GUESS, LOC_OWN };         // de plaats: geen, geraden uit de tijdzone bij het koppelen, of zelf ingevuld. Het weer gebruikt alleen de laatste
 enum { PLACE_LEN = 40 };                                 // ruimte voor de plaatsnaam, met de afsluitende 0
 enum { WX_STRIP = 6 };                                   // uren in de strook
-enum : uint8_t { WXP_MAIN, WXP_FEEL, WXP_WIND, WXP_RAIN, WXP_COUNT };   // de schermen van de app Weer, in volgorde
+enum : uint8_t { WXP_MAIN, WXP_DAY, WXP_FEEL, WXP_WIND, WXP_RAIN, WXP_COUNT };   // de schermen van de app Weer, in volgorde
 enum : uint8_t { WU_KMH, WU_MS, WU_MPH, WU_COUNT };      // eenheid voor de wind
 enum : uint8_t { WXT_DRY, WXT_TODRY, WXT_TOWET, WXT_WET };   // neerslag: blijft droog, wordt droog om turnH, begint om turnH, houdt aan
 struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; uint8_t atH, atM;   // old: niet meer bijgewerkt sinds atH:atM

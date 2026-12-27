@@ -31,7 +31,7 @@ bool wxView(const Wx& w,uint32_t now,uint32_t oldAfter,WxNow& v){
   const int32_t age=(int32_t)(now-w.at); const bool fresh=age<2700; const uint8_t c=fresh?w.c:w.hc[i]; v.t=fresh?w.t:w.ht[i]; v.c=c&~WX_NIGHT; v.night=c&WX_NIGHT; for(int k=0;k<WX_STRIP;k++) v.next[k]=w.ht[i+1+k];
   time_t a=w.at,n=now; tm x,y; localtime_r(&a,&x); localtime_r(&n,&y); const int d=age>0&&x.tm_yday!=y.tm_yday; v.hi=w.hi[d]>v.t?w.hi[d]:v.t; v.lo=w.lo[d]<v.t?w.lo[d]:v.t;
   v.old=age>(int32_t)oldAfter; v.atH=x.tm_hour; v.atM=x.tm_min;
-  const WxMore& m=fresh?w.m:w.hm[i]; v.feel=m.feel; v.hum=m.hum; v.wind=m.wind; v.gust=m.gust==WX_NONE?0:m.gust; v.dir=m.dir; v.rain=w.hr[i+1]; v.has=1<<WXP_MAIN|(m.feel!=INT16_MIN)<<WXP_FEEL|(m.wind!=WX_NONE)<<WXP_WIND|(v.rain!=WX_NONE)<<WXP_RAIN;
+  const WxMore& m=fresh?w.m:w.hm[i]; v.feel=m.feel; v.hum=m.hum; v.wind=m.wind; v.gust=m.gust==WX_NONE?0:m.gust; v.dir=m.dir; v.rain=w.hr[i+1]; v.has=1<<WXP_MAIN|1<<WXP_DAY|(m.feel!=INT16_MIN)<<WXP_FEEL|(m.wind!=WX_NONE)<<WXP_WIND|(v.rain!=WX_NONE)<<WXP_RAIN;
   // Wanneer slaat het om? De grens is 30%; droog telt pas na twee droge uren. Regent het nu, dan is dit uur nat, wat de kans ook zegt.
   auto wet=[&](int k){ const uint8_t p=w.hr[i+1+k]; return p!=WX_NONE&&p>=30; }; const bool now_=v.c>=WX_DRIZZLE||wet(0); v.turn=now_?WXT_WET:WXT_DRY; v.turnH=0;
   for(int k=1;k<=12&&i+2+k<WX_HOURS&&w.hr[i+1+k]!=WX_NONE;k++) if(now_?!wet(k)&&!wet(k+1):wet(k)){ v.turn=now_?WXT_TODRY:WXT_TOWET; time_t q=w.h0+(i+k)*3600; tm z; localtime_r(&q,&z); v.turnH=z.tm_hour; break; }

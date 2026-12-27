@@ -1,7 +1,8 @@
 # Changelog
 
-## 1.4.0 (27 December 2026)
-- Weather: three more screens, for what it **feels like**, the **wind** and the chance of **rain** or snow. Each shows one big number, a short piece of advice and one more fact, such as gusts or when it gets dry again. The colour tells you how bad it is.
+## 1.3.4 (27 December 2026)
+- Weather: four more screens, for today's **high and low**, what it **feels like**, the **wind** and the chance of **rain** or snow. Each has big numbers, a short piece of advice and one more fact, such as gusts or when it gets dry again. The colour tells you how bad it is.
+- The high and low are no longer in the bar of the main weather screen. That now shows the dots, like the other screens.
 - Go through them with KEY2 in `ptyskju-variation`, or by holding KEY1 in `default`. Holding KEY1 there used to update the weather, like a short press; the short press still does.
 - New setting **Wind speed**: km/h, m/s or mph, on the watch and on the settings page.
 - Settings on the watch are now tiles, four per page and sorted by subject: look, screen, night and sound, apps, time and place, buttons and connections. In `ptyskju-variation`, hold KEY1 to jump to the next page.
