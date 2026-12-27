@@ -215,9 +215,9 @@ static void pico(Cv& c,const Ui& u,uint8_t p,int x,int y,uint32_t col,uint32_t b
   else if(p==P_WIND){ static const uint8_t W3[3][3]={{2,13,13},{2,9,17},{5,5,14}}; for(auto& l:W3) seg(c,x+l[0],y-l[1],x+l[2],y-l[1],1,col); seg(c,x+13,y-13,x+14,y-15,1,col); seg(c,x+14,y-5,x+15,y-3,1,col); }
   else if(p==P_RAIN){ c.fillSmoothCircle(x+10,y-5,5,K(c,col)); c.fillTriangle(x+10,y-16,x+6,y-7,x+14,y-7,K(c,col)); }   // druppel
   else if(p==P_ALARM){ c.fillSmoothCircle(x+10,y-6,7,K(c,col)); c.fillSmoothCircle(x+10,y-6,5,K(c,back)); seg(c,x+10,y-6,x+10,y-9,.8f,col); seg(c,x+10,y-6,x+12,y-6,.8f,col); } }
-// Een stukje als losse tekst: liefst voluit, anders icoon met waarde, in het eerste lettertype dat past. De hond is geen tekst: die staat met zijn poten foot punten onder de grondlijn y.
-static void tag(Cv& c,const Ui& u,uint8_t p,int x,int y,int w,std::initializer_list<Fnt*> f,uint32_t col,uint32_t back,Al a=L,uint32_t icol=0,bool words=false,int foot=6){
-  if(!p) return; if(p==P_DOG){ dog(c,u,a==L?x+17:a==R_?x-17:x,y+foot,mix(back,col,40)); return; }
+// Een stukje als losse tekst: liefst voluit, anders icoon met waarde, in het eerste lettertype dat past. De hond is geen tekst: die staat met zijn poten net onder de grondlijn y.
+static void tag(Cv& c,const Ui& u,uint8_t p,int x,int y,int w,std::initializer_list<Fnt*> f,uint32_t col,uint32_t back,Al a=L,uint32_t icol=0,bool words=false){
+  if(!p) return; if(p==P_DOG){ dog(c,u,a==L?x+12:a==R_?x-12:x,y+4,mix(back,col,40)); return; }
   if(p==P_BAT) col=batCol(u,col); Fnt& last=**(f.end()-1);
   if(p==P_DATE&&u.timeOk){ char q[16]; date(q,u); if(W(c,q,last)>w) p=P_WDAY; }   // te smal voor de hele datum: dan zonder maand
   Val v=val(u,p); if(!v.v[0]) return; if(p==P_WIND&&W(c,v.v,last)>w) if(char* e=strchr(v.v,' ')){ *e=0; strcpy(v.full,v.v); }   // en een storm in een smal vak zonder eenheid
@@ -239,7 +239,7 @@ static void toeren(Cv& c,const Ui& u){
   for(int i=0;i<=40;i++){ float v=i*1.5f,a=(-135+v*4.5f)*(float)M_PI/180; bool on=v<=s; uint32_t col=dialCol(dp,v,on); float r1=r-(i%5==0?14:9);
     seg(c,cx+sinf(a)*r1,cy-cosf(a)*r1,cx+sinf(a)*(r-1),cy-cosf(a)*(r-1),1.3f,col); }
   ringTxt(c,u,dp,(int)cx,70,121);
-  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,233,(sl(u,1)==P_DOG?31:34)+(ZH[zf][0]+1)/2,b,Zs(),th->fg,R_); tag(c,u,sl(u,1),233,78,99,{&F20,&F18},th->mut,th->bg,R_,0,true,3);   // de tijd maakt plaats voor de oren van de hond
+  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,233,34+(ZH[zf][0]+1)/2,b,Zs(),th->fg,R_); tag(c,u,sl(u,1),233,sl(u,1)==P_DOG?76:78,99,{&F20,&F18},th->mut,th->bg,R_,0,true);   // de hond twee punten hoger, los van de rij eronder
   for(int i=0;i<2;i++){ const uint8_t p=sl(u,2+i); if(!p) continue; const int y=98+i*24; const Val v=val(u,p); const uint32_t vc=p==P_BAT?batCol(u,th->fg):v.dim?th->mut:th->fg,bc=p==P_BAT?vc:th->a1; if(W(c,v.name,F18)+W(c,v.v,F20)<=100||!hasIcon(p)) TF(c,136,y,v.name,F18,th->mut,100-W(c,v.v,F20)); else pico(c,u,p,134,y,th->mut,th->bg); T(c,233,y,v.v,W(c,v.v,F20)>97?F18:F20,vc,R_);
     R(c,136,y+4,97,4,track); if(pieceFits(p,K_GAUGE)) R(c,136,y+4,(int)(97*(v.p>1?1:v.p)),4,bc); }
 }
@@ -263,7 +263,7 @@ static void digi(Cv& c,const Ui& u){ backdrop(c,u); char b[32],h[4],m[4];
   tag(c,u,sl(u,2),8,130,66,{&F18,&F16},th->fg,th->bg,L,th->a2); tag(c,u,sl(u,3),134,130,108,{&F18,&F16},th->mut,th->bg,C_,th->a2,true); tag(c,u,sl(u,4),232,130,44,{&F18,&F16},th->fg,th->bg,R_,th->a2); }
 static void ringen(Cv& c,const Ui& u){ backdrop(c,u); char b[16],h[4],m[4]; const int cx=63,cy=67; float p[3]; uint32_t col[3]={th->a1,th->a2,th->m[1]}; Val v3[3]; for(int i=0;i<3;i++){ v3[i]=val(u,sl(u,i)); p[i]=v3[i].p; if(sl(u,i)==P_BAT) col[i]=batCol(u,col[i]); }
   for(int i=0;i<3;i++){ int ro=62-i*16,ri=ro-12; float v=p[i]>1?1:p[i]; c.fillArc(cx,cy,ri,ro,0,360,K(c,mix(th->bg,col[i],20))); if(v>.004f){ c.fillArc(cx,cy,ri,ro,-90,-90+360*v,K(c,col[i])); float a=v*2*(float)M_PI,rm=(ro+ri)/2.f; c.fillSmoothCircle(cx,(int)(cy-rm+.5f),6,K(c,col[i])); c.fillSmoothCircle((int)(cx+sinf(a)*rm+.5f),(int)(cy-cosf(a)*rm+.5f),6,K(c,col[i])); } }
-  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,233,28+(ZH[zf][0]+1)/2,b,Zs(),th->fg,R_); tag(c,u,sl(u,3),233,70,99,{&F18,&F16},th->mut,th->bg,R_,0,true,8);
+  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,233,28+(ZH[zf][0]+1)/2,b,Zs(),th->fg,R_); tag(c,u,sl(u,3),233,70,99,{&F18,&F16},th->mut,th->bg,R_,0,true);
   for(int i=0;i<3;i++){ int y=92+i*19; const uint8_t q=sl(u,i); const Val& v=v3[i]; c.fillSmoothCircle(134,y-6,4,K(c,col[i])); if(W(c,v.name,F18)+W(c,v.v,F18)<87) T(c,143,y,v.name,F18,th->mut); else if(hasIcon(q)) pico(c,u,q,143,y,th->mut,th->bg); T(c,233,y,v.v,F18,th->fg,R_); } }
 static void retro(Cv& c,const Ui& u){ uint32_t top=mix(th->bg,th->a1,8),low=mix(th->bg,th->a1,45); char b[16],h[4],m[4]; bool light=th==&THEMES[5];
   for(int y=0;y<92;y+=4) R(c,0,y,240,4,mix(top,low,y));
@@ -271,7 +271,7 @@ static void retro(Cv& c,const Ui& u){ uint32_t top=mix(th->bg,th->a1,8),low=mix(
   for(int y=-40;y<=40;y++){ int Y=60+y; if(Y>=92) break; if(y>2){ float q=fmodf(y+90-fmodf(t*5,9),9); if(q<(y-2)/8.f) continue; } int w=(int)sqrtf(1600-y*y); c.drawFastHLine(120-w,Y,2*w,K(c,mix(th->a2,th->a1,(y+40)*100/80))); }
   uint32_t fl=light?mix(th->bg,th->a1,14):mix(0x000000,th->bg,70),ln=th->a1; R(c,0,92,240,43,fl); R(c,0,91,240,2,ln); for(int i=0;i<9;i++){ float z=1+i-fmodf(t*1.4f,1); if(z<.5f) z=.5f; int y=(int)(92+26/z); if(y<135) c.drawFastHLine(0,y,240,K(c,mix(fl,ln,z>6?30:66-(int)(z*6)))); } for(int i=-9;i<=9;i++) c.drawLine(120+i*9,93,120+i*34,134,K(c,mix(fl,ln,60)));
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); int y=54+(ZH[zf][2]+1)/2; uint32_t sh=light?th->bg:mix(0x000000,th->bg,60); T(c,122,y+2,b,Zx(),sh,C_); T(c,119,y-1,b,Zx(),sh,C_); T(c,120,y,b,Zx(),light||th==&THEMES[THEME_RED]?th->fg:0xFFFFFF,C_);
-  for(int i=0;i<2;i++) if(const uint8_t p=sl(u,i)){ if(p!=P_DOG){ const int w=tagW(c,u,p,F20); R(c,i?224-w:0,113,w+16,22,fl); } tag(c,u,p,i?232:8,130,108,{&F20},th->fg,fl,i?R_:L,th->a2,false,3); } }
+  for(int i=0;i<2;i++) if(const uint8_t p=sl(u,i)){ if(p!=P_DOG){ const int w=tagW(c,u,p,F20); R(c,i?224-w:0,113,w+16,22,fl); } tag(c,u,p,i?232:8,130,108,{&F20},th->fg,fl,i?R_:L,th->a2); } }
 // De tijd in woorden, op vijf minuten nauwkeurig. De puntjes rechts tellen de minuten ertussen.
 struct Words { const char *a,*b; char h[16]; bool za; };    // twee regels en het uur; za: in het Pools "za kwadrans piąta", dan is za het kleine woord
 static Words words(const Ui& u){ static const char* const NLH[12]={"twaalf","een","twee","drie","vier","vijf","zes","zeven","acht","negen","tien","elf"}; static const char* const ENH[12]={"twelve","one","two","three","four","five","six","seven","eight","nine","ten","eleven"};
@@ -282,9 +282,9 @@ static Words words(const Ui& u){ static const char* const NLH[12]={"twaalf","een
   else { static const char* const A[12]={"it is","five","ten","quarter","twenty","twenty-five","half","twenty-five","twenty","quarter","ten","five"}; a=A[q]; b=q==0?"":q<=6?"past":"to"; strcpy(l3,ENH[(H+(q>6?1:0))%12]); }
   if(!u.timeOk){ a=TR("geen","no","brak"); b=TR("tijd","time","godziny"); l3[0]=0; } return o; }
 static void woord(Cv& c,const Ui& u){ backdrop(c,u); const Words w=words(u); const char *a=w.a,*b=w.b,*l3=w.h; const bool za=w.za; const int rest=u.now.tm_min%5;
-  if(b[0]){ const int y=sl(u,0)==P_DOG?28:35;   /* de staart van een j of g komt anders op de hond */ T(c,12,y,a,M36,za?th->mut:th->fg); T(c,12,y+34,b,M36,za?th->fg:th->mut); T(c,12,y+68,l3,M36,th->a1); } else { T(c,12,54,a,M36,th->mut); T(c,12,92,l3,M36,th->a1); }
+  if(b[0]){ T(c,12,35,a,M36,za?th->mut:th->fg); T(c,12,69,b,M36,za?th->fg:th->mut); T(c,12,103,l3,M36,th->a1); } else { T(c,12,54,a,M36,th->mut); T(c,12,92,l3,M36,th->a1); }
   if(u.timeOk) for(int i=0;i<4;i++) c.fillSmoothCircle(226,24+i*20,5,K(c,i<rest?th->a2:mix(th->bg,th->fg,16)));
-  tag(c,u,sl(u,0),12,130,106,{&F18},th->mut,th->bg,L,0,true,5); tag(c,u,sl(u,1),232,130,106,{&F18},th->mut,th->bg,R_,0,true,5); }
+  tag(c,u,sl(u,0),12,130,106,{&F18},th->mut,th->bg,L,0,true); tag(c,u,sl(u,1),232,130,106,{&F18},th->mut,th->bg,R_,0,true); }
 // Hoekstuk voor de LCARS-platen: een kolom links met een balk bovenaan, of onderaan als onder waar is. ro en ri zijn de ronding buiten en binnen.
 static void elbow(Cv& c,int x,int y,int w,int h,int col,int balk,int ro,int ri,bool onder,uint32_t v){ int by=onder?y+h-balk:y,iy=onder?by-ri:y+balk,oy=onder?y+h-ro:y;
   R(c,x,y,col,h,v); R(c,x,by,w,balk,v); R(c,x+col,iy,ri,ri,v); R(c,x,oy,ro,ro,th->bg);
@@ -305,7 +305,7 @@ static void console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h
   if(u.timeOk){ T(c,35,18,DAY[u.now.tm_wday%7],F18,ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,35,65,b,D23,ink,R_); } { const Val a=val(u,r0),z=val(u,r1); T(c,35,103,small(r0,a.v).s,F18,ink,R_); T(c,r1==P_BAT&&u.bat>99?37:35,130,small(r1,z.v).s,F18,ink,R_); }
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,141,36+(ZH[zf][1]+1)/2,b,Zm(),th->fg,C_);
   static const uint8_t px[3]={57,118,182},pv[3]={56,119,182},pm[3]={83,146,209}; const uint32_t pk[3]={k[3],k[0],k[2]};
-  for(int i=0;i<3;i++){ uint8_t p=sl(u,i); if(!p) continue; if(p==P_DATE) p=P_WDAY; const Val v=val(u,p); Tsmall(c,px[i],98,v.name,56,ink,pk[i]); if(p==P_DOG){ dog(c,u,pm[i],133,mix(th->bg,th->mut,60)); continue; } Fnt& f=W(c,v.v,F25)<=(i?57:58)?F25:W(c,v.v,F20)<=58?F20:F18; const int w=W(c,v.v,f); T(c,i==2&&w>56?238-w:pv[i],127,v.v,f,v.dim?th->mut:i?th->fg:th->a2); } }
+  for(int i=0;i<3;i++){ uint8_t p=sl(u,i); if(!p) continue; if(p==P_DATE) p=P_WDAY; const Val v=val(u,p); Tsmall(c,px[i],98,v.name,56,ink,pk[i]); if(p==P_DOG){ dog(c,u,pm[i],130,mix(th->bg,th->mut,60)); continue; } Fnt& f=W(c,v.v,F25)<=(i?57:58)?F25:W(c,v.v,F20)<=58?F20:F18; const int w=W(c,v.v,f); T(c,i==2&&w>56?238-w:pv[i],127,v.v,f,v.dim?th->mut:i?th->fg:th->a2); } }
 // Tekst rond cx verkleind tot z, op de achtergrond van het thema. Elke pixel is het gemiddelde van wat eronder valt; setTextSize slaat rijen over en geeft rafels.
 static void Tz(Cv& c,int cx,int y,const char* s,Fnt& f,uint32_t col,float z,uint32_t back){ enum { SW=144, SH=96, SB=88 }; static Cv g; static bool ok=false; if(!ok){ g.setColorDepth(lgfx::grayscale_8bit); g.setPsram(true); ok=g.createSprite(SW,SH); }
   if(z>=1||!ok){ c.setTextSize(z); T(c,cx,y,s,f,col,C_); c.setTextSize(1); return; }
@@ -321,10 +321,9 @@ static void digits(Cv& c,const Ui& u,int w,int h){ static const uint8_t GW[ZCOUN
 static void systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16]; const uint32_t ink=th->ia; const uint32_t* k=th->m;
   digits(c,u,91,135); R(c,91,0,6,40,k[1]); R(c,91,43,6,60,k[3]); R(c,91,106,6,29,th->a1);
   uint32_t col[4]={k[3],k[0],k[1],th->a1}; Val v4[4]; for(int i=0;i<4;i++){ v4[i]=val(u,sl(u,i)); if(sl(u,i)==P_BAT) col[i]=batCol(u,col[i]); if(strcmp(v4[i].name,"Charging")==0||W(c,v4[i].name,F16)>46) v4[i].name=pieceShort(sl(u,i)); }
-  const int step=sl(u,4)==P_DOG?27:28;   // de hond is hoger dan de balk: de meters maken plaats voor zijn kop
-  for(int i=0;i<4;i++){ int y=i*step,on=(int)(v4[i].p*8+.5f); pil(c,101,y,50,24,12,false,col[i]); T(c,149,y+18,v4[i].name,F16,ink,R_); for(int j=0;j<8;j++) R(c,154+j*5,y,4,24,j<on?col[i]:mix(th->bg,col[i],22));
+  for(int i=0;i<4;i++){ int y=i*28,on=(int)(v4[i].p*8+.5f); pil(c,101,y,50,24,12,false,col[i]); T(c,149,y+18,v4[i].name,F16,ink,R_); for(int j=0;j<8;j++) R(c,154+j*5,y,4,24,j<on?col[i]:mix(th->bg,col[i],22));
     strcpy(b,v4[i].v); T(c,238,y+19,b,W(c,b,F20)>43?F16:F20,th->fg,R_); }
-  c.fillSmoothRoundRect(101,113,139,22,11,K(c,mix(th->bg,k[1],30))); tag(c,u,sl(u,4),170,130,125,{&F18},th->fg,mix(th->bg,k[1],30),C_,0,true,5); }
+  c.fillSmoothRoundRect(101,113,139,22,11,K(c,mix(th->bg,k[1],30))); tag(c,u,sl(u,4),170,130,125,{&F18},th->fg,mix(th->bg,k[1],30),C_,0,true); }
 static const uint16_t* nixiePx(){ static uint8_t* px=nullptr; if(!px) px=unpack(nixie_z,sizeof nixie_z,nixie_n); return (const uint16_t*)px; }
 static void nixie(Cv& c,const Ui& u){
   c.fillScreen(K(c,0x120C09)); int nh=H12(u,u.now.tm_hour); int d[4]={nh/10,nh%10,u.now.tm_min/10,u.now.tm_min%10}; const int x[4]={5,59,130,184}; char b[16];
@@ -349,7 +348,7 @@ static void horizon(Cv& c,const Ui& u){ const int t=u.now.tm_hour*60+u.now.tm_mi
   c.fillTriangle(196,107,199,72,211,72,K(c,mill)); c.fillTriangle(196,107,211,72,214,107,K(c,mill)); c.fillSmoothCircle(205,71,6,K(c,mill));
   float wa=(float)M_PI/4+fmodf(u.ms/1000.f*.55f,2*(float)M_PI); for(int i=0;i<2;i++){ float a=wa+i*(float)M_PI/2,dx=cosf(a)*30,dy=sinf(a)*30; seg(c,205-dx,68-dy,205+dx,68+dy,1.4f,mill); } R(c,0,112,240,23,0x1B1730);
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,9,35+(ZH[zf][1]+1)/2,b,Zm(),0xFFFFFF); tag(c,u,sl(u,0),10,82,122,{&F20},mode==0?0x10304A:0xFFE0A0,sky[2],L,0,true);
-  if(sl(u,1)==P_SUN){ hzSun(b,u); T(c,9,130,b,F18,0xFFE0A0); } else tag(c,u,sl(u,1),9,130,124,{&F18},0xFFE0A0,0x1B1730,L,0,true,0); tag(c,u,sl(u,2),231,130,90,{&F20,&F18},0xFFFFFF,0x1B1730,R_,0,true);
+  if(sl(u,1)==P_SUN){ hzSun(b,u); T(c,9,130,b,F18,0xFFE0A0); } else tag(c,u,sl(u,1),9,130,124,{&F18},0xFFE0A0,0x1B1730,L,0,true); tag(c,u,sl(u,2),231,130,90,{&F20,&F18},0xFFFFFF,0x1B1730,R_,0,true);
 }
 static const char* const AUTH_T[LANG_COUNT][8]={{"open","WEP","WPA","WPA2","WPA2/3","WPA3","enterprise","unknown"},{"open","WEP","WPA","WPA2","WPA2/3","WPA3","bedrijf","onbekend"},{"otwarta","WEP","WPA","WPA2","WPA2/3","WPA3","firmowa","nieznana"}};
 #define AUTH AUTH_T[gLang]

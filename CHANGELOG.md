@@ -2,8 +2,8 @@
 
 ## 1.4.1 (27 December 2026)
 The dog from the Weather app can now walk on your watch face.
-- New piece **Weather dog**, on the settings page under **Weather and sun**. It is the same dog as in the Weather app at half the size, and it dresses the same way: a grey sweater at 5 °C and below, a red jacket below 0 °C.
-- It fits on every face except Nixie, sideways and upright. You can only pick it for spots that are high enough. On some faces the time, the rings or the bars shift a little to make room. Upright, Twin console has room for one dog; a second one becomes the standard piece.
+- New piece **Weather dog**, on the settings page under **Weather and sun**. It is the dog from the Weather app, redrawn smaller (25×22 pixels), and it dresses the same way: a grey sweater at 5 °C and below, a red jacket below 0 °C.
+- It fits on every face except Nixie, sideways and upright. You can only pick it for spots that are high enough.
 - It walks when **Motion** is on and stands still when it is off.
 - As long as there is no weather, you only see its silhouette: it doesn't know what to wear yet.
 - Faces without the dog look exactly as before.
