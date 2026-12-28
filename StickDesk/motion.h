@@ -96,13 +96,23 @@ static void value(Cv& c,Cv& a,Cv& b,Spot q,float p){ keep(c,b); const int d=(int
 
 // Het scherm is een kwartslag of een halve slag gedraaid. Het oude beeld begint waar het op het glas stond en draait naar de nieuwe stand. Onderweg krijgt het de vorm van het nieuwe en vloeit het daarin over, zoals op een telefoon.
 // a: het oude beeld, aw punten breed; turn: kwartslagen tegen de klok in, waarmee het nog scheef staat.
-static void spin(Cv& c,Cv& a,int aw,Cv& b,int turn,float p){ const int w=c.width(),h=c.height(),ah=w*h/aw; const float g=-turn*(1-p)*(float)M_PI/2,co=cosf(g),si=sinf(g),fw=lerp_(aw,w,p),fh=lerp_(ah,h,p); const int k=(int)(ramp(.2f,.8f,p)*32+.5f);
-  enum { ONE=65536 }; const int dx=(int)(co*ONE),dy=(int)(-si*ONE),X=(int)(fw*ONE),Y=(int)(fh*ONE); const uint32_t ax=(uint32_t)(aw/fw*4096),ay=(uint32_t)(ah/fh*4096),bx=(uint32_t)(w/fw*4096),by=(uint32_t)(h/fh*4096); const uint16_t *pa=pix(a),*pb=pix(b); uint16_t* o=pix(c);
-  for(int y=0;y<h;y++){ const float u=.5f-w/2.f,v=y+.5f-h/2.f; int qx=(int)((u*co+v*si+fw/2)*ONE),qy=(int)((v*co-u*si+fh/2)*ONE);
-    for(int x=0;x<w;x++,qx+=dx,qy+=dy,o++){ if(qx<0||qy<0||qx>=X||qy>=Y){ *o=0; continue; } const uint32_t m=qx>>8,n=qy>>8; uint16_t t;   // alles in vaste komma: 8 bits achter de komma, en de schaal in 12
-      auto at=[&](const uint16_t* q,int qw,int qh,uint32_t sx,uint32_t sy){ return q[std::min<int>(n*sy>>20,qh-1)*qw+std::min<int>(m*sx>>20,qw-1)]; };
-      if(k<=0) t=at(pa,aw,ah,ax,ay); else if(k>=32) t=at(pb,w,h,bx,by); else t=mix5(at(pa,aw,ah,ax,ay),at(pb,w,h,bx,by),k);
-      const int e=std::min(std::min(qx,X-qx),std::min(qy,Y-qy)); *o=e<ONE?mix5(0,t,e>>11):t; } } }   // de rand loopt zacht af
+// Elk beeld zijn alle punten opnieuw nodig. Daarom per rij eerst uitrekenen welk stuk binnen het beeld valt, en daarbinnen alleen nog optellen: geen grenzen, geen vermenigvuldigen met een schaal. Vertaald voor snelheid, niet voor grootte.
+#pragma GCC push_options
+#pragma GCC optimize("O2")
+static void spinRow(uint16_t* o,int n,const uint16_t* a,int aw,int au,int av,int adu,int adv,const uint16_t* b,int bw,int bu,int bv,int bdu,int bdv,uint32_t k){   // k: 0 is a, 32 is b
+  if(!k){ for(;n--;au+=adu,av+=adv) *o++=a[(av>>16)*aw+(au>>16)]; return; }
+  if(k>=32){ for(;n--;bu+=bdu,bv+=bdv) *o++=b[(bv>>16)*bw+(bu>>16)]; return; }
+  for(;n--;au+=adu,av+=adv,bu+=bdu,bv+=bdv){ const uint32_t M=0x07E0F81F; uint32_t p=a[(av>>16)*aw+(au>>16)],q=b[(bv>>16)*bw+(bu>>16)]; if(p==q){ *o++=p; continue; }   // zelfde rekenwerk als mix5()
+    p=(p>>8|p<<8)&0xFFFF; q=(q>>8|q<<8)&0xFFFF; p=(p|p<<16)&M; q=(q|q<<16)&M; p=(p*(32-k)+q*k+0x02008010)>>5&M; p=(p|p>>16)&0xFFFF; *o++=p>>8|p<<8; } }
+#pragma GCC pop_options
+static void spin(Cv& c,Cv& a,int aw,Cv& b,int turn,float p){ const int w=c.width(),h=c.height(),ah=w*h/aw; const float g=-turn*(1-p)*(float)M_PI/2,co=cosf(g),si=sinf(g),fw=lerp_(aw,w,p),fh=lerp_(ah,h,p); const uint32_t k=(uint32_t)(ramp(.15f,.65f,p)*32+.5f);
+  struct Tex { float su,sv; int du,dv,u,v,mu,mv; } t[2]={{aw/fw,ah/fh,0,0,0,0,aw<<16,ah<<16},{w/fw,h/fh,0,0,0,0,w<<16,h<<16}}; for(auto& q:t){ q.du=(int)(co*q.su*65536); q.dv=(int)(-si*q.sv*65536); }
+  for(int y=0;y<h;y++){ uint16_t* o=pix(c)+y*w; const float X=.5f-w/2.f,Y=y+.5f-h/2.f,qx=X*co+Y*si+fw/2,qy=Y*co-X*si+fh/2; float lo=0,hi=w-1;
+    auto cut=[&](float at,float d,float max){ if(fabsf(d)<1e-5f){ if(at<0||at>=max) hi=-1; return; } const float e=-at/d,f=(max-at)/d; lo=std::max(lo,std::min(e,f)); hi=std::min(hi,std::max(e,f)); }; cut(qx,co,fw); cut(qy,-si,fh);
+    int x0=(int)ceilf(lo),x1=(int)floorf(hi); for(auto& q:t){ q.u=(int)(qx*q.su*65536); q.v=(int)(qy*q.sv*65536); }
+    auto in=[&](int x){ for(auto& q:t){ const int u=q.u+x*q.du,v=q.v+x*q.dv; if(u<0||v<0||u>=q.mu||v>=q.mv) return false; } return true; }; while(x0<=x1&&!in(x0)) x0++; while(x0<=x1&&!in(x1)) x1--;   // afronding: de uiteinden kloppen, dus alles ertussen ook
+    if(x0>x1){ memset(o,0,w*2); continue; } memset(o,0,x0*2); memset(o+x1+1,0,(w-1-x1)*2); const Tex &m=t[0],&n=t[1];
+    spinRow(o+x0,x1-x0+1,pix(a),aw,m.u+x0*m.du,m.v+x0*m.dv,m.du,m.dv,pix(b),w,n.u+x0*n.du,n.v+x0*n.dv,n.du,n.dv,k); if(x0) o[x0]=dim5(o[x0],16); if(x1<w-1) o[x1]=dim5(o[x1],16); } }   // de rand iets zachter
 
 static uint8_t change(Cv& c,const Seen& o,const Seen& n,const Ui& u,bool& fwd){ const bool tall=c.height()>c.width(); fwd=true;
   if(o.s!=n.s){ if((o.s==S_MENU&&level(n.s)==2)||(n.s==S_MENU&&level(o.s)==2)){ fwd=o.s==S_MENU; return MV_FOLD; } if(under(o.s,n.s)) return MV_SIDE; if(under(n.s,o.s)){ fwd=false; return MV_SIDE; } if(o.s==S_MSG&&level(n.s)==2) return MV_FADE; fwd=level(n.s)>=level(o.s); return MV_COVER; }
@@ -128,7 +138,7 @@ int uiHold(Cv& c,Screen s,const Ui& u,float p){ const int w=c.width(),y=c.height
 // Tekent scherm s. true: er beweegt nog iets, dus meteen weer aanroepen. on=false: niets beweegt.
 bool uiShow(Cv& c,Screen s,Ui& u,uint32_t t,bool on){ enum { GLIDE=280 }; static uint32_t dotT,last; static int dotAt; lineOff(c); const Seen n=seenNow(c,s,u); on=on&&mvReady(c); u.glide=0;
   int at; const int nd=uiDots(s,u,at); if(on&&s==seen_.s&&s!=S_MENU&&at!=dotAt&&nd>1){ dotT=t; u.dotFrom=dotAt; } if(nd<2||s!=seen_.s||t-dotT>=GLIDE) dotT=0; dotAt=at;   // de actieve stip is onderweg, zie dots()
-  if(on&&seen_.w&&seen_.rot!=n.rot){ memcpy(pix(*mvA),pix(c),c.width()*c.height()*2); uiDraw(c,s,u); keep(*mvB,c); const int d=(n.rot-seen_.rot)&3; mv.kind=MV_TURN; mv.fwd=true; mv.t0=t-16; mv.ms=d==2?460:360; mv.from=mv.to=s; turn_=d==3?-1:d; turnW=seen_.w; roll=0; dotT=0; }   // op het doek staat nog het oude beeld, in de oude maten
+  if(on&&seen_.w&&seen_.rot!=n.rot){ memcpy(pix(*mvA),pix(c),c.width()*c.height()*2); uiDraw(c,s,u); keep(*mvB,c); const int d=(n.rot-seen_.rot)&3; mv.kind=MV_TURN; mv.fwd=true; mv.t0=t-30; mv.ms=d==2?320:240; mv.from=mv.to=s; turn_=d==3?-1:d; turnW=seen_.w; roll=0; dotT=0; }   // op het doek staat nog het oude beeld, in de oude maten
   else if(!on||seen_.w!=n.w){ mv.kind=MV_NONE; roll=0; dotT=0; } else { const float was=roll; bool fwd; const uint8_t kind=change(c,seen_,n,u,fwd); if(kind) begin(c,u,kind,fwd,n,t); else if(s!=mv.to||(roll!=was&&mv.kind!=MV_FOLD)) mv.kind=MV_NONE; if(roll<was) last=t-16; }
   seen_=n; u.glide=dotT?1+(t-dotT)*99/GLIDE:0;
   if(mv.kind){ const float x=(t-mv.t0)/(float)mv.ms; if(x>=1) mv.kind=MV_NONE; else { last=t; const float p=ease(x); Cv &a=*mvA,&b=*mvB; const bool rail=railed(mv.from,u)&&railed(mv.to,u);

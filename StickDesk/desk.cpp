@@ -281,10 +281,10 @@ static void sendIr(){ bool ok; if(learned[u.fn].n){ ok=true; for(int i=0;i<3;i++
 RTC_DATA_ATTR static uint8_t imuRot;                    // voor deze stand is de sensor ingesteld
 static void imuInit(){ rt.imuOk=imuSetup(cfg.wrist,cfg.rot); imuRot=cfg.rot; for(auto& x:rt.trk){ x.steps0-=rt.stepRaw; x.steps1-=rt.stepRaw; } rt.stepRaw=0; }   // de teller begint opnieuw; de trackers tellen door, anders volgt er vals alarm
 static void imuRedo(){ imuSoon=false; if(!rt.imuOk){ stepsUpdate(); imuInit(); } }
-// Autom. draaien. De sensor opnieuw instellen duurt even en is alleen voor Optillen wekt nodig, dus dat wacht tot het scherm uitgaat, zie imuFit().
+// Autom. draaien. Bij het draaien meteen op volle snelheid, want het eerste beeld is het zwaarst; de lus zet dat na de beweging weer terug. De sensor opnieuw instellen duurt even en is alleen voor Optillen wekt nodig, dus dat wacht tot het scherm uitgaat, zie imuFit().
 static void imuFit(){ if(cfg.wrist&&imuRot!=cfg.rot){ rt.imuOk=false; imuRedo(); } }
-static void autoTurn(uint32_t t){ enum { EVERY=100, TIMES=5 }; static uint32_t p; static uint8_t want,n; if(!cfg.autoRot){ n=0; return; } if(t-p<EVERY) return; p=t;   // een halve seconde dezelfde stand, dan draait het beeld
-  const uint8_t r=imuTurn(cfg.rot); if(r!=want){ want=r; n=0; } if(r==cfg.rot){ n=0; return; } if(++n<TIMES) return; n=0; cfg.rot=r; turn(); cfgSoon=true; setVals(); dirty=true; }
+static void autoTurn(uint32_t t){ enum { EVERY=50, TIMES=5 }; static uint32_t p; static uint8_t want,n; if(!cfg.autoRot){ n=0; return; } if(t-p<EVERY) return; p=t;   // een kwart seconde dezelfde stand, dan draait het beeld
+  const uint8_t r=imuTurn(cfg.rot); if(r!=want){ want=r; n=0; } if(r==cfg.rot){ n=0; return; } if(++n<TIMES) return; n=0; cpuFast(FAST_DRAW,true); cfg.rot=r; turn(); cfgSoon=true; setVals(); dirty=true; }
 static void keysPower(){ pwrAwake(cfg.keys!=KEYS_CLASSIC); }   // bij "classic" doet de voedingschip zelf wat de aan/uit-knop doet
 static void pairApply(const PairCfg& c){                   // instellingen van de webpagina overnemen
   const bool had=wxFace();
