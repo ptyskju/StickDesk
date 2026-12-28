@@ -26,15 +26,16 @@ extern uint8_t gLang;
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 18, SET_COUNT = 24, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
-// Op StickDesk staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina.
+enum { MENU_COUNT = 18, SET_COUNT = 25, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
+// Op StickDesk staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina; alleen de laatste hoeft niet vol.
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
-       SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT,           // scherm
-       SET_NRED, SET_NIGHT, SET_SOUND, SET_ALARM,        // nacht en geluid
+       SET_LIGHT, SET_OFF, SET_AUTO, SET_ROT,            // scherm
+       SET_WRIST, SET_NRED, SET_NIGHT, SET_SOUND,        // wekken, nacht en geluid
+       SET_ALARM, SET_CLOCK, SET_SYNC, SET_LANG,         // tijd en taal
        SET_TRACK, SET_TV, SET_TEMP, SET_WIND,            // apps
-       SET_CLOCK, SET_SYNC, SET_PLACE, SET_LANG,         // tijd en plaats
-       SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };          // knoppen en verbinden
-static_assert(SET_PAIR == SET_COUNT - 1 && SET_COUNT % SET_TILES == 0, "SET_-lijst klopt niet met SET_COUNT");
+       SET_PLACE, SET_KEYS, SET_HOLD, SET_WEB,           // plaats, knoppen en browser
+       SET_PAIR };                                       // verbinden
+static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_CLASSIC, KEYS_DESK, KEYS_COUNT };       // knoppensets: classic zoals StickWatch 1.1.0, of desk: KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
 enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2): geen, een menu-item + 1, of de klok
@@ -106,7 +107,7 @@ struct Ui {
   WxNow wx; uint8_t wxState; bool wxBusy, fahr; uint8_t wxMark, wxPage, windUnit;
   // instellingen
   uint8_t glide; int8_t dotFrom;                          // de actieve stip is onderweg: hoe ver, 1 t/m 100 (0 = staat stil), en waar hij vandaan komt
-  uint8_t keys, setSel; const char* setVal[SET_COUNT];
+  uint8_t keys, setSel; bool autoRot; const char* setVal[SET_COUNT];
   // koppelen
   char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; // 0 qr 1 telefoon verbonden 2 testen 3 gelukt 4 mislukt
   char msg1[40], msg2[48]; float boot;                                         // boot: balk op het opstartscherm, 0 t/m 1

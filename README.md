@@ -61,6 +61,8 @@ The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or di
 
 A new install starts upright, at 90°. An update keeps the position you had. For another position, change **Settings, Rotate screen** on StickDesk or in your browser. Every clock face, the menu and every app have their own layout for upright and sideways. The buttons do the same either way:
 
+**Auto rotate** turns the picture along when you turn StickDesk. It is off by default; switch it on under **Settings, Auto rotate** or in your browser. **Rotate screen** can't be changed then and shows the current position. The picture turns after half a second in the new position. It stays as it is while StickDesk moves, lies (almost) flat or leans back more than 60°.
+
 | Rotate screen | KEY1 | KEY2 | Power |
 |---|---|---|---|
 | **0°** sideways | right of the screen | top | bottom |

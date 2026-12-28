@@ -29,6 +29,7 @@ bool     imuSetup(uint8_t wristWake, uint8_t rot);
 bool     imuSteps(uint32_t& count);
 void     imuDump();
 uint8_t  imuPoll(int16_t* v);
+int      imuTurn(uint8_t rot);             // welke stand past bij hoe StickDesk nu staat; rot zelf als dat niet duidelijk is
 void     wakeRead(uint8_t* o);
 
 enum { FAST_BOOT = 1, FAST_DRAW = 2, FAST_CAST = 4, FAST_WX = 8 };
