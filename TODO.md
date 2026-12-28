@@ -15,3 +15,4 @@ In no particular order. *Notes say what the code already has.*
 - [ ] **Planes overhead** from [adsb.lol](https://api.adsb.lol/docs), around the saved location, over Wi-Fi.
 - [ ] **Option to remove steps.** *The Steps app can already be hidden. Full removal also touches watch face pieces and tracker detection, which counts steps to tell if a tag follows you.*
 - [ ] **AC and projector remotes.** *IR sending and learning exist. AC remotes send long full-state codes, longer than learning may hold now (limit 132 timings).*
+- [ ] **More than one Wi-Fi network.** *Already works: up to 5 are saved (`MAX_KNOWN`), pairing again adds one, and it connects to the last used or strongest. Missing: a way to see and forget saved networks.*
