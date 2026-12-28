@@ -2,6 +2,13 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
+## 1.5.1 (28 December 2026)
+StickDesk now turns its picture by itself.
+- **Auto rotate:** the picture turns along when you turn StickDesk. It is off by default; switch it on in Settings, on StickDesk or in your browser. While it is on, **Rotate screen** can't be changed and shows the current position. The settings page follows along.
+- **Turning is animated:** the picture swings to its new position and changes into the other layout on the way, with Auto rotate and with Rotate screen. With Motion off it changes at once.
+- Settings on StickDesk: some tiles moved to make room for Auto rotate, right before Rotate screen.
+- Trackers: changing the screen position or Raise to wake could lead to a false alert, because the step counter starts again. Fixed.
+
 ## 1.5.0 (27 December 2026)
 A new name: **StickDesk**. It is now a desk gadget first, no longer a watch.
 - The new name is on the start screen, the settings page and the install page, and in the name of its own Wi-Fi and in Bluetooth. Updating from the install page keeps your settings. Your TV may keep showing the old name for a remote you paired earlier.

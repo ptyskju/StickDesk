@@ -97,6 +97,11 @@ bool imuSteps(uint32_t& count){                // rechtstreeks uit het geheugen 
 void wakeRead(uint8_t* o){ uint8_t c=0; pm1Wake(); o[0]=rd(0x40); o[1]=rd(0x41); o[2]=rd(0x42); c=bus.readRegister8(IMU,0x1C,F4); o[3]=c; o[4]=rd(0x12); }   // wie heeft er gemeld? lezen voordat alles gewist wordt
 uint8_t imuPoll(int16_t* v){                   // versnelling plus: heeft de sensor net een polsbeweging gezien?
   uint8_t b[6]; bus.readRegister(IMU,0x0C,b,6,F4); for(int i=0;i<3;i++) v[i]=b[2*i]|b[2*i+1]<<8; return bus.readRegister8(IMU,0x1C,F4)&8; }
+int imuTurn(uint8_t rot){                      // de as die omhoog wijst meet 1 g. De sensor meet altijd in zijn eigen richtingen: de omwisseling in imuSetup() geldt alleen voor de polsbeweging
+  uint8_t b[6]; if(!bus.readRegister(IMU,0x0C,b,6,F4)) return rot; int v[3]; for(int i=0;i<3;i++) v[i]=(int16_t)(b[2*i]|b[2*i+1]<<8);
+  enum { G=8192 }; const float all=sqrtf((float)v[0]*v[0]+(float)v[1]*v[1]+(float)v[2]*v[2]); if(all<G*.8f||all>G*1.2f) return rot;   // wordt bewogen
+  const int up[4]={v[1],v[0],-v[1],-v[0]}; int r=0; for(int i=1;i<4;i++) if(up[i]>up[r]) r=i;   // zelfde richtingen als RY in imuSetup()
+  return up[r]>G/2&&abs(up[(r+1)&3])<up[r]*.577f?r:rot; }   // niet als hij (bijna) plat ligt, en pas binnen 30 graden van recht: rond 45 graden springt het beeld dus niet heen en weer
 void imuDump(){                                // onderzoek via USB: instellingen en uitgang van de stappenteller
   uint8_t c=bus.readRegister8(IMU,0x7C,F4); bus.writeRegister8(IMU,0x7C,c&~1,F4); delayMicroseconds(500); uint8_t b[16];
   for(int p:{0,1,3,6,7}){ bus.writeRegister8(IMU,0x2F,p,F4); delayMicroseconds(200); bus.readRegister(IMU,0x30,b,16,F4); Serial.printf("\nBLAD%d",p); for(int i=0;i<16;i++) Serial.printf(" %02X",b[i]); }

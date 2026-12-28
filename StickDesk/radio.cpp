@@ -175,7 +175,7 @@ static const Fld FLD[]={
   {"trackers",&PairCfg::trackers,2,SET_TRACK,G_APPS,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,G_APPS,false}, {"fahr",&PairCfg::fahr,2,SET_TEMP,G_APPS,false}, {"wind",&PairCfg::wind,WU_COUNT,SET_WIND,G_APPS,false}, {"wx",&PairCfg::wxEvery,WX_EVERY,FLD_WX,G_APPS,false},
   {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,G_ALARM,true}, {"sound",&PairCfg::sound,3,SET_SOUND,G_ALARM,false},
   {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,G_KEYS,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,G_KEYS,false},
-  {"light",&PairCfg::light,4,SET_LIGHT,G_SCREEN,false}, {"off",&PairCfg::off,3,SET_OFF,G_SCREEN,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,G_SCREEN,false}, {"night",&PairCfg::night,2,SET_NIGHT,G_SCREEN,true}, {"rot",&PairCfg::rot,4,SET_ROT,G_SCREEN,false},
+  {"light",&PairCfg::light,4,SET_LIGHT,G_SCREEN,false}, {"off",&PairCfg::off,3,SET_OFF,G_SCREEN,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,G_SCREEN,false}, {"night",&PairCfg::night,2,SET_NIGHT,G_SCREEN,true}, {"auto",&PairCfg::autoRot,2,SET_AUTO,G_SCREEN,true}, {"rot",&PairCfg::rot,4,SET_ROT,G_SCREEN,false},
   {"lang",&PairCfg::lang,LANG_COUNT,SET_LANG,G_SYSTEM,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,G_SYSTEM,false}, {"sync",&PairCfg::sync,2,SET_SYNC,G_SYSTEM,true} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
 static const char* fldName(const Fld& f){ return f.set==FLD_FACE?TR("Wijzerplaat","Clock face","Tarcza"):f.set==FLD_WX?TR("Weer bijwerken","Update weather","Aktualizacja pogody"):setName(f.set); }
@@ -208,6 +208,7 @@ static void saveSettings(){                                // alleen de meegestu
   PairCfg c=pc; long v; int got=0; bool ok=true;
   for(auto& f:FLD) if(web->hasArg(f.key)){ got++; if(num(f.key,0,fldN(f)-1,v)) c.*f.f=v; else ok=false; }
   if(c.hold&&MENU_MISSING>>(c.hold-1)&1) ok=false;          // die app zit niet in deze versie
+  if(web->hasArg("rot")&&pc.autoRot&&c.autoRot) ok=false;               // dan bepaalt de sensor de stand
   if(web->hasArg("t")){ got++; ok=clock_(c)&&ok; }
   if(web->hasArg("d")){ got++; if(num("d",1,127,v)) c.alarmDays=v; else ok=false; }
   if(web->hasArg("goal")){ got++; if(num("goal",1000,50000,v)) c.goal=v; else ok=false; }
@@ -225,7 +226,8 @@ static void sendPage(const char* type,const uint8_t* gz,size_t n){ web->sendHead
 static void setRoutes(){
   web->on("/style.css",HTTP_GET,[]{ sendPage("text/css",CSS_GZ,sizeof CSS_GZ); });
   web->on("/settings",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",SETTINGS_GZ,sizeof SETTINGS_GZ); });
-  web->on("/set.json",HTTP_GET,[]{ if(allowed()) sendSettings(); }); web->on("/face.bmp",HTTP_GET,[]{ if(allowed()) sendFace(); }); web->on("/set",HTTP_POST,[]{ if(allowed()) saveSettings(); }); }
+  web->on("/set.json",HTTP_GET,[]{ if(allowed()) sendSettings(); }); web->on("/rot",HTTP_GET,[]{ if(!allowed()) return; char b[4]={(char)('0'+pc.autoRot),(char)('0'+pc.rot),0}; web->sendHeader("Cache-Control","no-store"); web->send(200,"text/plain",b); });   // de pagina vraagt dit steeds zolang Autom. draaien aan staat; telt niet als gebruik, anders ging de pagina nooit uit
+  web->on("/face.bmp",HTTP_GET,[]{ if(allowed()) sendFace(); }); web->on("/set",HTTP_POST,[]{ if(allowed()) saveSettings(); }); }
 void homeStop(){ if(!home) return; home=false; web->stop(); delete web; web=nullptr; radioOff(); }
 bool homeStart(char* ip){
   homeStop(); if(!wifiConnectKnown(9000,nullptr)){ radioOff(); return false; } home=true; cfgNew=false; pairT0=lostT=millis(); strlcpy(ip,WiFi.localIP().toString().c_str(),16);
@@ -246,7 +248,7 @@ void pairStart(Ui& u,const PairCfg& c){
   web->onNotFound([]{ web->sendHeader("Location","http://192.168.4.1/"); web->send(302,"text/plain",""); }); web->begin(); pairT0=millis(); pairSt=0; u.pairState=0; u.pairLeft=300; u.pairNet[0]=0;
 }
 bool pairTick(Ui& u,PairCfg& c,bool& ch){
-  if(!web) return false; dns->processNextRequest(); web->handleClient(); if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis();
+  if(!web) return false; pc.rot=c.rot; dns->processNextRequest(); web->handleClient(); if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis();
   if(pairSt<=1) pairSt=WiFi.softAPgetStationNum()?1:0;
   if(pairSt==2){ strcpy(u.pairNet,wantS); if(!connT0){ connT0=t; WiFi.disconnect(); WiFi.begin(wantS,wantP[0]?wantP:nullptr); } else if(WiFi.status()==WL_CONNECTED){ knownAdd(wantS,wantP); memset(wantP,0,65); timeSync(6000); pairSt=3; connT0=millis(); } else if(t-connT0>15000){ WiFi.disconnect(); pairSt=4; memset(wantP,0,65); connT0=t; } }
   u.pairState=pairSt; if(pairSt==3&&t-connT0>8000) return false; u.pairLeft=t-pairT0<300000?(300000-(t-pairT0))/1000:0; return u.pairLeft>0||pairSt==2||pairSt==3;

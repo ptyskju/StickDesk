@@ -157,6 +157,8 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 
 Na een nieuwe installatie staat het beeld rechtop, op 90°. Bij een update blijft je eigen stand bewaard. Een andere stand kies je bij **Instellingen, Scherm draaien**, op StickDesk of in je browser. Elke wijzerplaat, het menu en elke app hebben een eigen indeling voor rechtop en liggend. De knoppen doen steeds hetzelfde:
 
+**Autom. draaien** laat het beeld meedraaien als je StickDesk draait. Het staat standaard uit; zet het aan bij **Instellingen, Autom. draaien** of in je browser. **Scherm draaien** is dan niet te wijzigen en laat de huidige stand zien. Het beeld draait na een kwart seconde in de nieuwe stand. Het blijft staan zolang StickDesk beweegt, (bijna) plat ligt of meer dan 60° achterover leunt.
+
 | Scherm draaien | KEY1 | KEY2 | Aan/uit |
 |---|---|---|---|
 | **0°** liggend | rechts van het scherm | boven | onder |
