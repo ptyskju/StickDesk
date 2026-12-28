@@ -16,7 +16,7 @@ Opensource firmware die van de **M5Stack StickS3** een klein bureaugadget maakt:
 ![Bewegende achtergronden](docs/img/motion.gif)
 
 ## Installeren
-Open **https://ptyskju.github.io/StickDesk/** in Chrome of Edge op een computer en druk op Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
+Open **https://ptyskju.github.io/StickDesk/** in Chrome op Android, of in Chrome of Edge op een computer, en druk op Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
 
 In het menu zitten twee afstandsbedieningen voor je tv naast Infrarood: **Google TV** via bluetooth, voor Google TV en Android TV, en [Chromecast](#chromecast) via wifi. Ze werken om de beurt: open je Google TV, dan stopt de verbinding met de Chromecast.
 

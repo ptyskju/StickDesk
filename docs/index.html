@@ -8,9 +8,13 @@
 <link rel="canonical" href="https://ptyskju.github.io/StickDesk/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0620'/%3E%3Cpath d='M16 7v10l7 4' fill='none' stroke='%23FF3D9A' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0B0620">
+<meta name="app-version" content="dev">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:url" content="https://ptyskju.github.io/StickDesk/"><meta property="og:title" content="StickDesk"><meta property="og:description" content="Open-source firmware that turns an M5Stack StickS3 into a desk gadget: clock, weather, Pomodoro timer and TV remote. Install it from your browser.">
 <meta property="og:image" content="https://ptyskju.github.io/StickDesk/img/social.png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="Four StickS3 devices running StickDesk: a clock face, the weather, a Pomodoro timer and dice"><meta name="twitter:card" content="summary_large_image">
 <script type="module" src="esp-web-tools/install-button.js"></script>
+<script type="module" src="app.js"></script>
 <style>
 @font-face{font-family:"Barlow Condensed";font-weight:400;font-display:swap;src:url(fonts/barlow-condensed-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
@@ -37,6 +41,8 @@ section{padding:56px 0 0}ol{padding-left:1.3em;margin:0;max-width:40em}li{margin
 .band{margin-top:64px;padding:56px 0 64px;box-shadow:0 0 0 100vmax var(--b);clip-path:inset(0 -100vmax);background:var(--b)}.band+.band{margin-top:0}.deep{--b:#1D0E4A}.pink{--b:#FF3D9A;color:#0B0620;font-weight:600}.pink h2{color:#0B0620}.pink b{font-weight:800}.pink button.go{background:#0B0620;color:#F6F36B;margin-top:16px}.pink button.go:hover{background:#1D0E4A}.pink button.go:focus-visible{outline-color:#0B0620}.pink .no{margin-top:16px}.pink li::marker{font-weight:800}
 .pairs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 28px;margin-top:28px}.pairs div{display:grid;grid-template-columns:9fr 16fr;gap:12px;align-items:center}
 .cols{columns:2;column-gap:48px;margin:0}.cols div{break-inside:avoid;padding-bottom:20px}.cols dt{margin-top:0}
+[hidden]{display:none!important}.fwstate{font-size:21px;margin:16px 0 0;overflow-wrap:anywhere}.fwstate:empty{display:none}
+#update{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#1D0E4A;border-top:2px solid #2BE4FF}#update button:disabled{opacity:.5;cursor:default}
 a{color:inherit}.foot{margin-top:72px;background:#1D0E4A}footer{padding-top:40px;padding-bottom:40px}
 @media(max-width:900px){.top main{grid-template-columns:minmax(0,1fr)}.top main>div:first-child{padding:32px 20px}.line{min-height:0;height:clamp(170px,40vw,300px);overflow:hidden}.line div{place-items:start center;padding:18px 7% 0}}
 @media(max-width:760px){.shots,.shots.four{grid-template-columns:1fr 1fr;gap:20px 12px}.shots.six{grid-template-columns:repeat(3,1fr)}.pairs{grid-template-columns:1fr}.cols{columns:1}h2{font-size:34px}}
@@ -45,8 +51,8 @@ a{color:inherit}.foot{margin-top:72px;background:#1D0E4A}footer{padding-top:40px
 <body>
 <div class="top"><main>
 <div><h1>StickDesk <span>for the M5Stack StickS3</span></h1><p>A small desk gadget with eleven clock faces, the weather, a Pomodoro timer and remotes for your TV. You set it up in your browser.</p>
-<div class="act"><esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">To install, open this page in Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button><a class="gh" href="https://github.com/ptyskju/StickDesk">View on GitHub</a></div>
-<p class="note">Free and open source. No account and no phone app needed.</p></div>
+<div class="act"><esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">To install, open this page in Chrome on Android, or in Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button><a class="gh" href="https://github.com/ptyskju/StickDesk">View on GitHub</a></div>
+<p class="fwstate" role="status"></p><p class="note">Free and open source. No account needed.</p></div>
 <div class="line"><div><img src="img/dev-systems.webp" width="512" height="992" alt="Systems clock face with steps, battery and the date"></div><div><img src="img/dev-weather.webp" width="512" height="992" alt="Weather: snow, minus 3 degrees, and a dog in a red coat"></div><div><img src="img/dev-pomodoro.webp" width="512" height="992" alt="Pomodoro timer with 15:30 left"></div><div><img src="img/dev-dice.webp" width="512" height="992" alt="Two dice"></div></div>
 </main></div>
 <main>
@@ -87,10 +93,10 @@ a{color:inherit}.foot{margin-top:72px;background:#1D0E4A}footer{padding-top:40px
 <figure><img loading="lazy" src="img/bt-scan.png" width="720" height="405" alt="List of nearby Bluetooth devices"><figcaption>Lists Bluetooth LE devices nearby</figcaption></figure>
 </div></section>
 <section class="band pink"><h2>How to install</h2><ol>
-<li>Connect the StickS3 to your computer with a USB data cable.</li>
+<li>Connect the StickS3 to your Android phone or computer with a USB data cable. On a phone, allow the USB access it asks for.</li>
 <li>Press <b>Install on StickS3</b> and pick the port named USB JTAG/serial debug unit.</li>
 <li>On a first install, choose to erase the device. For an update, leave it unticked to keep your settings.</li>
-<li>Press the power button once if the screen stays black. Then scan the QR code on StickDesk to connect it to your Wi-Fi.</li></ol><esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">To install, open this page in Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></section>
+<li>Press the power button once if the screen stays black. Then scan the QR code on StickDesk to connect it to your Wi-Fi.</li></ol><esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">To install, open this page in Chrome on Android, or in Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button><p class="fwstate" role="status"></p></section>
 <section><h2>Set it up in your browser</h2><p class="help">Change StickDesk's settings from your phone or computer. Changes are saved and applied right away, and the page takes the colours of the theme you choose.</p><img class="wide" loading="lazy" src="img/settings-page.webp" width="1624" height="1137" alt="Settings page on a phone: colour themes, clock faces and apps, each with a preview"><dl class="cols">
 <div><dt>What is on it</dt><dd>Theme and digits, the clock faces and what each one shows, the apps you use, alarm time and days, step goal, the three Pomodoro presets, buttons, brightness, raise to wake, sound and location. The previews need internet; without it you see simple placeholders.</dd></div>
 <div><dt>Open it without home Wi-Fi</dt><dd>On StickDesk, open <b>Settings, Pair Wi-Fi</b> and scan the QR code. Then tap <b>Settings</b> at the top of the page, or go to 192.168.4.1/settings.</dd></div>
@@ -105,6 +111,7 @@ a{color:inherit}.foot{margin-top:72px;background:#1D0E4A}footer{padding-top:40px
 <div><dt>Does it show notifications from my phone?</dt><dd>No, it doesn't connect to your phone for that. You only need a phone or computer for the setup.</dd></div>
 <div><dt>What does it send over the internet?</dt><dd>It gets the time from the internet. If you use the weather, it sends the location you entered, rounded to about 1 km, to <a href="https://open-meteo.com/">Open-Meteo</a>.</dd></div></dl></section>
 </main>
-<div class="foot"><footer>StickDesk 1.5.1. <a href="https://github.com/ptyskju/StickDesk">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. Not affiliated with M5Stack.</footer></div>
+<div class="foot"><footer>StickDesk 1.5.1. <a href="https://github.com/ptyskju/StickDesk">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. Not affiliated with M5Stack.<br><span id="versions"></span></footer></div>
+<div id="update" hidden><button class="go" type="button">Update available - reload</button></div>
 </body>
 </html>
