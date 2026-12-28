@@ -55,8 +55,8 @@ static void cfgLoad(){ Preferences p; p.begin("watch",true); size_t n=p.getBytes
 static void cfgApply(){ gLang=cfg.lang; gRegion=cfg.region; strlcpy(gTz,cfg.tz,sizeof gTz); setenv("TZ",cfg.tz,1); tzset(); u.h12=cfg.h12; u.fahr=cfg.fahr; u.windUnit=cfg.wind; u.hide=cfg.hide|MENU_MISSING; u.keys=cfg.keys; u.autoRot=cfg.autoRot; }
 RTC_DATA_ATTR static bool redPause=false;               // zelf een thema gekozen tijdens Nachtrood: pas morgennacht weer rood
 static bool redNow(){ bool n=u.timeOk&&(u.now.tm_hour>=23||u.now.tm_hour<7); if(!n) redPause=false; return n&&cfg.nred&&!redPause; }
-// Scherm draaien. Liggend en staand zijn even groot, dus het beeld houdt altijd hetzelfde geheugen: draaien kan niet mislukken door te weinig ruimte.
-static void turn(){ static uint8_t* px=(uint8_t*)heap_caps_malloc(240*135*2+4,MALLOC_CAP_DMA); M5.Display.setRotation((cfg.rot+1)&3); canvas.setBuffer(px,M5.Display.width(),M5.Display.height(),16); }
+// Scherm draaien. Liggend en staand zijn even groot, dus het beeld houdt altijd hetzelfde geheugen: draaien kan niet mislukken door te weinig ruimte. Het vorige beeld blijft erin staan tot er opnieuw getekend wordt; uiShow() laat het naar de nieuwe stand draaien.
+static void turn(){ static uint8_t* px=(uint8_t*)heap_caps_malloc(240*135*2+4,MALLOC_CAP_DMA); M5.Display.setRotation((cfg.rot+1)&3); u.rot=cfg.rot; canvas.setBuffer(px,M5.Display.width(),M5.Display.height(),16); }
 static void look(){ u.theme=redNow()?THEME_RED:cfg.theme; u.font=cfg.font; u.bg=cfg.bg; }
 static bool moving(){ return cfg.motion&&(onUsb||(u.bat>=20&&(cfg.motion==1||scr==S_WEATHER))); }   // het weer beweegt ook met "aan de lader" op de accu, maar niets onder 20%
 static uint32_t animMs(){ return (uint32_t)(nowMs()%3600000LL)+1; }   // de tijd voor de animaties

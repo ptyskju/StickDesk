@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define DESK_NAME "StickDesk"
-#define DESK_VERSION "1.5.0"
+#define DESK_VERSION "1.5.1"
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef DESK_GTV
 #define DESK_GTV 1
@@ -107,7 +107,7 @@ struct Ui {
   WxNow wx; uint8_t wxState; bool wxBusy, fahr; uint8_t wxMark, wxPage, windUnit;
   // instellingen
   uint8_t glide; int8_t dotFrom;                          // de actieve stip is onderweg: hoe ver, 1 t/m 100 (0 = staat stil), en waar hij vandaan komt
-  uint8_t keys, setSel; bool autoRot; const char* setVal[SET_COUNT];
+  uint8_t keys, setSel, rot; bool autoRot; const char* setVal[SET_COUNT];
   // koppelen
   char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; // 0 qr 1 telefoon verbonden 2 testen 3 gelukt 4 mislukt
   char msg1[40], msg2[48]; float boot;                                         // boot: balk op het opstartscherm, 0 t/m 1
