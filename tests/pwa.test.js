@@ -60,7 +60,8 @@ async function open(options = {}, init) {
   return { context, page, errors };
 }
 const text = (page, sel) => page.locator(sel).first().textContent();
-const saved = page => page.waitForFunction(() => document.querySelector('.fwstate').textContent.includes('saved for offline use'));
+// ready: the status line is just the version
+const saved = page => page.waitForFunction(() => /^Firmware \S+$/.test(document.querySelector('.fwstate').textContent));
 const controlled = page => page.waitForFunction(() => navigator.serviceWorker.controller);
 // What ESP Web Tools would flash: follow the manifest on the install button, and hash every part.
 const flashed = page => page.evaluate(async () => {
@@ -112,7 +113,7 @@ test('offline after one visit: page, checked firmware and installer dialog all w
   await saved(page); await controlled(page);
   await offlineNow(context);
   await page.reload();
-  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Using checked'));
+  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Firmware'));
   assert.deepEqual(await flashed(page), expected(A));
   assert.equal(await text(page, '#versions'), 'App aaaaaaa · Firmware 1.0.0+aaaaaaa');
   await page.locator('button.go').first().click();
@@ -139,7 +140,7 @@ test('Android, offline: the installer reaches a (stand-in) stick over WebUSB', a
   await saved(page); await controlled(page);
   await offlineNow(context);
   await page.reload();
-  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Using checked'));
+  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Firmware'));
   await page.locator('button.go').first().tap();
   await page.getByText('Install StickDesk').first().waitFor();
   assert.equal((await page.evaluate(() => window.usbCalls)).includes('claimInterface'), true);
@@ -156,7 +157,7 @@ test('a download with a wrong hash is never used, and the last good firmware sta
   assert.deepEqual(await flashed(page), expected(A));
   await offlineNow(context);
   await page.reload();
-  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Using checked'));
+  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Firmware'));
   assert.deepEqual(await flashed(page), expected(A));
   // once the server is right again, B comes in
   offline = false; corrupt = null; await context.setOffline(false);
@@ -224,7 +225,7 @@ test('update from A to B with the app open', async () => {
   log = [];
   await offlineNow(context);
   await page.reload();
-  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Using checked'));
+  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Firmware'));
   assert.deepEqual(await flashed(page), expected(B));
   assert.equal(await text(page, '#versions'), 'App bbbbbbb · Firmware 1.0.0+bbbbbbb');
   assert.deepEqual(errors, []);

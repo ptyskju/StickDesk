@@ -104,21 +104,21 @@ async function refresh() {
   let latest = null;
   try { latest = await fetchVersion(); } catch { /* offline */ }
   if (!latest) {
-    if (ready) status('Offline. Using checked firmware ' + ready.version + '.');
+    if (ready) status('Offline. Firmware ' + ready.version);
     else status((damaged ? 'The saved firmware is damaged. ' : 'No firmware yet. ') + 'Connect to the internet to download it.');
     return;
   }
 
   try {
     if (same(latest, ready) && same(latest, old)) {
-      status('Firmware ' + latest.version + ' checked and saved for offline use.');
+      status('Firmware ' + latest.version);
       return;
     }
     if (!same(latest, ready)) status('Downloading firmware ' + latest.version + ' …');
     const buffers = await collect(latest, cache, true);
     const stored = cache && await save(cache, latest, buffers);
     hand(latest, buffers);
-    status('Firmware ' + latest.version + ' checked' + (stored ? ' and saved for offline use.' : '. It could not be saved for offline use.'));
+    status('Firmware ' + latest.version + (stored ? '' : '. It could not be saved for offline use.'));
   } catch (e) {
     console.warn(e);
     status('The new firmware ' + latest.version + ' did not download correctly.' + (ready ? ' Using checked firmware ' + ready.version + '.' : ' Reload the page to try again.'));
