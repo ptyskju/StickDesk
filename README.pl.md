@@ -158,6 +158,8 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 
 Po nowej instalacji obraz jest ustawiony pionowo, na 90°. Aktualizacja zachowuje dotychczasowe położenie. Inne wybierzesz w **Ustawienia, Obrót ekranu**, na StickDesk albo w przeglądarce. Każda tarcza, menu i każda aplikacja mają osobny układ pionowy i poziomy. Przyciski zawsze działają tak samo:
 
+**Autoobrót** obraca obraz razem ze StickDesk. Domyślnie jest wyłączony; włączysz go w **Ustawienia, Autoobrót** albo w przeglądarce. **Obrót ekranu** jest wtedy zablokowany i pokazuje bieżące położenie. Obraz obraca się po ćwierć sekundy w nowym położeniu. Nie zmienia się, gdy StickDesk jest w ruchu, leży (prawie) płasko albo jest odchylony o ponad 60°.
+
 | Obrót ekranu | KEY1 | KEY2 | Zasilanie |
 |---|---|---|---|
 | **0°** poziomo | na prawo od ekranu | na górze | na dole |
