@@ -72,7 +72,7 @@ A new install starts upright, at 90°. An update keeps the position you had. For
 
 ## Install
 
-Open **https://ptyskju.github.io/StickDesk/** in Chrome or Edge on a computer and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
+Open **https://ptyskju.github.io/StickDesk/** in Chrome on Android, or in Chrome or Edge on a computer, and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
@@ -84,6 +84,9 @@ If the StickS3 isn't found:
 `desk` locks download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `classic` or install other firmware. If the firmware ever fails to start and USB doesn't find StickDesk, unplug it, let the battery run completely empty, and then hold the power button as above.
 
 If the screen stays black after installing, press the power button once. What the power button does while StickDesk is awake depends on the button set, see [Power button](#power-button).
+
+### Install the page as an app
+The install page can be added to your home screen (Chrome: menu, **Add to home screen** or **Install app**; iPhone: Share, **Add to Home Screen**). It saves the firmware, checked against its SHA-256, so you can install without internet. iPhone and iPad can't install firmware, because their browsers can't reach USB.
 
 ## First start
 
@@ -278,6 +281,16 @@ One-time setup:
 
 1. **Actions** tab: enable workflows. GitHub turns them off on forks.
 2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
+
+### The offline copy
+`tools/site.py` runs when the site is published. It writes `version.json` (version, and name, size and SHA-256 of every firmware file) and gives `docs/sw.js`, the service worker, its list of files. The test page is never saved.
+
+**If a release breaks the page:**
+
+- **For yourself:** open https://ptyskju.github.io/StickDesk/?nosw. If that doesn't help, clear the data of `ptyskju.github.io` in your browser's site settings.
+- **For everyone:** copy `tools/sw-off.js` over `docs/sw.js` and merge that into `main`. Browsers pick it up the next time the page is opened, within about 10 minutes, and remove the worker and its copy of the page. The saved firmware stays. To switch it on again, restore `docs/sw.js`.
+
+To test: `node --test tests/pwa.test.js` (needs Playwright and Chromium).
 
 ### Test a branch on your StickDesk
 The [test page](https://ptyskju.github.io/StickDesk/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:

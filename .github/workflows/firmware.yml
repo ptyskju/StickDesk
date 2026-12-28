@@ -118,6 +118,7 @@ jobs:
           cp "$RUNNER_TEMP"/firmware/*.bin "$SITE/firmware/"   # replaces the old build in the repository
           version="$(sed -n 's/^#define DESK_VERSION "\(.*\)"/\1/p' StickDesk/ui.h)+${GITHUB_SHA::7}"
           sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$version\"/" "$SITE/manifest.json"
+          python3 tools/site.py "$SITE" "${GITHUB_SHA::7}"   # version.json and the service worker's file list
 
       - name: Add the new test build
         if: inputs.branch
