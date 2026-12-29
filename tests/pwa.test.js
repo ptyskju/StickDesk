@@ -148,6 +148,23 @@ test('Android, offline: the installer reaches a (stand-in) stick over WebUSB', a
   await context.close();
 });
 
+test('Download .bin gives the checked app, online and offline', async () => {
+  const { context, page, errors } = await open();
+  await saved(page); await controlled(page);
+  const get = async () => {
+    const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#bin').click()]);
+    assert.equal(d.suggestedFilename(), 'stickdesk-1.0.0-aaaaaaa.bin');
+    assert.equal(sha(fs.readFileSync(await d.path())), sha(fs.readFileSync(path.join(A, 'firmware/stickdesk.bin'))));
+  };
+  await get();
+  await offlineNow(context);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('.fwstate').textContent.startsWith('Offline. Firmware'));
+  await get();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('a download with a wrong hash is never used, and the last good firmware stays', async () => {
   const { context, page } = await open();
   await saved(page); await controlled(page);
@@ -175,6 +192,7 @@ test('on a first visit with a wrong hash there is no install button', async () =
   await page.goto(url);
   await page.waitForFunction(() => document.querySelector('.fwstate').textContent.includes('did not download correctly'));
   assert.equal(await page.locator('esp-web-install-button').first().isVisible(), false);
+  assert.equal(await page.locator('#bin').isVisible(), false);
   await context.close();
 });
 

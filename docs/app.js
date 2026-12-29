@@ -75,6 +75,10 @@ function hand(info, buffers) {
   };
   const href = url(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
   buttons.forEach(b => { b.setAttribute('manifest', href); b.hidden = false; });
+  const app = info.files.findIndex(f => f.path.endsWith('/stickdesk.bin'));
+  $('bin').href = url(new Blob([buffers[app]], { type: 'application/octet-stream' }));
+  $('bin').download = 'stickdesk-' + info.version.replace('+', '-') + '.bin';
+  $('bin').hidden = false;
   ready = info;
 }
 
@@ -179,6 +183,7 @@ addEventListener('pageshow', e => { if (e.persisted) check(); });
 
 // An installer button stays hidden until there is checked firmware to install.
 if (canInstall) buttons.forEach(b => { b.hidden = true; });
+$('bin').hidden = true; // the same for the download
 if (iOS) document.querySelectorAll('esp-web-install-button [slot="unsupported"]').forEach(el => {
   el.textContent = "iPhone and iPad can't install firmware: their browsers can't reach USB. Use Android or a computer.";
 });
