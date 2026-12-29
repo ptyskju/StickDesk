@@ -26,6 +26,22 @@ Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de 
 
 Wordt de StickS3 niet gevonden? Maak hem bij de knoppenset `launcher` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die set zet de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `classic` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als StickDesk uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan één keer kort op de aan/uit-knop.
 
+### Installeren met Launcher
+Met [Launcher](https://github.com/bmorcelli/Launcher) van bmorcelli zet je meerdere firmwares op één StickS3 en kies je bij het opstarten. StickDesk zo installeren en bijwerken werkt op een echte StickS3. Spraakmemo's zijn er nog niet mee geprobeerd.
+
+1. Zet Launcher op de StickS3 via de [installatiepagina van Launcher](https://bmorcelli.github.io/Launcher/). Dat wist StickDesk en je instellingen.
+2. Open in Launcher **CFG** en zet **DeepSleep starts Launcher** uit. Anders verschijnt Launcher telkens als StickDesk wakker wordt, en ben je lopende timers kwijt.
+3. Open **WUI** (de WebUI) en kies **my Network** of **AP mode**. Ga naar het adres op het scherm en log in; als je niets hebt gewijzigd is dat `admin` met wachtwoord `launcher`. Druk bij **Partitions** op **+ SPIFFS**, vul als label `spiffs` in en als grootte `1536`, en druk op **Apply Changes**. Daar worden spraakmemo's bewaard.
+4. Open na de herstart de WebUI opnieuw en kies **OTA**. Kies het bestand dat je met **Download .bin** hebt opgeslagen van de [installatiepagina](https://ptyskju.github.io/StickDesk/). Druk één keer op **Start Update** en wacht.
+
+**Bij elke keer aanzetten** zie je ongeveer 5 seconden Launcher, daarna start StickDesk. Houd in die seconden KEY1 ingedrukt om Launcher te openen.
+
+**Bijwerken:** verwijder de oude StickDesk bij **Partitions** in de WebUI, laat `spiffs` staan en druk op **Apply Changes**. Doe daarna stap 4 met het nieuwe bestand. Er is geen ruimte voor twee exemplaren: verwijder je niets, dan vraagt Launcher wat er weg mag ("Need 2624Kb") en kan het daar vastlopen.
+
+**Terug** naar alleen StickDesk? Gebruik de gewone installatiepagina. Die overschrijft Launcher, dus werk er niet mee bij als je Launcher wilt houden.
+
+Loopt Launcher vast en doet de aan/uit-knop niets? Sluit de StickS3 aan op een computer, open de installatiepagina, druk op **Install on StickS3** en kies **Logs & Console**, **Reset Device**.
+
 ## Eerste keer starten
 1. Scan de QR-code op StickDesk met je telefoon.
 2. Kies je wifi-netwerk op de pagina die opent en vul het wachtwoord in.

@@ -88,7 +88,23 @@ If the StickS3 isn't found:
 If the screen stays black after installing, press the power button once. What the power button does while StickDesk is awake depends on the button set, see [Power button](#power-button).
 
 ### Download the .bin file
-**Download .bin** on the install page saves the same checked firmware as a file, for example to install it from an SD card with [Launcher](https://github.com/bmorcelli/Launcher). It holds only the app, without the bootloader. With a flash tool, write it to address `0x10000` of a StickS3 that already has StickDesk.
+**Download .bin** on the install page saves the same checked firmware as a file, for example to [install it with Launcher](#install-with-launcher). It holds only the app, without the bootloader. With a flash tool, write it to address `0x10000` of a StickS3 that already has StickDesk.
+
+### Install with Launcher
+[Launcher](https://github.com/bmorcelli/Launcher) by bmorcelli keeps several firmwares on one StickS3 and lets you choose at startup. Installing and updating StickDesk this way works on a real StickS3. Voice memos have not been tried with it yet.
+
+1. Put Launcher on the StickS3 with its [flasher page](https://bmorcelli.github.io/Launcher/). This erases StickDesk and its settings.
+2. In Launcher, open **CFG** and untick **DeepSleep starts Launcher**. Otherwise Launcher appears every time StickDesk wakes up, and running timers are lost.
+3. Open **WUI** (the WebUI) and choose **my Network** or **AP mode**. Go to the address on the screen and log in; unless you changed it, that is `admin` with password `launcher`. Under **Partitions**, press **+ SPIFFS**, enter the label `spiffs` and the size `1536`, and press **Apply Changes**. Voice memos are saved there.
+4. After the restart, open the WebUI again and choose **OTA**. Pick the file you saved with **Download .bin** on the [install page](https://ptyskju.github.io/StickDesk/). Press **Start Update** once and wait.
+
+**Every time you turn it on,** Launcher shows for about 5 seconds, and then StickDesk starts. Hold KEY1 during those seconds to open Launcher.
+
+**To update,** delete the old StickDesk under **Partitions** in the WebUI, keep `spiffs`, and press **Apply Changes**. Then do step 4 with the new file. The flash has no room for two copies: without deleting, Launcher asks what to replace ("Need 2624Kb") and can freeze there.
+
+**To go back** to StickDesk alone, use the normal install page. It overwrites Launcher, so don't use it for updates if you want to keep Launcher.
+
+If Launcher freezes and the power button does nothing, connect StickDesk to a computer, open the install page, press **Install on StickS3** and choose **Logs & Console**, **Reset Device**.
 
 ### Install the page as an app
 The install page can be added to your home screen (Chrome: menu, **Add to home screen** or **Install app**; iPhone: Share, **Add to Home Screen**). It saves the firmware, checked against its SHA-256, so you can install without internet. iPhone and iPad can't install firmware, because their browsers can't reach USB.

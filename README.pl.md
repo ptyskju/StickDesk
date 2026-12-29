@@ -26,6 +26,22 @@ Instalacja zastępuje oprogramowanie na StickS3. Fabryczne przywrócisz na stron
 
 Komputer nie widzi StickS3? Przy układzie `launcher` podłącz StickDesk kablem USB, wybudź go przyciskiem KEY1 lub włącz i spróbuj ponownie. Ten układ blokuje tryb pobierania uruchamiany przyciskiem. Według M5Stack blokada znika dopiero, gdy układ zasilania całkiem straci prąd, więc nie pomoże wybranie `classic` ani instalacja innego oprogramowania. W pozostałych przypadkach przytrzymaj boczny przycisk zasilania, aż zacznie migać zielona dioda: około 2 sekund. Działa to, gdy StickDesk jest wyłączony lub uśpiony. Jeśli po instalacji ekran pozostaje czarny, naciśnij raz krótko przycisk zasilania.
 
+### Instalacja przez Launcher
+[Launcher](https://github.com/bmorcelli/Launcher) autorstwa bmorcelli pozwala trzymać na jednym StickS3 kilka programów i wybierać je przy starcie. Instalacja i aktualizacja StickDesk tą drogą działa na prawdziwym StickS3. Notatek głosowych jeszcze z nim nie sprawdzono.
+
+1. Wgraj Launcher na StickS3 z jego [strony instalacyjnej](https://bmorcelli.github.io/Launcher/). To usuwa StickDesk i jego ustawienia.
+2. W Launcherze otwórz **CFG** i odznacz **DeepSleep starts Launcher**. Inaczej Launcher pojawi się przy każdym wybudzeniu StickDesk, a działające minutniki przepadną.
+3. Otwórz **WUI** (WebUI) i wybierz **my Network** albo **AP mode**. Przejdź pod adres widoczny na ekranie i zaloguj się; jeśli nic nie zmieniano, to `admin` z hasłem `launcher`. W części **Partitions** naciśnij **+ SPIFFS**, wpisz etykietę `spiffs` i rozmiar `1536`, a potem naciśnij **Apply Changes**. Tam zapisują się notatki głosowe.
+4. Po restarcie otwórz WebUI ponownie i wybierz **OTA**. Wskaż plik pobrany przyciskiem **Download .bin** ze [strony instalacyjnej](https://ptyskju.github.io/StickDesk/). Naciśnij **Start Update** raz i poczekaj.
+
+**Po każdym włączeniu** przez około 5 sekund widać Launcher, a potem uruchamia się StickDesk. Aby otworzyć Launcher, przytrzymaj w tym czasie KEY1.
+
+**Aktualizacja:** usuń starą wersję StickDesk w części **Partitions** w WebUI, zostaw `spiffs` i naciśnij **Apply Changes**. Potem wykonaj krok 4 z nowym plikiem. Dwie kopie się nie zmieszczą: jeśli nie usuniesz starej, Launcher zapyta, co zastąpić („Need 2624Kb”), i może się na tym zawiesić.
+
+**Powrót** do samego StickDesk: użyj zwykłej strony instalacyjnej. Nadpisuje ona Launcher, więc nie aktualizuj przez nią, jeśli chcesz go zachować.
+
+Launcher się zawiesił, a przycisk zasilania nie działa? Podłącz StickS3 do komputera, otwórz stronę instalacyjną, naciśnij **Install on StickS3** i wybierz **Logs & Console**, **Reset Device**.
+
 ## Pierwsze uruchomienie
 1. Zeskanuj telefonem kod QR ze StickDesk.
 2. Na stronie, która się otworzy, wybierz swoją sieć Wi-Fi i wpisz hasło.
