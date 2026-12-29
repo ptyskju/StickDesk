@@ -380,10 +380,14 @@ static void key(int k,bool lng){                         // 1 = KEY1, 2 = KEY2, 
     case S_GUARD: if(k==2) go(S_MENU); else go(S_GUARD); break;
     default: if(k==2) go(S_MENU); break; }
 }
-// Bij launcher opent twee keer KEY2 de sneltoets. Een losse druk moet dan even wachten of er nog een komt; zonder sneltoets, of als de druk alleen wakker maakt of de wekker stopt, wacht hij niet.
-static void keyTwo(uint32_t t,bool one,bool click,bool hold,bool down){ enum { TWICE=250 }; static uint32_t at; static bool wait=false;   // one: KEY1 deed iets, de rest gaat over KEY2
-  if(wait&&click){ wait=false; key(4,false); return; } if(wait&&(one||hold||(!down&&t-at>=TWICE))){ wait=false; key(2,false); }
-  if(click){ if(cfg.keys==KEYS_LAUNCHER&&cfg.hold&&!dark&&!dim&&scr!=S_ALARM){ wait=true; at=t; } else key(2,false); } if(hold) key(2,true); }
+// Bij launcher opent twee keer KEY2 de sneltoets. Waar KEY2 alleen bladert, werkt de eerste druk meteen: komt er een tweede, dan ga je toch al weg. Alleen de wijzerplaat moet dan terug, want die wordt bewaard.
+// Op de andere schermen doet KEY2 iets dat niet terug te draaien is, zoals de stopwatch wissen. Daar wacht een losse druk even; Launcher zelf wacht overal, 120 ms.
+static bool browses(){ switch(scr){ case S_FACE: case S_MENU: case S_SETTINGS: case S_WIFI: case S_BLE: case S_REMOTE: case S_LEARN: case S_GTV: case S_CAST: case S_WEATHER: return true; default: return false; } }
+static void keyTwo(uint32_t t,bool one,bool click,bool hold,bool down){ enum { TWICE=150 }; enum : uint8_t { NONE, WAITS, DONE }; static uint32_t at; static uint8_t st=NONE,face;   // one: KEY1 deed iets, de rest gaat over KEY2
+  if(st&&click){ if(st==DONE&&scr==S_FACE) u.face=cfg.face=face; st=NONE; key(4,false); return; }
+  if(st&&(one||hold||(!down&&t-at>=TWICE))){ const bool now=st==WAITS; st=NONE; if(now) key(2,false); }
+  if(click){ if(cfg.keys==KEYS_LAUNCHER&&cfg.hold&&!(cfg.hold==HOLD_CLOCK&&scr==S_FACE)&&!dark&&!dim&&scr!=S_ALARM){ at=t; face=cfg.face; st=browses()?DONE:WAITS; if(st==WAITS) return; } key(2,false); }
+  if(hold) key(2,true); }
 // Doet vasthouden hier iets anders dan kort drukken? Alleen dan loopt de lijn vol. Het antwoord is hoe ver, 0 = geen lijn.
 static bool holds(int k){ if(scr==S_ALARM||(scr==S_MSG&&k==1)) return false;
   if(cfg.keys==KEYS_LAUNCHER){ if(k==2) return scr!=S_FACE;

@@ -180,7 +180,7 @@ The same buttons as [Launcher](https://github.com/bmorcelli/Launcher) by bmorcel
 - **Press KEY1:** next. **Press KEY2:** previous.
 - **Hold KEY1:** select, switch, start or stop. On the clock it opens the menu.
 - **Hold KEY2:** back one screen.
-- **Press KEY2 twice:** your shortcut, if you chose one. A single press then waits a quarter of a second to see if a second one follows, so leave a short pause between presses to go back several items.
+- **Press KEY2 twice:** your shortcut, if you chose one. Two quick presses always count as the shortcut, so leave a short pause between presses to go back several items.
 - **Nothing to step through?** Then pressing KEY1 does the same as holding it, and KEY2 is for extras.
 
 | Where | KEY1 / KEY2 | Hold KEY1 |

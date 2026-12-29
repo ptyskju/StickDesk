@@ -105,7 +105,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **KEY1** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie, **KEY2** naar de vorige.
 - **Lang KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu.
 - **Lang KEY2** gaat één scherm terug.
-- **Twee keer KEY2** opent je sneltoets, als je er een koos. Een losse druk wacht dan een kwart seconde of er nog een komt. Laat dus even tijd tussen het drukken als je meerdere keuzes terug wilt.
+- **Twee keer KEY2** opent je sneltoets, als je er een koos. Twee keer snel drukken is dan altijd de sneltoets. Laat dus even tijd tussen het drukken als je meerdere keuzes terug wilt.
 - Valt er niets te bladeren, dan doet kort KEY1 hetzelfde als lang, en is KEY2 voor extra's. Memo: afspelen. Stopwatch: ronde of wissen. Trackers: tag negeren.
 - Timer en Pomodoro: een andere tijd kiezen kan alleen als hij stilstaat.
 - **Aan/uit-knop:** een druk doet niets (hij stopt wel de wekker). Houd hem 3 seconden vast en laat los om StickDesk uit te zetten.

@@ -105,7 +105,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **KEY1** przechodzi do następnej tarczy, pozycji menu, ustawienia lub opcji, a **KEY2** do poprzedniej.
 - **Przytrzymanie KEY1** wybiera, przełącza, uruchamia i zatrzymuje, a na zegarze otwiera menu.
 - **Przytrzymanie KEY2** cofa o jeden ekran.
-- **Dwa naciśnięcia KEY2** uruchamiają skrót, jeśli go wybierzesz. Pojedyncze naciśnięcie czeka wtedy ćwierć sekundy na drugie, więc cofając się o kilka pozycji, rób krótkie przerwy.
+- **Dwa naciśnięcia KEY2** uruchamiają skrót, jeśli go wybierzesz. Dwa szybkie naciśnięcia to wtedy zawsze skrót, więc cofając się o kilka pozycji, rób krótkie przerwy.
 - Gdy nie ma czego przewijać, krótkie naciśnięcie KEY1 działa tak samo jak przytrzymanie, a KEY2 służy do dodatków. Memo: odtwarzanie. Stoper: okrążenie lub zerowanie. Trackery: ignorowanie trackera.
 - Minutnik i Pomodoro: inny czas wybierzesz tylko wtedy, gdy odliczanie stoi.
 - **Przycisk zasilania:** krótkie naciśnięcie nic nie robi (wyłącza tylko dzwoniący budzik). Przytrzymaj go 3 sekundy i puść, aby wyłączyć StickDesk.
