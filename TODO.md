@@ -20,3 +20,21 @@ In no particular order. *Notes say what the code already has.*
 - [ ] **Confirmation on the web when the stick has joined Wi-Fi.** *`web/pair.html` already shows "Done", but the phone may never get it: its link to the stick can drop when the stick switches to the network's channel. Test on the device.*
 - [ ] **"Use my location" button** next to the location fields on the web settings page, filled from the phone's GPS. *Browsers only share location with HTTPS pages, and the stick serves plain HTTP. Likely way round: a small HTTPS page on GitHub Pages reads the location and sends it back to the stick's page. Needs internet.*
 - [ ] **Instructions for agents on adding watch faces and apps** (for example `AGENTS.md`). *Cover: where to register them (`ui.h` counts and enums, `APPS[]` in `desk.cpp`), upright and sideways layouts, all languages, the web settings page, previews (`tools/preview.py`), and migrating saved settings: `cfg.hide` is one bit per menu position, so inserting an app shifts them.*
+
+## Launcher
+From installing StickDesk with [Launcher](README.md#install-with-launcher).
+
+**Test before release**
+- [ ] **Voice memos with Launcher:** record one, play it back, and check that it survives an update. *Needs the `spiffs` partition from the README.*
+- [ ] **Google TV pairing after an update through Launcher.** *Launcher manages Bluetooth pairings per app, so the pairing could get lost.*
+
+**Fix**
+- [ ] **Power button can stay locked after a crash or USB reset** with the button set `launcher`. *`pwrAwake()` in `hw.cpp` turns off the restart press in the power chip (register 0x49), and the chip remembers that. Only sleeping or turning off normally restores it.*
+- [ ] **Raise the version number** before releasing the new buttons. *`DESK_VERSION` in `ui.h` and `docs/manifest.json` still say 1.5.1, so old and new downloads have the same file name.*
+- [ ] **Say "No storage" in Memo** when the `spiffs` partition is missing. *`memoRec()` in `desk.cpp` only beeps now. Needs all three languages.*
+- [ ] **Link the install page to the Launcher steps in the README.** *The answer about the .bin file in `docs/index.html` only mentions an SD card, which the StickS3 doesn't have built in.*
+
+**Nice to have**
+- [ ] **Full .bin with the memo partition included**, so nobody has to create it by hand in Launcher. *Launcher's WebUI skips a data partition that lies beyond the end of the file, so the file must reach into it.*
+- [ ] **GitHub Releases** with the .bin files, so older versions stay available.
+- [ ] **List StickDesk in Launcher's online catalogue or M5Burner**, to install it without a computer. *Check first whether it is already listed.*
