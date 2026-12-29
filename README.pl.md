@@ -37,7 +37,7 @@ Język zmienisz później w **Ustawienia, Język**. Jeśli StickDesk działa ter
 
 ![Strona ustawień: motywy, tarcze i aplikacje, każda z podglądem](docs/img/settings-page.webp)
 
-Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze strony dotknij **Ustawienia** (albo przejdź do `http://192.168.4.1/settings`).
+Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze strony dotknij **Ustawienia** (albo przejdź do `http://192.0.2.1/settings`).
 
 - Jest tam wszystko z menu ustawień, a do tego tarcza, godzina i dni budzika, cel kroków oraz położenie do wschodu i zachodu słońca i do pogody. Zmiany działają od razu.
 - **Wygląd:** strona i wszystkie podglądy przyjmują kolory wybranego motywu.

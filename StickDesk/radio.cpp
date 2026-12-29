@@ -8,7 +8,8 @@
 #include <esp_random.h>
 #include <esp_mac.h>
 #include <WebServer.h>
-#include <DNSServer.h>
+#include <AsyncUDP.h>
+#include "apdns.h"
 #include <Preferences.h>
 #include <NimBLEDevice.h>
 #include <mbedtls/pkcs5.h>
@@ -189,7 +190,7 @@ bool timeSync(uint32_t ms){ clockAsk(); uint32_t t=millis(); while(millis()-t<ms
 // ---- Koppelen ------------------------------------------------------------
 // WebServer helpt één browser tegelijk en wacht tot 5 s op een verbinding die niets stuurt. Browsers openen die op voorraad, en dan bleef opslaan hangen. Staat er iemand te wachten, dan gaat zo'n stille verbinding er na 0,4 s uit.
 struct Web:WebServer{ using WebServer::WebServer; void handleClient() override { if(_currentStatus==HC_WAIT_READ&&!_currentClient.available()&&millis()-_statusChange>400&&_server.hasClient()) _statusChange=millis()-HTTP_MAX_DATA_WAIT-1; WebServer::handleClient(); } };
-static WebServer* web; static DNSServer* dns; static String netJson; static uint32_t pairT0,connT0; static uint8_t pairSt; static char wantS[33],wantP[65],wantDrop[33]; static bool wantHot,cfgNew; static PairCfg pc;
+static WebServer* web; static AsyncUDP dns; static String netJson; static uint32_t pairT0,connT0; static uint8_t pairSt; static char wantS[33],wantP[65],wantDrop[33]; static bool wantHot,cfgNew; static PairCfg pc;
 // Alle instellingen. De pagina tekent wat /set.json opsomt, dus een nieuwe instelling hoeft alleen in FLD te staan.
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
 static constexpr uint8_t FLD_FACE=255,FLD_WX=254;       // de wijzerplaat en Weer bijwerken staan niet in het instellingenmenu van StickDesk
@@ -285,11 +286,14 @@ bool homeTick(char* ip,PairCfg& c,bool& ch){
   if(WiFi.status()==WL_CONNECTED){ lostT=t; strlcpy(ip,WiFi.localIP().toString().c_str(),16); } return t-lostT<15000&&t-pairT0<homeMax; }
 // Het eigen netwerk van StickDesk, met de pagina erop. Gaat uit zolang StickDesk op een hotspot wacht: de telefoon kan niet tegelijk hier verbonden zijn en zelf een netwerk maken.
 static bool pairing=false,clocked; static uint32_t hotT0;
+// Het adres hoort bij het blok dat voor voorbeelden is gereserveerd (RFC 5737), dus het is van niemand. Met een privé-adres zoals 192.168.4.1 zegt een nieuwe Android "geen internet" en opent hij de pagina niet.
+static const uint8_t AP_IP[4]={192,0,2,1};
 static void apUp(const Ui& u){
-  WiFi.mode(WIFI_AP_STA); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100); dns=new DNSServer; dns->start(53,"*",WiFi.softAPIP()); web=new Web(80);
+  const IPAddress ip(AP_IP); WiFi.mode(WIFI_AP_STA); WiFi.softAPConfig(ip,ip,IPAddress(255,255,255,0),IPAddress((uint32_t)0),ip); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100);
+  dns.onPacket([](AsyncUDPPacket& p){ uint8_t o[APDNS_MAX]; const size_t n=apDns(p.data(),p.length(),AP_IP,o); if(n) p.write(o,n); }); dns.listen(53); web=new Web(80);
   web->on("/",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",PAIR_GZ,sizeof PAIR_GZ); }); setRoutes();
-  web->onNotFound([]{ web->sendHeader("Location","http://192.168.4.1/"); web->send(302,"text/plain",""); }); web->begin(); }
-static void apDown(){ if(!web) return; web->stop(); delete web; web=nullptr; dns->stop(); delete dns; dns=nullptr; WiFi.softAPdisconnect(true); }
+  web->onNotFound([]{ web->sendHeader("Location","http://" AP_ADDR "/"); web->send(302,"text/plain",""); }); web->begin(); }
+static void apDown(){ if(!web) return; web->stop(); delete web; web=nullptr; dns.close(); WiFi.softAPdisconnect(true); }
 void pairStart(Ui& u,const PairCfg& c){
   pc=c; cfgNew=false; ownLang=ownClock=false; radioOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); netsRead(WiFi.scanNetworks(false,false,false,200));
   uint8_t mac[6]; esp_read_mac(mac,ESP_MAC_WIFI_STA); sprintf(u.apSsid,"StickDesk-%02X%02X",mac[4],mac[5]); static const char A[]="abcdefghjkmnpqrstuvwxyz23456789"; for(int i=0;i<10;i++) u.apPass[i]=A[esp_random()%31]; u.apPass[10]=0; sprintf(u.qr,"WIFI:T:WPA;S:%s;P:%s;;",u.apSsid,u.apPass);
@@ -305,7 +309,7 @@ static void hotLook(Ui& u,uint32_t t){                     // zoekt steeds opnie
   if(n>=0){ int b=-1; for(int i=0;i<n;i++) if(sameNet(WiFi.SSID(i).c_str(),wantS)&&(b<0||WiFi.RSSI(i)>WiFi.RSSI(b))) b=i; if(b>=0){ const int ch=WiFi.channel(b); uint8_t mac[6]; memcpy(mac,WiFi.BSSID(b),6); strlcpy(wantS,WiFi.SSID(b).c_str(),33); WiFi.scanDelete(); join(wantS,wantP,ch,mac); pairSt=PS_TEST; connT0=t; return; } WiFi.scanDelete(); }
   if(t-hotT0>180000){ pairFail(u,PW_GONE); return; } if(!scanT||t-scanT>4000){ scanT=t; WiFi.scanNetworks(true,true,false,150); } }
 bool pairTick(Ui& u,PairCfg& c,bool& ch){
-  if(!pairing) return false; pc.rot=c.rot; if(web){ dns->processNextRequest(); web->handleClient(); } if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis(); static uint32_t emptyT; const bool phone=web&&WiFi.softAPgetStationNum(); if(phone) emptyT=t;
+  if(!pairing) return false; pc.rot=c.rot; if(web){ web->handleClient(); } if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis(); static uint32_t emptyT; const bool phone=web&&WiFi.softAPgetStationNum(); if(phone) emptyT=t;
   if(pairSt<=PS_PHONE) pairSt=phone?PS_PHONE:PS_QR; else if(pairSt==PS_FAIL&&t-connT0>10000&&t-emptyT>5000) pairSt=PS_QR;   // niemand meer verbonden: de code weer laten zien
   if(pairSt==PS_HOT) hotLook(u,t);
   else if(pairSt==PS_TEST){ if(!connT0){ if(t-pairT0>500){ connT0=t; esp_wifi_scan_stop(); unjoin(); WiFi.scanDelete(); join(wantS,wantP); } }   // de halve seconde is voor het antwoord aan de pagina: verbinden kan de telefoon eraf gooien

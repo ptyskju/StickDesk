@@ -14,6 +14,7 @@ extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define DESK_NAME "StickDesk"
 #define DESK_VERSION "1.5.1"
+#define AP_ADDR "192.0.2.1"                                // de pagina op het eigen netwerk van StickDesk, zie AP_IP in radio.cpp
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef DESK_GTV
 #define DESK_GTV 1

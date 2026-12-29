@@ -10,6 +10,7 @@ Wi-Fi you can follow: what is saved, what is happening and where to go next.
 - **Switching:** if a saved network doesn't work, StickDesk tries the next one instead of giving up. Hotspots come last. If Wi-Fi drops while the settings page is on, it looks for another saved network.
 - The Wi-Fi tab is now always there, also over your own Wi-Fi, so you can add a network without pairing again. Anyone on your Wi-Fi can use it while the page is on.
 - The page closes its fields when StickDesk no longer listens, and tells you to look at StickDesk.
+- **Android:** the setup page should open by itself again on newer Android versions. They ignore a sign-in page on a private address, so StickDesk's own Wi-Fi now uses 192.0.2.1 instead of 192.168.4.1.
 - A wrong password and a network that isn't there now give different messages.
 - A sixth network no longer silently replaces the oldest: the page asks which one to replace.
 

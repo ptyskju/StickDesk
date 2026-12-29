@@ -102,7 +102,7 @@ No Wi-Fi around, only your phone? See [Phone hotspot](#phone-hotspot).
 
 ![The settings page: colour themes, clock faces and apps, each with a preview](docs/img/settings-page.webp)
 
-On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
+On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.0.2.1/settings`).
 
 - Everything from the Settings menu is there, plus the clock face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the three Pomodoro presets. Changes are saved and applied right away.
 - **Look:** the page and all previews take the colours of the theme you choose.
