@@ -22,7 +22,8 @@ static void region(){ esp_wifi_set_country_code(gRegion==2?"US":gRegion==1?"NL":
 Known known[MAX_KNOWN]; uint8_t knownCount=0;
 static bool bleOn=false, promisc=false;
 // Het vorige toegangspunt, zodat verbinden zonder zoeken kan. Blijft in de slaap bewaard; ch 0 = niets onthouden.
-RTC_DATA_ATTR static struct { char ssid[33], key[65]; uint8_t bssid[6], ch; } fast;
+// Chromecast onthoudt het apart: de tv zit misschien op een ander netwerk dan het sterkste.
+struct Fast { char ssid[33], key[65]; uint8_t bssid[6], ch; }; RTC_DATA_ATTR static Fast fasts[2];
 
 uint8_t knownRev=0; bool knownHot[MAX_KNOWN];
 // Is het hetzelfde netwerk? iPhones heten vaak "Jan’s iPhone" met een krul, en wie dat overtikt krijgt een rechte apostrof.
@@ -33,9 +34,9 @@ static void knownSave(){ knownRev++; Preferences p; p.begin("wifi",false); p.put
 static void knownAdd(const char* s,const char* w,bool hot,const char* drop){   // nieuwste vooraan, zonder dubbelen; drop: dit netwerk maakt plaats als alles vol is
   static Known out[MAX_KNOWN]; bool h[MAX_KNOWN]={hot}; memset(out,0,sizeof out); strlcpy(out[0].ssid,s,33); strlcpy(out[0].pass,w,65); int n=1; const bool full=knownCount==MAX_KNOWN&&knownAt(s)<0;
   for(int i=0;i<knownCount&&n<MAX_KNOWN;i++) if(!sameNet(known[i].ssid,s)&&!(full&&sameNet(known[i].ssid,drop))){ h[n]=knownHot[i]; out[n++]=known[i]; }
-  memset(&fast,0,sizeof fast);                            // misschien een nieuw wachtwoord
+  memset(fasts,0,sizeof fasts);                           // misschien een nieuw wachtwoord
   memcpy(known,out,sizeof known); memcpy(knownHot,h,sizeof h); memset(out,0,sizeof out); knownCount=n; knownSave(); }
-void knownDel(const char* s){ const int k=knownAt(s); if(k<0) return; if(sameNet(fast.ssid,s)) memset(&fast,0,sizeof fast); knownCount--; for(int i=k;i<knownCount;i++){ known[i]=known[i+1]; knownHot[i]=knownHot[i+1]; } memset(&known[knownCount],0,sizeof(Known)); knownHot[knownCount]=false; knownSave(); }
+void knownDel(const char* s){ const int k=knownAt(s); if(k<0) return; for(Fast& f:fasts) if(sameNet(f.ssid,s)) memset(&f,0,sizeof f); knownCount--; for(int i=k;i<knownCount;i++){ known[i]=known[i+1]; knownHot[i]=knownHot[i+1]; } memset(&known[knownCount],0,sizeof(Known)); knownHot[knownCount]=false; knownSave(); }
 static void modeOnFrame(); static void promiscOff(){ if(promisc){ esp_wifi_set_promiscuous(false); promisc=false; } modeOnFrame(); }
 void radioOff(){ promiscOff(); gtvStop(); bleStop(); if(WiFi.getMode()!=WIFI_OFF){ WiFi.scanDelete(); WiFi.disconnect(true); WiFi.mode(WIFI_OFF); } }
 
@@ -158,31 +159,41 @@ static bool joinBad(){ return badPass>1||notSeen>1; }
 static bool waitConn(uint32_t ms){ uint32_t t=millis(); while(millis()-t<ms&&!wifiStop){ if(WiFi.status()==WL_CONNECTED) return true; if(joinBad()) return false; if(syncStep) syncStep(SYNC_CONN,(millis()-t)/(float)ms); delay(50); } return false; }
 // Wacht op het vorige toegangspunt. Geeft het snel op als het er niet is, maar niet als alleen het adres nog moet komen.
 static bool waitFast(uint32_t ms){ uint32_t t=millis(),d; while((d=millis()-t)<ms&&!wifiStop){ wl_status_t s=WiFi.status(); if(s==WL_CONNECTED) return true; if((s==WL_NO_SSID_AVAIL&&d>600)||(s!=WL_IDLE_STATUS&&d>4000)) return false; delay(10); } return false; }
-static void fastSave(const Known& k){
-  wifi_ap_record_t a; if(esp_wifi_sta_get_ap_info(&a)!=ESP_OK||a.rssi<-78){ fast.ch=0; return; }   // te zwak: de volgende keer zoeken naar een beter punt
-  if(strcmp(fast.ssid,k.ssid)){ memset(&fast,0,sizeof fast); strlcpy(fast.ssid,k.ssid,33); } memcpy(fast.bssid,a.bssid,6); fast.ch=a.primary;
-  if(a.authmode!=WIFI_AUTH_WPA2_PSK&&a.authmode!=WIFI_AUTH_WPA_WPA2_PSK){ fast.key[0]=0; return; }   // WPA3 heeft het wachtwoord zelf nodig
-  size_t n=strlen(k.pass); if(fast.key[0]||n<8||n>63) return; uint8_t b[32];                          // de sleutel uitrekenen kost elke keer tijd, dus een keer is genoeg
-  if(!mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA1,(const uint8_t*)k.pass,n,(const uint8_t*)k.ssid,strlen(k.ssid),4096,32,b)) for(int i=0;i<32;i++) sprintf(fast.key+2*i,"%02x",b[i]); }
-bool wifiConnectKnown(uint32_t ms,char* name,bool quick){
-  if(!knownCount||(quick&&!fast.ch)) return false; bleStop(); promiscOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region();
-  if(fast.ch) for(int k=0;k<knownCount;k++) if(!strcmp(known[k].ssid,fast.ssid)&&(quick||!knownHot[k]||knownCount==1)){   // een hotspot niet: eerst kijken of er iets beters is
-    if(syncStep) syncStep(SYNC_CONN,0); const char* w=fast.key[0]?fast.key:known[k].pass; join(fast.ssid,w,fast.ch,fast.bssid);
-    if(waitFast(ms)){ if(name) strlcpy(name,fast.ssid,33); fastSave(known[k]); return true; } break; }
-  if(quick||wifiStop) return false; if(fast.ch){ fast.ch=0; fast.key[0]=0; WiFi.mode(WIFI_OFF); WiFi.mode(WIFI_STA); region(); }   // anders blijft de vorige poging het zoeken storen
-  // Een kopie, want vergeten op het scherm of de webpagina kan gebeuren terwijl een andere taak hier bezig is.
-  Known list[MAX_KNOWN]; bool hot[MAX_KNOWN]; const int count=knownCount; memcpy(list,known,sizeof list); memcpy(hot,knownHot,sizeof hot);
-  struct { char ssid[33]; int rssi,ch; uint8_t mac[6]; } at[MAX_KNOWN]={}; uint8_t tried=0; bool hidden=false; const uint32_t t0=millis(); enum { TOTAL=25000 };   // langer dan dit zoekt hij niet door
-  if(syncStep) syncStep(SYNC_SCAN,0); const int n=WiFi.scanNetworks(false,true,false,150);
-  for(int i=0;i<n;i++){ const String s=WiFi.SSID(i); if(!s.length()) hidden=true; else for(int k=0;k<count;k++) if(sameNet(s.c_str(),list[k].ssid)&&(!at[k].ch||WiFi.RSSI(i)>at[k].rssi)){ strlcpy(at[k].ssid,s.c_str(),33); at[k].rssi=WiFi.RSSI(i); at[k].ch=WiFi.channel(i); memcpy(at[k].mac,WiFi.BSSID(i),6); } } WiFi.scanDelete();
-  auto attempt=[&](int k){ tried|=1<<k; if(at[k].ch&&strcmp(at[k].ssid,list[k].ssid)) strlcpy(list[k].ssid,at[k].ssid,33);   // zoals het netwerk zichzelf schrijft
-    join(list[k].ssid,list[k].pass,at[k].ch,at[k].mac); if(!waitConn(ms)){ unjoin(); return false; }
-    if(name) strlcpy(name,list[k].ssid,33); fastSave(list[k]); const int q=knownAt(list[k].ssid); if(q>=0&&strcmp(known[q].ssid,list[k].ssid)){ strlcpy(known[q].ssid,list[k].ssid,33); knownSave(); } return true; };
-  while(!wifiStop&&millis()-t0<TOTAL){ int b=-1; for(int k=0;k<count;k++) if(at[k].ch&&!(tried>>k&1)&&(b<0||(hot[k]!=hot[b]?hot[b]:at[k].rssi>at[b].rssi))) b=k; if(b<0) break; if(attempt(b)) return true; }
-  // Niet gezien: misschien verborgen, of net gemist. Zonder verborgen netwerk in de buurt is een poging met het nieuwste genoeg.
-  for(int k=0;k<count&&!wifiStop&&millis()-t0<TOTAL;k++) if(!at[k].ch&&(!hot[k]||count==1)){ if(attempt(k)) return true; if(!hidden) break; }
+static void fastSave(Fast& f,const Known& k){
+  wifi_ap_record_t a; if(esp_wifi_sta_get_ap_info(&a)!=ESP_OK||a.rssi<-78){ f.ch=0; return; }   // te zwak: de volgende keer zoeken naar een beter punt
+  if(strcmp(f.ssid,k.ssid)){ memset(&f,0,sizeof f); strlcpy(f.ssid,k.ssid,33); } memcpy(f.bssid,a.bssid,6); f.ch=a.primary;
+  if(a.authmode!=WIFI_AUTH_WPA2_PSK&&a.authmode!=WIFI_AUTH_WPA_WPA2_PSK){ f.key[0]=0; return; }   // WPA3 heeft het wachtwoord zelf nodig
+  size_t n=strlen(k.pass); if(f.key[0]||n<8||n>63) return; uint8_t b[32];                          // de sleutel uitrekenen kost elke keer tijd, dus een keer is genoeg
+  if(!mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA1,(const uint8_t*)k.pass,n,(const uint8_t*)k.ssid,strlen(k.ssid),4096,32,b)) for(int i=0;i<32;i++) sprintf(f.key+2*i,"%02x",b[i]); }
+void wifiHop(WifiHop& h,const char* wish,bool cast,bool quick){   // een kopie, want vergeten op het scherm of de webpagina kan gebeuren terwijl een andere taak hier bezig is
+  memset(&h,0,sizeof h); h.count=knownCount; memcpy(h.list,known,sizeof h.list); memcpy(h.hot,knownHot,sizeof h.hot); h.slot=cast; h.quick=quick; h.wish=-1; for(int k=0;k<h.count;k++) if(wish[0]&&sameNet(h.list[k].ssid,wish)) h.wish=k; }
+static void hopScan(WifiHop& h){
+  h.scanned=true; if(syncStep) syncStep(SYNC_SCAN,0); const int n=WiFi.scanNetworks(false,true,false,150);
+  for(int i=0;i<n;i++){ const String s=WiFi.SSID(i); if(!s.length()) h.hidden=true; else for(int k=0;k<h.count;k++) if(sameNet(s.c_str(),h.list[k].ssid)&&(!h.at[k].ch||WiFi.RSSI(i)>h.at[k].rssi)){ strlcpy(h.at[k].ssid,s.c_str(),33); h.at[k].rssi=WiFi.RSSI(i); h.at[k].ch=WiFi.channel(i); memcpy(h.at[k].mac,WiFi.BSSID(i),6); } } WiFi.scanDelete(); }
+// Het volgende netwerk dat er is: eerst het gewenste, dan het sterkste, hotspots als laatste.
+static int hopBest(const WifiHop& h){ int b=-1; for(int k=0;k<h.count;k++) if(h.at[k].ch&&!(h.tried>>k&1)&&(b<0||(k==h.wish||b==h.wish?k==h.wish:h.hot[k]!=h.hot[b]?h.hot[b]:h.at[k].rssi>h.at[b].rssi))) b=k; return b; }
+static bool hopWish(const WifiHop& h){ return h.wish>=0&&!(h.tried>>h.wish&1)&&!h.at[h.wish].ch&&(h.hidden||!h.gone); }   // niet gezien, maar misschien is het er toch
+bool wifiMore(WifiHop& h){ if(h.count<2) return false; if(!h.scanned) hopScan(h); return hopBest(h)>=0||hopWish(h); }
+bool wifiNext(WifiHop& h,uint32_t ms,char* name){
+  if(!h.count) return false; Fast& f=fasts[h.slot];
+  if(!h.begun){ h.begun=true; if(h.slot&&!f.ch&&fasts[0].ch) f=fasts[0];
+    int q=-1; if(f.ch) for(int k=0;k<h.count;k++) if(!strcmp(h.list[k].ssid,f.ssid)&&(h.wish>=0?k==h.wish:h.quick||!h.hot[k]||h.count==1)) q=k;   // een hotspot niet: eerst kijken of er iets beters is
+    if(h.quick&&q<0) return false; bleStop(); promiscOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region();
+    if(q>=0){ if(syncStep) syncStep(SYNC_CONN,0); const char* w=f.key[0]?f.key:h.list[q].pass; join(f.ssid,w,f.ch,f.bssid);
+      if(waitFast(ms)){ if(name) strlcpy(name,f.ssid,33); fastSave(f,h.list[q]); h.tried|=1<<q; h.any=true; return true; } h.gone=q==h.wish; }
+    if(h.quick||wifiStop) return false; if(f.ch){ f.ch=0; f.key[0]=0; WiFi.mode(WIFI_OFF); WiFi.mode(WIFI_STA); region(); } }   // anders blijft de vorige poging het zoeken storen
+  else if(h.any){ if(!h.scanned) hopScan(h); unjoin(); for(int i=0;i<25&&WiFi.status()==WL_CONNECTED;i++) delay(20); }   // eerst echt weg, anders lijkt het volgende netwerk meteen verbonden
+  const uint32_t t0=millis(); enum { TOTAL=25000 }; if(!h.scanned) hopScan(h);   // langer dan dit zoekt hij niet door
+  auto attempt=[&](int k){ h.tried|=1<<k; auto& a=h.at[k]; if(a.ch&&strcmp(a.ssid,h.list[k].ssid)) strlcpy(h.list[k].ssid,a.ssid,33);   // zoals het netwerk zichzelf schrijft
+    join(h.list[k].ssid,h.list[k].pass,a.ch,a.mac); if(!waitConn(ms)){ unjoin(); return false; }
+    if(name) strlcpy(name,h.list[k].ssid,33); fastSave(f,h.list[k]); const int q=knownAt(h.list[k].ssid); if(q>=0&&strcmp(known[q].ssid,h.list[k].ssid)){ strlcpy(known[q].ssid,h.list[k].ssid,33); knownSave(); } return h.any=true; };
+  while(!wifiStop&&millis()-t0<TOTAL){ const int b=hopBest(h); if(b<0) break; if(attempt(b)) return true; }
+  // Niet gezien: misschien verborgen, of net gemist. Zonder verborgen netwerk in de buurt is een poging met het nieuwste genoeg. Is er al een ander netwerk geprobeerd, dan alleen nog het gewenste.
+  if(hopWish(h)&&!wifiStop&&millis()-t0<TOTAL){ if(attempt(h.wish)) return true; if(!h.hidden) return false; }
+  for(int k=0;k<h.count&&!h.any&&!wifiStop&&millis()-t0<TOTAL;k++) if(!h.at[k].ch&&!(h.tried>>k&1)&&(!h.hot[k]||h.count==1)){ if(attempt(k)) return true; if(!h.hidden) break; }
   return false;
 }
+bool wifiConnectKnown(uint32_t ms,char* name){ WifiHop h; wifiHop(h,"",false,false); const bool ok=wifiNext(h,ms,name); memset(&h,0,sizeof h); return ok; }
 static void clockAsk(){ if(esp_sntp_enabled()) esp_sntp_stop(); sntp_set_sync_status(SNTP_SYNC_STATUS_RESET); configTzTime(gTz,"pool.ntp.org","time.cloudflare.com"); }
 static bool clockGot(){ if(sntp_get_sync_status()!=SNTP_SYNC_STATUS_COMPLETED) return false; esp_sntp_stop(); return true; }
 bool timeSync(uint32_t ms){ clockAsk(); uint32_t t=millis(); while(millis()-t<ms){ if(clockGot()) return true; if(syncStep) syncStep(SYNC_TIME,(millis()-t)/(float)ms); delay(50); } esp_sntp_stop(); return false; }

@@ -101,7 +101,8 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 
 Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: start/pauze, 10 seconden terug, 30 seconden verder en stoppen met casten. Met de laatste knop kies je een ander apparaat.
 
-- StickDesk moet gekoppeld zijn met hetzelfde wifi-netwerk als de Chromecast.
+- De Chromecast moet op een van de bewaarde wifi-netwerken zitten. Dat hoeft niet het sterkste te zijn: StickDesk onthoudt op welk netwerk hij zat en gaat daar eerst heen. Is hij er niet, dan zoekt StickDesk op de andere bewaarde netwerken in de buurt, het sterkste eerst en hotspots als laatste.
+- Zijn er meer netwerken bewaard, dan kan onderaan de apparatenlijst **Andere wifi** staan. Daarmee zoek je op het volgende netwerk.
 - Bij één enkel apparaat verbindt het vanzelf. Zijn er meer, dan kies je er één; de volgende keer gaat StickDesk daar meteen naartoe.
 - Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
 - **Stop casten** sluit de app op de Chromecast.

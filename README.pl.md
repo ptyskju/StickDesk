@@ -101,7 +101,8 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 
 Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplikacji, z której to uruchomiono: start/pauza, 10 sekund wstecz, 30 sekund naprzód i zakończenie przesyłania. Ostatni przycisk wybiera inne urządzenie.
 
-- StickDesk musi być połączony z tą samą siecią Wi-Fi co Chromecast.
+- Chromecast musi być w jednej z zapisanych sieci Wi-Fi. Nie musi to być najsilniejsza: StickDesk pamięta, w której sieci był Chromecast, i zaczyna od niej. Jeśli go tam nie ma, przeszukuje pozostałe zapisane sieci w zasięgu, od najsilniejszej, a hotspoty na końcu.
+- Gdy zapisanych sieci jest więcej, na końcu listy urządzeń może być **Inna sieć**. Wybierz ją, aby szukać w następnej sieci.
 - Z jedynym urządzeniem łączy się sam. Jeśli jest ich więcej, wybierasz jedno; następnym razem StickDesk od razu połączy się z nim.
 - Szary przycisk jest chwilowo niedostępny: nic nie jest odtwarzane albo aplikacja na to nie pozwala. Przewijanie nie działa przy większości transmisji na żywo.
 - **Zakończ przesył** zamyka aplikację na Chromecaście.

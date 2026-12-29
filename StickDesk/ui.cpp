@@ -406,7 +406,8 @@ static void gtv(Cv& c,const Ui& u){ rail(c,u,I_GTV,th->m[2]);
 #if DESK_CAST
 static void mmss(char* b,uint32_t s){ if(s>=3600) sprintf(b,"%u:%02u:%02u",(unsigned)(s/3600),(unsigned)(s/60%60),(unsigned)(s%60)); else sprintf(b,"%u:%02u",(unsigned)(s/60),(unsigned)(s%60)); }
 static const char* castFail(const Ui& u){ return u.castState==CS_NOWIFI?TR("Geen wifi","No Wi-Fi","Brak Wi-Fi"):u.castState==CS_NONE?TR("Niets gevonden","Nothing found","Nic nie znaleziono"):TR("Geen verbinding","No connection","Brak połączenia"); }
-static const char* castWhy(const Ui& u){ return u.castState==CS_LOST?u.castDev:u.castState==CS_NONE?TR("Zelfde wifi als de tv?","Same Wi-Fi as the TV?","To samo Wi-Fi co TV?"):TR("Instellingen, Wifi koppelen","See Settings, Pair Wi-Fi","Ustawienia, Połącz z Wi-Fi"); }
+static const char* castOn(const Ui& u){ static char b[56]; if(u.castState==CS_NONE) sprintf(b,TR("op %u netwerken","on %u networks","w %u sieciach"),u.castNets); else sprintf(b,TR("op %s","on %s","w sieci %s"),u.castNet); return b; }   // waar hij zoekt of gezocht heeft
+static const char* castWhy(const Ui& u){ return u.castState==CS_LOST?u.castDev:u.castState==CS_NONE?u.castNets>1?castOn(u):TR("Zelfde wifi als de tv?","Same Wi-Fi as the TV?","To samo Wi-Fi co TV?"):TR("Instellingen, Wifi koppelen","See Settings, Pair Wi-Fi","Ustawienia, Połącz z Wi-Fi"); }
 static const char* castFnName(const Ui& u){ static const char* const FT[LANG_COUNT][CAST_FN]={{"Play","Back 10 s","Forward 30 s","Stop casting","Device"},{"Start","10 s terug","30 s verder","Stop casten","Apparaat"},{"Odtwórz","10 s wstecz","30 s naprzód","Zakończ przesył","Urządzenie"}}; int f=u.castFn%CAST_FN; return f==CAST_PLAY&&u.castPlaying?TR("Pauze","Pause","Pauza"):FT[gLang][f]; }
 static const char* castAppName(const Ui& u){ return u.castApp[0]?u.castApp:TR("Er speelt niets","Nothing playing","Nic nie jest odtwarzane"); }
 static void castBtn(Cv& c,const Ui& u,int i,int x,int y,int w,int h,int r){ const bool s=i==u.castFn%CAST_FN,can=u.castCan>>i&1; const uint32_t k=can?s?on(PNK):FG:s?mix(PNK,on(PNK),45):DIM; c.fillSmoothRoundRect(x,y,w,h,r,K(c,s?PNK:BTN)); const int m=x+w/2; y+=h/2;   // een knop; gedimd als hij nu niets doet
@@ -415,7 +416,7 @@ static void castBtn(Cv& c,const Ui& u,int i,int x,int y,int w,int h,int r){ cons
 static void cast(Cv& c,const Ui& u){ rail(c,u,I_CAST,th->m[2]); char b[48];
   switch(u.castState){
     case CS_WIFI: wait(c,TR("Verbinden…","Connecting…","Łączenie…"),TR("met je wifi","to your Wi-Fi","z Twoim Wi-Fi")); return;
-    case CS_SEARCH: wait(c,TR("Zoeken…","Searching…","Szukam…"),TR("naar Chromecasts","for Chromecasts","Chromecastów")); return;
+    case CS_SEARCH: wait(c,TR("Zoeken…","Searching…","Szukam…"),""); TF(c,138,90,castOn(u),F18,MUT,187,C_); return;
     case CS_CONNECT: T(c,45,64,TR("Verbinden…","Connecting…","Łączenie…"),F25); TF(c,45,90,u.castDev,F18,MUT,187); return;
     case CS_NOWIFI: case CS_NONE: case CS_LOST: T(c,45,48,castFail(u),F25);
       if(u.castState==CS_LOST) TF(c,45,74,castWhy(u),F18,MUT,187); else T(c,45,74,castWhy(u),F18,MUT); T(c,45,110,TR("KEY1: opnieuw","KEY1: try again","KEY1: spróbuj ponownie"),F18,YEL); return;

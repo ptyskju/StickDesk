@@ -133,7 +133,7 @@ static void p_gtv(Cv& c,const Ui& u){ hdr(c,u,I_GTV,th->m[2]);
 static void p_cast(Cv& c,const Ui& u){ hdr(c,u,I_CAST,th->m[2]);
   switch(u.castState){
     case CS_WIFI: pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),TR("met je wifi","to your Wi-Fi","z Twoim Wi-Fi")); return;
-    case CS_SEARCH: pwait(c,TR("Zoeken…","Searching…","Szukam…"),TR("naar Chromecasts","for Chromecasts","Chromecastów")); return;
+    case CS_SEARCH: pwait(c,TR("Zoeken…","Searching…","Szukam…"),""); TF(c,PC,152,castOn(u),F18,MUT,PT,C_); return;
     case CS_CONNECT: pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),u.castDev); return;
     case CS_NOWIFI: case CS_NONE: case CS_LOST: pwait(c,castFail(u),castWhy(u),96); wrap(c,PC,196,TR("KEY1: opnieuw","KEY1: try again","KEY1: spróbuj ponownie"),F18,YEL,PT,19,C_,2); return;
     case CS_LIST: { const int n=u.castCount; const int a=u.castSel/5*5; Tfit(c,PX,52,TR("Kies een apparaat","Choose a device","Wybierz urządzenie"),PT,{&F20,&F18,&F16},PNK);

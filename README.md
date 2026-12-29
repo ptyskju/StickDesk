@@ -228,7 +228,8 @@ In `desk`, holding never starts download mode; the web flasher does that over US
 
 Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: play/pause, back 10 seconds, forward 30 seconds and stop casting. The last button chooses another device.
 
-- StickDesk must be [paired with the same Wi-Fi network](#first-start) as the Chromecast.
+- The Chromecast must be on one of StickDesk's [saved Wi-Fi networks](#wi-fi-networks). It doesn't have to be the strongest: StickDesk remembers which network the Chromecast was on and goes there first. If it isn't there, StickDesk searches the other saved networks in range, the strongest first and hotspots last.
+- With more than one saved network, the device list can end with **Other Wi-Fi**, which searches the next network.
 - With one device it connects by itself. With more, you choose one and StickDesk goes straight to it next time.
 - A grey button can't be used now: nothing is playing, or the app doesn't allow it. Skipping doesn't work on most live streams.
 - **Stop casting** closes the app on the Chromecast.

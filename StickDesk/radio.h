@@ -42,7 +42,12 @@ int  bleFollowRssi(uint32_t maxAgeMs);
 void bleStop();
 // tijd
 extern char gTz[48]; extern uint8_t gRegion;   // tijdzone (POSIX) en wifi-regio: 0 onbekend, 1 kanaal 1-13, 2 Noord-Amerika
-bool wifiConnectKnown(uint32_t ms, char* name, bool quick = false);   // probeert eerst het vorige toegangspunt, dan alle bekende netwerken die er zijn, het sterkste eerst en hotspots als laatste; ms per netwerk; quick: alleen het vorige toegangspunt
+bool wifiConnectKnown(uint32_t ms, char* name);   // probeert eerst het vorige toegangspunt, dan alle bekende netwerken die er zijn, het sterkste eerst en hotspots als laatste; ms per netwerk
+// Hetzelfde, maar dan netwerk voor netwerk, voor wie iets zoekt dat niet op elk netwerk zit. Bevat wachtwoorden: na afloop wissen.
+struct WifiHop { Known list[MAX_KNOWN]; struct { char ssid[33]; int rssi, ch; uint8_t mac[6]; } at[MAX_KNOWN]; int8_t wish; uint8_t count, tried, slot; bool hot[MAX_KNOWN], quick, begun, scanned, hidden, any, gone; };
+void wifiHop(WifiHop& h, const char* wish, bool cast, bool quick);   // wish: dit netwerk eerst, "" = geen voorkeur; quick: alleen het vorige toegangspunt
+bool wifiNext(WifiHop& h, uint32_t ms, char* name);   // verbreekt de verbinding en neemt het volgende netwerk; false = er is er geen meer
+bool wifiMore(WifiHop& h);                 // is er nog een te proberen? Zoekt zo nodig, de verbinding blijft
 extern std::atomic<bool> wifiStop;         // true: wifiConnectKnown moet er meteen mee ophouden (andere taak)
 bool timeSync(uint32_t ms);
 enum { SYNC_SCAN, SYNC_CONN, SYNC_TIME };

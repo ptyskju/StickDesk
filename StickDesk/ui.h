@@ -95,8 +95,8 @@ struct Ui {
   uint8_t fn; uint8_t irFlash; const char* tvName; uint16_t learned; uint8_t learnState; uint8_t learnFn; const uint16_t* raw; uint16_t rawLen;
   uint8_t gfn, gtvState, gtvFlash; bool gtvSlow;                               // google tv: 0 koppelen 1 verbinden 2 verbonden
   // chromecast
-  uint8_t castState, castFn, castFlash, castCount, castSel, castCan; bool castMedia, castPlaying, castLink; uint32_t castPos, castDur;
-  char castList[CAST_LIST][32], castDev[32], castApp[32], castTitle[64];
+  uint8_t castState, castFn, castFlash, castCount, castSel, castCan, castNets; bool castMedia, castPlaying, castLink; uint32_t castPos, castDur;
+  char castList[CAST_LIST+1][32], castNet[33], castDev[32], castApp[32], castTitle[64];
   // geluid
   uint8_t db, dbPeak, dbHist[20];
   uint8_t memoState; uint32_t memoSecs, memoMax; uint8_t memoHist[24]; bool memoHas; // 0 klaar 1 opnemen 2 afspelen 3 opslaan
