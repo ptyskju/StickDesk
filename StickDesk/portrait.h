@@ -126,7 +126,7 @@ static void p_gtv(Cv& c,const Ui& u){ hdr(c,u,I_GTV,th->m[2]);
   if(u.gtvState==0){ Tfit(c,PX,54,TR("Google TV koppelen","Pair Google TV","Sparuj Google TV"),PT,{&F20,&F18,&F16},PNK);
     const int y=wrap(c,PX,78,TR("Op je tv: Instellingen, Afstandsbedieningen en accessoires, Koppelen.","On your TV: Settings, Remotes & accessories, Pair accessory.","Na TV: Ustawienia, Piloty i akcesoria, Sparuj akcesorium."),gLang==LANG_NL?F16:F18,FG,PT,19);   // "Afstandsbedieningen" is in F18 te breed
     T(c,PX,y+8,TR("Kies daar:","Then pick:","Potem wybierz:"),F18,MUT); wrap(c,PX,y+28,DESK_NAME,F18,YEL,PT,19); return; }
-  if(u.gtvState==1){ const bool help=!u.keys||u.gtvSlow; pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),TR("met je Google TV","to your Google TV","z Twoim Google TV"),help?96:126); if(help){ T(c,PC,180,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT,C_); wrap(c,PC,202,gtvAgain(u),F18,YEL,PT,19,C_,2); } return; }
+  if(u.gtvState==1){ const bool help=!u.keys||u.gtvSlow; pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),TR("met je Google TV","to your Google TV","z Twoim Google TV"),help?96:126); if(help){ T(c,PC,180,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT,C_); wrap(c,PC,202,gtvAgain(),F18,YEL,PT,19,C_,2); } return; }
   Tfit(c,PC,52,GFN[u.gfn%12],PT,{&F20,&F18},u.gtvFlash?OK:PNK,C_); for(int i=0;i<12;i++){ int x=PX+i%3*41,y=61+i/3*45; bool s=i==u.gfn; c.fillSmoothRoundRect(x,y,37,42,6,K(c,s?PNK:BTN)); I(c,x+6,y+8,(Ico)GTV_ICO[i],IC25,s?on(PNK):FG); } }
 #endif
 #if DESK_CAST
