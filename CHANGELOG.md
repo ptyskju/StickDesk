@@ -2,6 +2,17 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
+## Unreleased
+Wi-Fi you can follow: what is saved, what is happening and where to go next.
+- **Saved networks** are visible: on StickDesk in Settings, Saved Wi-Fi, on the Wi-Fi tab in your browser, and marked in Wi-Fi scan. You can forget a network on StickDesk and in your browser.
+- **Connected:** after pairing, StickDesk shows the network, its IP address and a QR code for the settings page for 30 seconds. The page in your browser says it worked and moves to the new address by itself once your phone is on that network. Before, StickDesk closed its own Wi-Fi in the same instant it connected, so the page never heard about it.
+- **Phone hotspot:** one phone is enough. Enter the name and password first; StickDesk then waits up to 3 minutes for you to turn the hotspot on.
+- **Switching:** if a saved network doesn't work, StickDesk tries the next one instead of giving up. Hotspots come last. If Wi-Fi drops while the settings page is on, it looks for another saved network.
+- The Wi-Fi tab is now always there, also over your own Wi-Fi, so you can add a network without pairing again. Anyone on your Wi-Fi can use it while the page is on.
+- The page closes its fields when StickDesk no longer listens, and tells you to look at StickDesk.
+- A wrong password and a network that isn't there now give different messages.
+- A sixth network no longer silently replaces the oldest: the page asks which one to replace.
+
 ## 1.5.1 (28 December 2026)
 StickDesk now turns its picture by itself.
 - **Auto rotate:** the picture turns along when you turn StickDesk. A new install has it on, after an update it stays off; change it in Settings, on StickDesk or in your browser. While it is on, **Rotate screen** can't be changed and shows the current position. The settings page follows along.

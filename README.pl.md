@@ -28,8 +28,8 @@ Komputer nie widzi StickS3? Przy układzie `desk` podłącz StickDesk kablem USB
 
 ## Pierwsze uruchomienie
 1. Zeskanuj telefonem kod QR ze StickDesk.
-2. Na stronie, która się otworzy, wybierz swoją sieć Wi-Fi i wpisz hasło.
-3. StickDesk ustawi czas. Strefę czasową, zegar 12- lub 24-godzinny, język i przybliżone położenie pobiera z telefonu.
+2. Na stronie, która się otworzy, wybierz swoją sieć Wi-Fi i wpisz hasło. Strona może stracić połączenie; wynik zobaczysz na StickDesk.
+3. StickDesk ustawi czas. Strefę czasową, zegar 12- lub 24-godzinny, język i przybliżone położenie pobiera z telefonu. Przez 30 sekund ekran pokazuje sieć, adres IP i kod QR, który otwiera ustawienia.
 
 Język zmienisz później w **Ustawienia, Język**. Jeśli StickDesk działa teraz po angielsku, to **Settings, Language**, a po niderlandzku **Instellingen, Taal**.
 
@@ -47,10 +47,14 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 - **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie StickDesk. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego StickDesk, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie. Gdy ekran jest ustawiony pionowo, podglądy i rysunek przycisków też są pionowe.
 - Strona działa, dopóki na StickDesk jest otwarty ekran parowania. Zamyka się on 5 minut po ostatniej zmianie.
 
+**Sieci Wi-Fi:** StickDesk pamięta 5 sieci. Zobaczysz je i usuniesz w **Ustawienia, Zapisane Wi-Fi** oraz na karcie **Wi-Fi** w przeglądarce; Skan Wi-Fi oznacza je jako *zapisana*. Gdy brakuje miejsca, strona pyta, którą sieć zastąpić. StickDesk próbuje wszystkich zapisanych sieci w zasięgu, od najsilniejszej, a hotspoty na końcu. Sieć dodasz też przez własne Wi-Fi; zostanie zapisana bez sprawdzania.
+
+**Hotspot z telefonu:** nie włączaj go jeszcze. Zeskanuj kod QR w **Połącz z Wi-Fi**, wpisz nazwę i hasło hotspotu, zaznacz **To jest hotspot z telefonu** i dotknij **Połącz**. Włącz hotspot, gdy StickDesk o to poprosi, i zostaw jego ekran otwarty. StickDesk szuka przez 3 minuty. Hotspot musi działać na 2,4 GHz; na iPhonie 12 lub nowszym włącz **Maksymalizuj zgodność**.
+
 **Przez własne Wi-Fi:** gdy StickDesk jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1. Na kafelku pojawi się adres IP StickDesk; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym kafelku jeszcze raz.
 
-- Strona wyłącza się sama 5 minut po ostatnim otwarciu lub zmianie oraz gdy otworzysz funkcję, która potrzebuje radia, np. Skan Wi-Fi. Przez ten czas StickDesk nie zasypia, co zużywa baterię.
-- Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Zapisanych sieci i haseł nie da się tam zobaczyć ani zmienić.
+- Strona wyłącza się sama 5 minut po ostatnim otwarciu lub zmianie (po parowaniu już po 30 sekundach, jeśli jej nie otworzysz) oraz gdy otworzysz funkcję, która potrzebuje radia, np. Skan Wi-Fi. Przez ten czas StickDesk nie zasypia, co zużywa baterię.
+- Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Może też zobaczyć nazwy zapisanych sieci oraz dodawać je i usuwać. Zapisanych haseł nigdy nie widać. Hasło dodane w ten sposób jest przesyłane przez Wi-Fi bez dodatkowego szyfrowania.
 
 ## Przyciski
 KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W obu układach **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara, chyba że wybierzesz skrót.
@@ -76,7 +80,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 |---|---|---|---|
 | Zegar | menu | następny motyw | następna tarcza (przytrzymaj: skrót, a bez skrótu inny styl cyfr) |
 | Menu | otwórz | otwórz | następna pozycja |
-| Listy | następny wiersz | szczegóły (Wi-Fi) | wstecz |
+| Listy | następny wiersz | szczegóły (Wi-Fi), usuń (Zapisane Wi-Fi) | wstecz |
 | Podczerwień | wyślij | wstecz | następna funkcja |
 | Google TV | wyślij | wstecz (bez połączenia: sparuj ponownie) | następna funkcja |
 | Chromecast | wyślij, wybierz urządzenie | wstecz | następna funkcja, następne urządzenie |

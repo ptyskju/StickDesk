@@ -50,7 +50,7 @@ const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
 const char* faceName(int i){ static const char* const n[LANG_COUNT][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words","Twin console","Systems"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden","Dubbele console","Systemen"},{"Obrotomierz","Bloki","Analogowa","Nixie","Horyzont","Cyfrowa","Pierścienie","Zachód słońca","Słowa","Podwójna konsola","Systemy"}}; return n[gLang][i%FACE_COUNT]; }
 static const char* const MENU_T[LANG_COUNT][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Weather","Steps","Stopwatch","Timer","Pomodoro","Dice","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Weer","Stappen","Stopwatch","Timer","Pomodoro","Dobbelen","Batterij","Instellingen"},{"Skan Wi-Fi","Wi-Fi guard","Kanały","Skan BT","Trackery","Google TV","Chromecast","Podczerwień","Hałas","Memo","Pogoda","Kroki","Stoper","Minutnik","Pomodoro","Kości","Bateria","Ustawienia"}};
-static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Brightness","Screen off after","Auto rotate","Rotate screen","Raise to wake","Red at night","Night mode","Sound","Alarm","Clock","Time sync","Language","Trackers","TV brand","Temperature","Wind speed","Location","Buttons","Shortcut","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Licht","Scherm uit na","Autom. draaien","Scherm draaien","Optillen wekt","Nachtrood","Nachtrust","Geluid","Wekker","Klok","Tijdsync","Taal","Trackers","Tv-merk","Temperatuur","Windsnelheid","Plaats","Knoppen","Sneltoets","Web","Wifi koppelen"},{"Motyw","Cyfry","Tło","Animacja","Jasność","Wygaszanie po","Autoobrót","Obrót ekranu","Budzenie gestem","Czerwień nocą","Tryb nocny","Dźwięk","Budzik","Zegar","Synchr. czasu","Język","Trackery","Marka TV","Temperatura","Wiatr","Położenie","Przyciski","Skrót","Web","Połącz z Wi-Fi"}};
+static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Brightness","Screen off after","Auto rotate","Rotate screen","Raise to wake","Red at night","Night mode","Sound","Alarm","Clock","Time sync","Language","Trackers","TV brand","Temperature","Wind speed","Location","Buttons","Shortcut","Web","Pair Wi-Fi","Saved Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Licht","Scherm uit na","Autom. draaien","Scherm draaien","Optillen wekt","Nachtrood","Nachtrust","Geluid","Wekker","Klok","Tijdsync","Taal","Trackers","Tv-merk","Temperatuur","Windsnelheid","Plaats","Knoppen","Sneltoets","Web","Wifi koppelen","Bewaarde wifi"},{"Motyw","Cyfry","Tło","Animacja","Jasność","Wygaszanie po","Autoobrót","Obrót ekranu","Budzenie gestem","Czerwień nocą","Tryb nocny","Dźwięk","Budzik","Zegar","Synchr. czasu","Język","Trackery","Marka TV","Temperatura","Wiatr","Położenie","Przyciski","Skrót","Web","Połącz z Wi-Fi","Zapisane Wi-Fi"}};
 #define MENU_NAMES MENU_T[gLang]
 #define SET_NAMES SET_T[gLang]
 const char* menuName(int i){ return MENU_NAMES[i%MENU_COUNT]; }
@@ -92,6 +92,7 @@ void uiInit() {
 #undef X
 }
 enum Al { L, C_, R_ };
+static int wrap(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t col,int w,int lh,Al a=L,int maxL=9,bool draw=true);   // in portrait.h
 static int T(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t col=FG,Al a=L) {
   c.setFont(f.get()); c.setTextColor(c.color888(col>>16,col>>8&255,col&255));
   c.setTextDatum(a==L?lgfx::baseline_left:a==C_?lgfx::baseline_center:lgfx::baseline_right);
@@ -100,7 +101,7 @@ static int T(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t col=FG,Al a=L) {
 static int W(Cv& c,const char* s,Fnt& f){ c.setFont(f.get()); return c.textWidth(s); }
 // Kort een tekst in tot hij past.
 static void TF(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t col,int maxW,Al a=L) {
-  char b[48]; strncpy(b,s,47); b[47]=0;
+  char b[48]; strncpy(b,s,47); b[47]=0; for(char* q=b;(q=strstr(q,"’"));){ *q++='\''; memmove(q,q+2,strlen(q+2)+1); }   // de krul in "Jan’s iPhone" zit niet in de lettertypen
   if (W(c,b,f)>maxW) { int n=strlen(b);
     while(n>1){ do{ n--; }while(n>0 && (b[n]&0xC0)==0x80); b[n]=0; char t[52]; snprintf(t,52,"%s…",b); if(W(c,t,f)<=maxW){ T(c,x,y,t,f,col,a); return; } } }
   T(c,x,y,b,f,col,a);
@@ -356,8 +357,9 @@ static uint32_t authCol(uint8_t a){ return a<=2?CRED:a==4||a==5?OK:MUT; }
 static void wait(Cv& c,const char* a,const char* b){ T(c,138,64,a,F25,FG,C_); T(c,138,90,b,F18,MUT,C_); }
 template<class Fn> static void rows(Cv& c,int count,int sel,uint32_t hi,Fn fn){ const int off=sel/3*3; for(int r=0;r<3&&r+off<count;r++){ int y=r*45; if(r+off==sel) R(c,36,y,204,45,hi); else if(r) R(c,45,y,187,1,LINE); fn(r+off,y); } }
 static const char* ssidName(const Net& n){ return n.ssid[0]?n.ssid:TR("(verborgen)","(hidden)","(ukryta)"); }
+static const char* savedTxt(){ return TR("bewaard","saved","zapisana"); }
 static void wifi(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); if(u.busy){ wait(c,TR("Zoeken…","Searching…","Szukam…"),TR("een paar seconden","a few seconds","kilka sekund")); return; } if(!u.netCount){ wait(c,TR("Geen netwerken","No networks","Brak sieci"),TR("alleen 2,4 GHz","2.4 GHz only","tylko 2,4 GHz")); return; }
-  rows(c,u.netCount,u.sel,mix(BG,CBLU,22),[&](int i,int y){ const Net& n=u.nets[i]; char b[32]; TF(c,45,y+20,ssidName(n),F20,FG,156); sprintf(b,TR("kanaal %d · %s","channel %d · %s","kanał %d · %s"),n.ch,AUTH[n.auth]); T(c,45,y+38,b,F18,authCol(n.auth)); sig(c,207,y+26,n.rssi); sprintf(b,"−%d",-n.rssi); T(c,232,y+41,b,F16,MUT,R_); }); }
+  rows(c,u.netCount,u.sel,mix(BG,CBLU,22),[&](int i,int y){ const Net& n=u.nets[i]; char b[40]; TF(c,45,y+20,ssidName(n),F20,FG,156); if(n.saved) sprintf(b,"%s · %s",savedTxt(),AUTH[n.auth]); else sprintf(b,TR("kanaal %d · %s","channel %d · %s","kanał %d · %s"),n.ch,AUTH[n.auth]); T(c,45,y+38,b,F18,authCol(n.auth)); sig(c,207,y+26,n.rssi); sprintf(b,"−%d",-n.rssi); T(c,232,y+41,b,F16,MUT,R_); }); }
 static int pmfOf(const Ui& u){ return u.nets[u.sel].auth==5?2:u.pmf; }
 static const char* pmfText(const Ui& u){ int pmf=pmfOf(u); return u.busy?TR("meten…","checking…","pomiar…"):pmf==2?TR("verplicht","required","wymagane"):pmf==1?TR("optioneel","optional","opcjonalne"):pmf==0?TR("uit","off","wył."):TR("onbekend","unknown","nieznane"); }
 static uint32_t verdict(const Ui& u,const char*& a,const char*& d){ const Net& n=u.nets[u.sel]; const int pmf=pmfOf(u);   // het oordeel over een netwerk: kleur, kop en uitleg
@@ -483,11 +485,22 @@ static void batt(Cv& c,const Ui& u){ rail(c,u,I_BAT,th->m[4]); char b[24]; batTx
 static void setTile(Cv& c,int x,int y,int w,int h,const char* n,const char* v,bool sel,bool off);
 static bool setOff(const Ui& u,int i){ return i==SET_ROT&&u.autoRot; }   // niet te kiezen: Autom. draaien regelt het, de tegel laat alleen de stand zien
 static void settings(Cv& c,const Ui& u){ rail(c,u,I_SET,th->m[4]); const int a=u.setSel/SET_TILES*SET_TILES; for(int i=0;i<SET_TILES&&a+i<SET_COUNT;i++) setTile(c,41+i%2*99,4+i/2*65,96,62,SET_NAMES[a+i],u.setVal[a+i]?u.setVal[a+i]:"",a+i==u.setSel,setOff(u,a+i)); }
-static void pair(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); char b[40];
-  if(u.pairState==0){ R(c,36,0,135,135,0xFFFFFF); c.qrcode(u.qr,45,9,117,3); T(c,178,24,TR("Scan","Scan","Skanuj"),F20); T(c,178,44,TR("met je","with a","kod"),F18,MUT); { const char* q=TR("telefoon","phone","telefonem"); T(c,178,62,q,W(c,q,F18)>60?F16:F18,MUT); } T(c,178,94,TR("sluit over","closes in","zostało"),F16,MUT); sprintf(b,"%u:%02u",u.pairLeft/60,u.pairLeft%60); T(c,178,114,b,F20,YEL); }
-  else if(u.pairState==1){ T(c,45,28,TR("Telefoon verbonden","Phone connected","Telefon połączony"),F20,OK); T(c,45,56,TR("Kies je netwerk op de","Pick your network on","Wybierz sieć na stronie,"),F18); T(c,45,75,TR("pagina die opent.","the page that opens.","która się otworzy."),F18); T(c,45,103,TR("Opent er niets? Ga naar","Nothing opens? Go to","Nic się nie otwiera? Wejdź na"),F18,MUT); T(c,45,125,"192.168.4.1",F20,YEL); }
-  else if(u.pairState==2){ wait(c,TR("Verbinden…","Connecting…","Łączenie…"),u.pairNet); } else if(u.pairState==3){ T(c,45,54,TR("Verbonden","Connected","Połączono"),M36,OK); TF(c,45,84,u.pairNet,F20,FG,187); T(c,45,110,TR("De tijd is gelijkgezet","The time has been set","Zegar został ustawiony"),F18,MUT); }
-  else { T(c,45,40,TR("Niet gelukt","Didn't work","Nie udało się"),F25,CRED); TF(c,45,66,u.pairNet,F20,FG,187); T(c,45,92,TR("Controleer het wachtwoord","Check the password","Sprawdź hasło"),F18,MUT); T(c,45,112,TR("en probeer het opnieuw","and try again","i spróbuj ponownie"),F18,MUT); } }
+// Verbonden: het netwerk, het adres en een QR-code die de instellingenpagina opent. Zelfde beeld tijdens het koppelen en erna.
+static void linkQr(Cv& c,const Ui& u,int x,int y){ R(c,x,y,99,99,0xFFFFFF); c.qrcode(u.linkUrl,x+6,y+6,87,3); }
+static void link(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); TF(c,45,23,u.linkNet,F25,FG,187); T(c,45,52,TR("Verbonden","Connected","Połączono"),F20,OK); T(c,45,78,TR("Scan voor de","Scan for the","Skanuj po"),F16,MUT); T(c,45,94,TR("instellingen","settings","ustawienia"),F16,MUT); T(c,45,125,u.linkIp,F16,YEL); linkQr(c,u,139,33); }
+static const char* pairWhy(const Ui& u){ return u.pairWhy==PW_PASS?TR("Verkeerd wachtwoord","Wrong password","Błędne hasło"):u.pairWhy==PW_GONE?TR("Netwerk niet gevonden","Network not found","Nie znaleziono sieci"):TR("Het netwerk antwoordt niet","The network didn't answer","Sieć nie odpowiada"); }
+static const char* pairFix(const Ui& u){ return u.pairHot?TR("Zet de hotspot uit en probeer opnieuw","Turn the hotspot off and try again","Wyłącz hotspot i spróbuj ponownie"):TR("Probeer het opnieuw op je telefoon","Try again on your phone","Spróbuj ponownie na telefonie"); }
+static void pair(Cv& c,const Ui& u){ if(u.pairState==PS_OK){ link(c,u); return; } rail(c,u,I_WIFI,th->m[0]); char b[40];
+  if(u.pairState==PS_QR){ R(c,36,0,135,135,0xFFFFFF); c.qrcode(u.qr,45,9,117,3); T(c,178,24,TR("Scan","Scan","Skanuj"),F20); T(c,178,44,TR("met je","with a","kod"),F18,MUT); { const char* q=TR("telefoon","phone","telefonem"); T(c,178,62,q,W(c,q,F18)>60?F16:F18,MUT); } T(c,178,94,TR("sluit over","closes in","zostało"),F16,MUT); sprintf(b,"%u:%02u",u.pairLeft/60,u.pairLeft%60); T(c,178,114,b,F20,YEL); }
+  else if(u.pairState==PS_PHONE){ T(c,45,28,TR("Telefoon verbonden","Phone connected","Telefon połączony"),F20,OK); T(c,45,56,TR("Kies je netwerk op de","Pick your network on","Wybierz sieć na stronie,"),F18); T(c,45,75,TR("pagina die opent.","the page that opens.","która się otworzy."),F18); T(c,45,103,TR("Opent er niets? Ga naar","Nothing opens? Go to","Nic się nie otwiera? Wejdź na"),F18,MUT); T(c,45,125,"192.168.4.1",F20,YEL); }
+  else if(u.pairState==PS_HOT){ T(c,45,26,TR("Zet je hotspot aan","Turn on your hotspot","Włącz hotspot"),F20,YEL); TF(c,45,51,u.pairNet,F20,FG,187); T(c,45,76,TR("Laat dat scherm open.","Keep its screen open.","Zostaw otwarty jego ekran."),F18,MUT); T(c,45,95,TR("Alleen 2,4 GHz werkt.","Only 2.4 GHz works.","Działa tylko 2,4 GHz."),F18,MUT); sprintf(b,"%u:%02u",u.pairLeft/60,u.pairLeft%60); T(c,45,125,TR("zoeken…","searching…","szukam…"),F18,MUT); T(c,232,125,b,F20,YEL,R_); }
+  else if(u.pairState==PS_TEST) wait(c,TR("Verbinden…","Connecting…","Łączenie…"),u.pairNet);
+  else { T(c,45,34,TR("Niet gelukt","Didn't work","Nie udało się"),F25,CRED); TF(c,45,60,u.pairNet,F20,FG,187); T(c,45,84,pairWhy(u),F18); wrap(c,45,106,pairFix(u),F18,MUT,187,18); } }
+static const char* netKind(const Ui& u,int i){ return u.savedHot>>i&1?TR("hotspot, als laatste","hotspot, used last","hotspot, na końcu"):savedTxt(); }
+static const char* forgetHint(const Ui& u){ return u.keys==KEYS_DESK?TR("KEY1: vergeten","KEY1: forget","KEY1: zapomnij"):TR("houd KEY1: vergeten","hold KEY1: forget","KEY1 dłużej: usuń"); }
+static void nets(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[4]); if(!u.savedCount){ wait(c,TR("Geen netwerken","No networks","Brak sieci"),TR("kies Wifi koppelen","choose Pair Wi-Fi","wybierz Połącz z Wi-Fi")); return; }
+  rows(c,u.savedCount,u.savedSel,mix(BG,CBLU,22),[&](int i,int y){ TF(c,45,y+20,u.saved[i],F20,FG,187); T(c,45,y+38,i==u.savedSel?forgetHint(u):netKind(u,i),F18,MUT); }); }
+static void forget(Cv& c,const Ui& u){ rail(c,u,I_WIFI,CRED); T(c,45,28,TR("Netwerk vergeten?","Forget network?","Zapomnieć sieć?"),F20,CRED); TF(c,45,56,u.saved[u.savedSel%SAVED_MAX],F25,FG,187); T(c,45,98,"KEY1",F20,YEL); T(c,100,98,TR("vergeten","forget","zapomnij"),F20); T(c,45,123,"KEY2",F20,YEL); T(c,100,123,TR("bewaren","keep","zostaw"),F20); }
 static void alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; const uint32_t bg=th->m[3],ink=on(bg); c.fillScreen(K(c,bg)); hhmm(h,m,u); I(c,9,32,I_TIMER,IC70,ink); T(c,92,38,u.alarmText?u.alarmText:"",F25,ink); sprintf(b,"%s:%s",h,m); T(c,90,92,b,D66,ink); T(c,92,121,TR("Druk op een knop","Press any button","Naciśnij przycisk"),F20,ink); }
 
 static void msg(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); }
@@ -501,7 +514,7 @@ static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickDes
 // Overal waar je met een knop ergens doorheen loopt: elke druk is een stip verder. Hier staat op welk scherm dat is; uiDraw zet de stippen.
 int uiDots(Screen s,const Ui& u,int& at){ at=0; auto list=[&](int n,int sel){ at=sel; return n; };
   switch(s){ case S_MENU: { int n=0; for(int i=0;i<MENU_COUNT;i++) if(i==MENU_COUNT-1||!(u.hide>>i&1)){ if(i==u.menu) at=n; n++; } return n; }
-    case S_SETTINGS: return list(SET_COUNT,u.setSel); case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel);
+    case S_SETTINGS: return list(SET_COUNT,u.setSel); case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel); case S_NETS: return list(u.savedCount,u.savedSel);
     case S_WDETAIL: return u.keys==KEYS_DESK?list(u.netCount,u.sel):0;   // alleen daar kun je hier door naar het volgende netwerk
     case S_LEARN: return list(5,u.learnFn%5); case S_CAST: return u.castState==CS_LIST?list(u.castCount,u.castSel):0;
     case S_WEATHER: { const char *a,*b; if(wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
@@ -521,7 +534,7 @@ static void plain(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.widt
     case S_FACE: switch(u.face){ case FACE_BLOK: DRAW(blok); break; case FACE_ANALOOG: DRAW(analoog); break; case FACE_NIXIE: DRAW(nixie); break; case FACE_HORIZON: DRAW(horizon); break; case FACE_DIGI: DRAW(digi); break; case FACE_RINGEN: DRAW(ringen); break; case FACE_RETRO: DRAW(retro); break; case FACE_WOORD: DRAW(woord); break; case FACE_CONSOLE: DRAW(console_); break; case FACE_SYSTEEM: DRAW(systeem); break; default: DRAW(toeren);} break;
     case S_MENU: DRAW(menu); break; case S_WIFI: DRAW(wifi); break; case S_WDETAIL: DRAW(wdetail); break; case S_GUARD: DRAW(guard); break; case S_CHAN: DRAW(chan); break;
     case S_BLE: DRAW(ble); break; case S_TRACK: DRAW(track); break; case S_REMOTE: DRAW(remote); break; case S_LEARN: DRAW(learn); break; case S_SOUND: DRAW(sound); break; case S_MEMO: DRAW(memo); break;
-    case S_STEPS: DRAW(steps); break; case S_STOPW: DRAW(stopw); break; case S_TIMER: DRAW(timer_); break; case S_BATT: DRAW(batt); break; case S_SETTINGS: DRAW(settings); break; case S_PAIR: DRAW(pair); break;
+    case S_STEPS: DRAW(steps); break; case S_STOPW: DRAW(stopw); break; case S_TIMER: DRAW(timer_); break; case S_BATT: DRAW(batt); break; case S_SETTINGS: DRAW(settings); break; case S_PAIR: DRAW(pair); break; case S_LINK: DRAW(link); break; case S_NETS: DRAW(nets); break; case S_FORGET: DRAW(forget); break;
     case S_ALARM: DRAW(alarm_); break;
 #if DESK_GTV
     case S_GTV: DRAW(gtv); break;

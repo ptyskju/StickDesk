@@ -93,8 +93,10 @@ The install page can be added to your home screen (Chrome: menu, **Add to home s
 ## First start
 
 1. StickDesk shows a QR code. Scan it with your phone to join StickDesk's own Wi-Fi.
-2. Pick your network on the page that opens and enter the password.
-3. StickDesk sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone.
+2. Pick your network on the page that opens and enter the password. The page can lose its connection while StickDesk joins; look at StickDesk for the result.
+3. StickDesk sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone. Its screen shows the network, the IP address and a QR code that opens the settings page. The code stays for 30 seconds; press any button to close it sooner.
+
+No Wi-Fi around, only your phone? See [Phone hotspot](#phone-hotspot).
 
 ## Settings in your browser
 
@@ -111,10 +113,28 @@ On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by StickDesk. Without internet, as is common on StickDesk's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while StickDesk shows the pairing screen. It closes 5 minutes after your last change.
 
+### Wi-Fi networks
+
+StickDesk remembers up to 5 networks. You see them under **Settings, Saved Wi-Fi** on StickDesk and on the **Wi-Fi** tab of the page in your browser, and Wi-Fi scan marks them as *saved*. You can forget a network in both places. When all 5 slots are full, the page asks which network to replace.
+
+- StickDesk connects to the last access point it used. If that is gone, it tries every saved network it can find, the strongest first, and hotspots last. If Wi-Fi drops while the settings page is on, it looks for another saved network and shows the new address.
+- Over your own Wi-Fi you can add a network too, for example your phone's hotspot or the Wi-Fi at work. It is saved without being tested, because testing would break the connection you are using.
+- When StickDesk stops listening, the page says so and hides its fields.
+
+### Phone hotspot
+
+With one phone, it can't be on StickDesk's Wi-Fi and share its own hotspot at the same time. So:
+
+1. Leave the hotspot off. Open **Settings, Pair Wi-Fi** on StickDesk and scan the QR code.
+2. Enter the name and password of your hotspot, tick **This is a phone's hotspot** and tap **Connect**.
+3. When StickDesk asks for it, turn on the hotspot and keep that screen open. StickDesk searches for 3 minutes. If it doesn't work, turn the hotspot off and join StickDesk's Wi-Fi again: the page says what went wrong.
+
+The hotspot has to use 2.4 GHz. On iPhone 12 and newer, turn on **Maximize Compatibility** under Personal Hotspot.
+
 **Over your own Wi-Fi:** once StickDesk is paired, open **Settings, Web** and press KEY1. The tile shows StickDesk's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
 
-- It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. StickDesk stays awake while it is on, which costs battery.
-- There is no password: while it is on, anyone on your Wi-Fi can change StickDesk's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
+- It turns itself off 5 minutes after you last opened the page or changed something (right after pairing: after 30 seconds if you don't open it), and when you open a function that needs the radio, such as Wi-Fi scan. StickDesk stays awake while it is on, which costs battery.
+- There is no password: while it is on, anyone on your Wi-Fi can change StickDesk's settings, see the names of your saved networks, and add or forget networks. Saved passwords are never shown. A password you add this way travels over your Wi-Fi without extra encryption.
 
 ## Buttons
 
@@ -144,6 +164,7 @@ There are two button sets. Choose one on StickDesk under **Settings, Buttons**, 
 | Menu | open | next |
 | Settings | change, hold: next page | next |
 | Wi-Fi scan | details | next network, also in the details |
+| Saved Wi-Fi | forget (asks first) | next network |
 | BT scan | scan again | next device |
 | Infrared, Google TV | send | next button (Google TV not connecting for 8 seconds: pair again) |
 | Chromecast | send, choose device | next button, next device |
@@ -167,7 +188,7 @@ The same buttons as StickWatch 1.1.0, including the power button.
 |---|---|---|---|
 | Clock | menu | next colour theme | next clock face (hold: shortcut, or next digit style without one) |
 | Menu | open | open | next |
-| Lists | next row | details (Wi-Fi) | back |
+| Lists | next row | details (Wi-Fi), forget (Saved Wi-Fi) | back |
 | Infrared | send | back | next button |
 | Google TV | send | back (not connected: pair again) | next button |
 | Chromecast | send, choose device | back | next button, next device |

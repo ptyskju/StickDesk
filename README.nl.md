@@ -28,8 +28,8 @@ Wordt de StickS3 niet gevonden? Maak hem bij de knoppenset `desk` wakker met KEY
 
 ## Eerste keer starten
 1. Scan de QR-code op StickDesk met je telefoon.
-2. Kies je wifi-netwerk op de pagina die opent en vul het wachtwoord in.
-3. StickDesk zet de tijd goed. Tijdzone, 12- of 24-uursklok, taal en een globale plaats komen van je telefoon.
+2. Kies je wifi-netwerk op de pagina die opent en vul het wachtwoord in. De pagina kan de verbinding kwijtraken; kijk op StickDesk of het gelukt is.
+3. StickDesk zet de tijd goed. Tijdzone, 12- of 24-uursklok, taal en een globale plaats komen van je telefoon. Op het scherm staan 30 seconden het netwerk, het IP-adres en een QR-code die de instellingen opent.
 
 De taal wijzig je later bij Instellingen, Taal.
 
@@ -47,10 +47,14 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 - **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet StickDesk. Zonder internet, zoals vaak op het wifi van StickDesk zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon. Staat het scherm rechtop, dan staan de voorbeelden en de tekening van de knoppen dat ook.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
 
+**Wifi-netwerken:** StickDesk onthoudt er 5. Je ziet en vergeet ze bij **Instellingen, Bewaarde wifi** en op het tabblad **Wifi** in je browser; Wifi-scan markeert ze als *bewaard*. Is alles vol, dan vraagt de pagina welk netwerk weg mag. StickDesk probeert alle bewaarde netwerken die hij vindt, het sterkste eerst en hotspots als laatste. Via je eigen wifi kun je er ook een toevoegen; dat wordt bewaard zonder te testen.
+
+**Hotspot van je telefoon:** laat hem uit, scan de QR-code bij **Wifi koppelen**, vul naam en wachtwoord van de hotspot in, vink **Dit is de hotspot van een telefoon** aan en tik op **Koppelen**. Zet de hotspot aan als StickDesk erom vraagt en laat dat scherm open. Hij zoekt 3 minuten. De hotspot moet 2,4 GHz gebruiken; zet op een iPhone 12 of nieuwer **Maximaliseer compatibiliteit** aan.
+
 **Via je eigen wifi:** is StickDesk gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1. Op de tegel verschijnt het IP-adres van StickDesk; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de tegel weer op KEY1 om het uit te zetten.
 
-- Het gaat vanzelf uit 5 minuten nadat je de pagina voor het laatst opende of iets wijzigde, en als je een functie opent die de radio nodig heeft, zoals Wifi-scan. StickDesk blijft zolang wakker en dat kost accu.
-- Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Je wifi-netwerken en wachtwoorden zijn daar niet te zien of te wijzigen.
+- Het gaat vanzelf uit 5 minuten nadat je de pagina voor het laatst opende of iets wijzigde (na het koppelen al na 30 seconden, als je hem niet opent), en als je een functie opent die de radio nodig heeft, zoals Wifi-scan. StickDesk blijft zolang wakker en dat kost accu.
+- Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Ook de namen van je netwerken zijn te zien, en netwerken toevoegen en vergeten kan. Bewaarde wachtwoorden zijn nooit te zien. Een wachtwoord dat je zo toevoegt, gaat zonder extra versleuteling over je wifi.
 
 ## Knoppen
 KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Kies een knoppenset bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In beide sets gaat **lang KEY2** vanuit elk ander scherm naar de klok, tenzij je een sneltoets kiest.
@@ -76,7 +80,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 |---|---|---|---|
 | Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: sneltoets, of zonder sneltoets de volgende cijferstijl) |
 | Menu | openen | openen | volgende |
-| Lijsten | volgende regel | details (wifi) | terug |
+| Lijsten | volgende regel | details (wifi), vergeten (Bewaarde wifi) | terug |
 | Infrarood | versturen | terug | volgende functie |
 | Google TV | versturen | terug (niet verbonden: opnieuw koppelen) | volgende functie |
 | Chromecast | versturen, apparaat kiezen | terug | volgende functie, volgend apparaat |

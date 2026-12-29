@@ -24,9 +24,9 @@ extern uint8_t gLang;
 #define DESK_BUILD (DESK_GTV&&DESK_CAST?"":DESK_GTV?" · Google TV":DESK_CAST?" · Chromecast":"")
 
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
-                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT };
+                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT, S_LINK, S_NETS, S_FORGET };   // S_LINK: verbonden, met het adres; S_NETS: de opgeslagen netwerken
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 18, SET_COUNT = 25, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
+enum { MENU_COUNT = 18, SET_COUNT = 26, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
 // Op StickDesk staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina; alleen de laatste hoeft niet vol.
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
        SET_LIGHT, SET_OFF, SET_AUTO, SET_ROT,            // scherm
@@ -34,17 +34,20 @@ enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
        SET_ALARM, SET_CLOCK, SET_SYNC, SET_LANG,         // tijd en taal
        SET_TRACK, SET_TV, SET_TEMP, SET_WIND,            // apps
        SET_PLACE, SET_KEYS, SET_HOLD, SET_WEB,           // plaats, knoppen en browser
-       SET_PAIR };                                       // verbinden
-static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
+       SET_PAIR, SET_NETS };                             // verbinden
+static_assert(SET_NETS == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_CLASSIC, KEYS_DESK, KEYS_COUNT };       // knoppensets: classic zoals StickWatch 1.1.0, of desk: KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
 enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2): geen, een menu-item + 1, of de klok
 enum { DICE_1, DICE_2, DICE_COIN, DICE_100, DICE_MODES };
 enum { POMO_SETS = 3, POMO_MAX = 99 };
 struct Pomo { uint8_t work[POMO_SETS], brk[POMO_SETS]; };   // werk- en pauzetijd in minuten, 1 t/m POMO_MAX
-struct Net  { char ssid[33]; uint8_t bssid[6]; int8_t rssi; uint8_t ch; uint8_t auth; }; // auth: 0 open 1 WEP 2 WPA 3 WPA2 4 WPA2/3 5 WPA3 6 bedrijf 7 onbekend
+struct Net  { char ssid[33]; uint8_t bssid[6]; int8_t rssi; uint8_t ch; uint8_t auth; bool saved; }; // auth: 0 open 1 WEP 2 WPA 3 WPA2 4 WPA2/3 5 WPA3 6 bedrijf 7 onbekend
 struct Dev  { char name[24]; char kind[26]; int8_t rssi; bool warn; };
 
+enum { SAVED_MAX = 5 };                                   // zoveel wifi-netwerken onthoudt StickDesk
+enum : uint8_t { PS_QR, PS_PHONE, PS_TEST, PS_OK, PS_FAIL, PS_HOT };   // koppelen: qr-code, telefoon verbonden, testen, gelukt, mislukt, wachten tot de hotspot aangaat
+enum : uint8_t { PW_NONE, PW_PASS, PW_GONE };             // waarom het mislukte: geen antwoord, verkeerd wachtwoord, netwerk niet gevonden
 enum { CS_WIFI, CS_SEARCH, CS_LIST, CS_CONNECT, CS_ON, CS_NOWIFI, CS_NONE, CS_LOST };   // stand van het scherm Chromecast; vanaf CS_NOWIFI is het mislukt
 enum { CAST_LIST = 12 };
 
@@ -109,7 +112,9 @@ struct Ui {
   uint8_t glide; int8_t dotFrom;                          // de actieve stip is onderweg: hoe ver, 1 t/m 100 (0 = staat stil), en waar hij vandaan komt
   uint8_t keys, setSel, rot; bool autoRot; const char* setVal[SET_COUNT];
   // koppelen
-  char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; // 0 qr 1 telefoon verbonden 2 testen 3 gelukt 4 mislukt
+  char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; uint8_t pairWhy; bool pairHot, pairClock;   // pairState: PS_, pairWhy: PW_, pairClock: de tijd is net gelijkgezet
+  char linkNet[33], linkIp[16], linkUrl[40];                                   // het netwerk waar StickDesk op zit en het adres van de instellingenpagina
+  char saved[SAVED_MAX][33]; uint8_t savedCount, savedSel, savedHot;           // savedHot: bit per netwerk dat een hotspot is
   char msg1[40], msg2[48]; float boot;                                         // boot: balk op het opstartscherm, 0 t/m 1
   int sunsetMin, sunriseMin;
 };

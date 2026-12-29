@@ -57,14 +57,14 @@ struct Seen { Screen s; int cur; uint8_t face,theme,font,lang,mode,rot; int w; c
 static Seen seenNow(Cv& c,Screen s,const Ui& u){ Seen n={s,0,u.face,u.theme,u.font,gLang,0,u.rot,(int)c.width(),""};
   switch(s){ case S_MENU: n.cur=u.menu; break; case S_SETTINGS: n.cur=u.setSel; snprintf(n.val,sizeof n.val,"%s",u.setVal[u.setSel]?u.setVal[u.setSel]:""); break; case S_WIFI: case S_BLE: case S_WDETAIL: n.cur=u.sel; n.mode=u.busy; break; case S_CHAN: n.mode=u.busy; break; case S_TRACK: n.mode=u.busy|u.trackFound<<1; break;
     case S_GUARD: n.mode=u.guardAlert; break; case S_REMOTE: n.cur=u.fn; break; case S_LEARN: n.cur=u.learnFn; break; case S_GTV: n.cur=u.gfn; n.mode=u.gtvState; break; case S_CAST: n.cur=u.castState==CS_LIST?u.castSel:u.castFn; n.mode=u.castState; break;
-    case S_POMO: n.cur=u.pomoSel; break; case S_DICE: n.cur=u.dice; break; case S_WEATHER: n.cur=u.wxPage; n.mode=u.wxState; break; case S_PAIR: n.mode=u.pairState; break; case S_MEMO: n.mode=u.memoHas; break; default: break; } return n; }
+    case S_POMO: n.cur=u.pomoSel; break; case S_DICE: n.cur=u.dice; break; case S_WEATHER: n.cur=u.wxPage; n.mode=u.wxState; break; case S_PAIR: n.mode=u.pairState; break; case S_NETS: n.cur=u.savedSel; n.mode=u.savedCount; break; case S_MEMO: n.mode=u.memoHas; break; default: break; } return n; }
 static bool railed(Screen s,const Ui& u){ return s!=S_FACE&&s!=S_MENU&&s!=S_MSG&&s!=S_ALARM&&s!=S_BOOT&&!(s==S_TRACK&&u.trackFound); }   // heeft het scherm de balk met icoon en tijd?
 static int level(Screen s){ return s==S_FACE?0:s==S_MENU?1:s==S_MSG?3:s==S_ALARM?4:2; }   // de klok ligt onderop
-static bool under(Screen a,Screen b){ return (a==S_WIFI&&b==S_WDETAIL)||(a==S_REMOTE&&b==S_LEARN)||(a==S_SETTINGS&&(b==S_PAIR||b==S_MSG)); }   // b hoort bij a
+static bool under(Screen a,Screen b){ return (a==S_WIFI&&b==S_WDETAIL)||(a==S_REMOTE&&b==S_LEARN)||(a==S_SETTINGS&&(b==S_PAIR||b==S_MSG||b==S_NETS))||(a==S_NETS&&b==S_FORGET); }   // b hoort bij a
 // Het vak van keuze i. page: op welke pagina het staat; een vak op een andere pagina is niet te bereiken met glijden. Dezelfde maten als in de schermen zelf.
 static bool castSpot(bool tall,int i,Spot& b){ b=!tall?Spot{44+i*38,86,36,42,5}:i<3?Spot{PX+i*41,164,37,35,6}:Spot{PX+(i-3)*61,202,58,35,6}; return true; }
 static bool choice(Screen s,const Ui& u,bool tall,int i,Spot& b,int& page){ page=0; auto grid=[&](int per,int cols,Spot o,int dx,int dy){ page=i/per; i%=per; b={o.x+i%cols*dx,o.y+i/cols*dy,o.w,o.h,o.r}; return true; };
-  switch(s){ case S_SETTINGS: return tall?grid(4,1,{4,35,127,47,6},0,51):grid(4,2,{41,4,96,62,6},99,65); case S_WIFI: case S_BLE: return tall?grid(5,1,{0,HD,PW,42,0},0,42):grid(3,1,{36,0,204,45,0},0,45);
+  switch(s){ case S_SETTINGS: return tall?grid(4,1,{4,35,127,47,6},0,51):grid(4,2,{41,4,96,62,6},99,65); case S_WIFI: case S_BLE: case S_NETS: return tall?grid(5,1,{0,HD,PW,42,0},0,42):grid(3,1,{36,0,204,45,0},0,45);
     case S_REMOTE: return tall?grid(6,2,{PX,61,58,57,7},61,60):grid(6,3,{44,31,61,48,6},64,51); case S_GTV: return u.gtvState==2&&(tall?grid(12,3,{PX,61,37,42,6},41,45):grid(12,4,{44,30,45,32,5},48,35));
     case S_CAST: if(u.castState==CS_LIST) return tall?grid(5,1,{PX,62,PT,32,6},0,35):grid(3,1,{44,32,188,31,5},0,34); return u.castState==CS_ON&&castSpot(tall,i%CAST_FN,b);
     case S_POMO: return tall?grid(3,1,{PX,147,PT,28,6},0,31):grid(3,3,{45,96,61,30,6},63,0); case S_DICE: return tall?grid(4,2,{PX,190,58,22,5},61,25):grid(4,4,{43,106,46,24,5},49,0); default: return false; } }
@@ -115,6 +115,7 @@ static void spin(Cv& c,Cv& a,int aw,Cv& b,int turn,float p){ const int w=c.width
     spinRow(o+x0,x1-x0+1,pix(a),aw,m.u+x0*m.du,m.v+x0*m.dv,m.du,m.dv,pix(b),w,n.u+x0*n.du,n.v+x0*n.dv,n.du,n.dv,k); if(x0) o[x0]=dim5(o[x0],16); if(x1<w-1) o[x1]=dim5(o[x1],16); } }   // de rand iets zachter
 
 static uint8_t change(Cv& c,const Seen& o,const Seen& n,const Ui& u,bool& fwd){ const bool tall=c.height()>c.width(); fwd=true;
+  if(o.s==S_PAIR&&n.s==S_LINK) return MV_NONE;   // hetzelfde beeld
   if(o.s!=n.s){ if((o.s==S_MENU&&level(n.s)==2)||(n.s==S_MENU&&level(o.s)==2)){ fwd=o.s==S_MENU; return MV_FOLD; } if(under(o.s,n.s)) return MV_SIDE; if(under(n.s,o.s)){ fwd=false; return MV_SIDE; } if(o.s==S_MSG&&level(n.s)==2) return MV_FADE; fwd=level(n.s)>=level(o.s); return MV_COVER; }
   if(o.theme!=n.theme||o.lang!=n.lang||(n.s==S_FACE&&o.font!=n.font)) return MV_FADE; if(n.s==S_FACE) return o.face!=n.face?MV_SIDE:MV_NONE; if(o.mode!=n.mode&&n.s!=S_WDETAIL) return MV_FADE;
   if(n.s==S_MENU){ if(o.cur!=n.cur){ int i=o.cur,k=0; do{ i=menuStep(u.hide,i,1); k++; } while(i!=n.cur&&k<4); if(k<4) roll=std::max(roll-k,-2.6f); } return MV_NONE; }   // vaker drukken dan hij bijhoudt: dan slaat hij over

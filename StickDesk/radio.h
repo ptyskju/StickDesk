@@ -3,8 +3,9 @@
 #include "ui.h"
 #include <atomic>
 struct Known { char ssid[33]; char pass[65]; };
-#define MAX_KNOWN 5
-extern Known known[MAX_KNOWN]; extern uint8_t knownCount;
+#define MAX_KNOWN SAVED_MAX
+extern Known known[MAX_KNOWN]; extern uint8_t knownCount, knownRev; extern bool knownHot[MAX_KNOWN];   // knownHot: hotspot van een telefoon, komt altijd als laatste aan de beurt; knownRev verandert bij elke wijziging
+void knownDel(const char* ssid);
 
 void radioOff();
 void knownLoad();
@@ -41,7 +42,7 @@ int  bleFollowRssi(uint32_t maxAgeMs);
 void bleStop();
 // tijd
 extern char gTz[48]; extern uint8_t gRegion;   // tijdzone (POSIX) en wifi-regio: 0 onbekend, 1 kanaal 1-13, 2 Noord-Amerika
-bool wifiConnectKnown(uint32_t ms, char* name, bool quick = false);   // probeert eerst het vorige toegangspunt; quick: alleen dat, niet zoeken
+bool wifiConnectKnown(uint32_t ms, char* name, bool quick = false);   // probeert eerst het vorige toegangspunt, dan alle bekende netwerken die er zijn, het sterkste eerst en hotspots als laatste; ms per netwerk; quick: alleen het vorige toegangspunt
 extern std::atomic<bool> wifiStop;         // true: wifiConnectKnown moet er meteen mee ophouden (andere taak)
 bool timeSync(uint32_t ms);
 enum { SYNC_SCAN, SYNC_CONN, SYNC_TIME };
@@ -54,7 +55,9 @@ extern const uint8_t* (*facePic)(uint8_t face, size_t& n);   // tekent een wijze
 void pairStart(Ui& u, const PairCfg& c);
 bool pairTick(Ui& u, PairCfg& c, bool& cfgChanged);   // false als het koppelen klaar of verlopen is
 void pairStop();
-// instellingenpagina via het eigen wifi-netwerk; zonder de koppelpagina, dus wifi-gegevens zijn daar niet te wijzigen
+void pairHome();                          // na een gelukte koppeling (PS_OK): sluit het eigen netwerk van StickDesk en zet de instellingenpagina op het nieuwe adres; zonder gebruik gaat die na 30 s uit
+// instellingenpagina via het eigen wifi-netwerk. Netwerken toevoegen en vergeten kan daar ook, wachtwoorden zijn er niet te zien
 bool homeStart(char* ip);                 // verbindt (duurt enkele seconden) en geeft het adres, minstens 16 tekens
 bool homeTick(char* ip, PairCfg& c, bool& cfgChanged);   // c = huidige instellingen; false na 5 minuten stilte of als wifi wegvalt
+bool homeLost();                          // na die false: kwam het doordat wifi wegviel?
 void homeStop();
