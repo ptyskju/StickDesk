@@ -44,8 +44,8 @@ Loopt Launcher vast en doet de aan/uit-knop niets? Sluit de StickS3 aan op een c
 
 ## Eerste keer starten
 1. Scan de QR-code op StickDesk met je telefoon.
-2. Kies je wifi-netwerk op de pagina die opent en vul het wachtwoord in.
-3. StickDesk zet de tijd goed. Tijdzone, 12- of 24-uursklok, taal en een globale plaats komen van je telefoon.
+2. Kies je wifi-netwerk op de pagina die opent en vul het wachtwoord in. De pagina kan de verbinding kwijtraken; kijk op StickDesk of het gelukt is.
+3. StickDesk zet de tijd goed. Tijdzone, 12- of 24-uursklok, taal en een globale plaats komen van je telefoon. Op het scherm staan 30 seconden het netwerk, het IP-adres en een QR-code die de instellingen opent.
 
 De taal wijzig je later bij Instellingen, Taal.
 
@@ -53,7 +53,7 @@ De taal wijzig je later bij Instellingen, Taal.
 
 ![De instellingenpagina: thema's, wijzerplaten en apps, elk met een voorbeeld](docs/img/settings-page.webp)
 
-Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de pagina bovenaan op **Instellingen** (of ga naar `http://192.168.4.1/settings`).
+Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de pagina bovenaan op **Instellingen** (of ga naar `http://192.0.2.1/settings`).
 
 - Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, je stappendoel en je plaats voor zonsopkomst en -ondergang. Wijzigingen gelden meteen.
 - **Uiterlijk:** de pagina en alle voorbeelden krijgen de kleuren van het gekozen thema.
@@ -63,15 +63,21 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 - **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet StickDesk. Zonder internet, zoals vaak op het wifi van StickDesk zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon. Staat het scherm rechtop, dan staan de voorbeelden en de tekening van de knoppen dat ook.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
 
+**Wifi-netwerken:** StickDesk onthoudt er 5. Je ziet en vergeet ze bij **Instellingen, Bewaarde wifi** en op het tabblad **Wifi** in je browser; Wifi-scan markeert ze als *bewaard*. Is alles vol, dan vraagt de pagina welk netwerk weg mag. StickDesk probeert alle bewaarde netwerken die hij vindt, het sterkste eerst en hotspots als laatste. Via je eigen wifi kun je er ook een toevoegen; dat wordt bewaard zonder te testen.
+
+**Wifi zonder internet:** voor tijd en weer probeert StickDesk dan het volgende bewaarde netwerk, en het netwerk zonder internet komt een dag lang als laatste. Voor de instellingenpagina en Chromecast maakt het niet uit. Antwoordt de tijdserver niet na het koppelen, dan staat er *geen internet*; het netwerk is wel bewaard. Inloggen op een wifi-netwerk met een inlogpagina, zoals in een hotel, kan StickDesk niet.
+
+**Hotspot van je telefoon:** laat hem uit, scan de QR-code bij **Wifi koppelen**, vul naam en wachtwoord van de hotspot in, vink **Dit is de hotspot van een telefoon** aan en tik op **Koppelen**. Zet de hotspot aan als StickDesk erom vraagt en laat dat scherm open. Hij zoekt 3 minuten. De hotspot moet 2,4 GHz gebruiken; zet op een iPhone 12 of nieuwer **Maximaliseer compatibiliteit** aan.
+
 **Via je eigen wifi:** is StickDesk gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1 (`launcher`: lang KEY1). Op de tegel verschijnt het IP-adres van StickDesk; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de tegel weer op KEY1 om het uit te zetten.
 
-- Het gaat vanzelf uit 5 minuten nadat je de pagina voor het laatst opende of iets wijzigde, en als je een functie opent die de radio nodig heeft, zoals Wifi-scan. StickDesk blijft zolang wakker en dat kost accu.
-- Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Je wifi-netwerken en wachtwoorden zijn daar niet te zien of te wijzigen.
+- Het gaat vanzelf uit 5 minuten nadat je de pagina voor het laatst opende of iets wijzigde (na het koppelen al na 30 seconden, als je hem niet opent), en als je een functie opent die de radio nodig heeft, zoals Wifi-scan. StickDesk blijft zolang wakker en dat kost accu.
+- Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Ook de namen van je netwerken zijn te zien, en netwerken toevoegen en vergeten kan. Bewaarde wachtwoorden zijn nooit te zien. Een wachtwoord dat je zo toevoegt, gaat zonder extra versleuteling over je wifi.
 
 ## Knoppen
 KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Kies een knoppenset bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In `classic`, de standaard, gaat **lang KEY2** vanuit elk ander scherm naar de klok, tenzij je een sneltoets kiest. In `launcher` gaat het één scherm terug.
 
-**Sneltoets:** **lang KEY2** (`launcher`: twee keer **KEY2**) kan vanaf elk scherm een app naar keuze openen. Doe het in die app nog eens om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
+**Sneltoets** (alleen `classic`)**:** **lang KEY2** kan vanaf elk scherm een app naar keuze openen. Doe het in die app nog eens om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook. In `launcher` ga je met lang KEY2 terug, dus daar is de sneltoets grijs; je keuze blijft bewaard voor `classic`.
 
 **Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk verplaatst de actieve stip één plek. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `launcher` ook bij de wifi-details, waar KEY1 en KEY2 naar het volgende en vorige netwerk gaan.
 
@@ -87,7 +93,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 |---|---|---|---|
 | Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: sneltoets, of zonder sneltoets de volgende cijferstijl) |
 | Menu | openen | openen | volgende |
-| Lijsten | volgende regel | details (wifi) | terug |
+| Lijsten | volgende regel | details (wifi), vergeten (Bewaarde wifi) | terug |
 | Infrarood | versturen | terug | volgende functie |
 | Google TV | versturen | terug (niet verbonden: opnieuw koppelen) | volgende functie |
 | Chromecast | versturen, apparaat kiezen | terug | volgende functie, volgend apparaat |
@@ -105,7 +111,6 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **KEY1** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie, **KEY2** naar de vorige.
 - **Lang KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu.
 - **Lang KEY2** gaat één scherm terug.
-- **Twee keer KEY2** opent je sneltoets, als je er een koos. Een losse druk wacht dan een kwart seconde of er nog een komt. Laat dus even tijd tussen het drukken als je meerdere keuzes terug wilt.
 - Valt er niets te bladeren, dan doet kort KEY1 hetzelfde als lang, en is KEY2 voor extra's. Memo: afspelen. Stopwatch: ronde of wissen. Trackers: tag negeren.
 - Timer en Pomodoro: een andere tijd kiezen kan alleen als hij stilstaat.
 - **Aan/uit-knop:** een druk doet niets (hij stopt wel de wekker). Houd hem 3 seconden vast en laat los om StickDesk uit te zetten.
@@ -119,7 +124,8 @@ Deze set vervangt `desk`, waar de aan/uit-knop een scherm terugging. Gebruikte j
 
 Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: start/pauze, 10 seconden terug, 30 seconden verder en stoppen met casten. Met de laatste knop kies je een ander apparaat.
 
-- StickDesk moet gekoppeld zijn met hetzelfde wifi-netwerk als de Chromecast.
+- De Chromecast moet op een van de bewaarde wifi-netwerken zitten. Dat hoeft niet het sterkste te zijn: StickDesk onthoudt op welk netwerk hij zat en gaat daar eerst heen. Is hij er niet, dan zoekt StickDesk op de andere bewaarde netwerken in de buurt, het sterkste eerst en hotspots als laatste.
+- Zijn er meer netwerken bewaard, dan kan onderaan de apparatenlijst **Andere wifi** staan. Daarmee zoek je op het volgende netwerk.
 - Bij één enkel apparaat verbindt het vanzelf. Zijn er meer, dan kies je er één; de volgende keer gaat StickDesk daar meteen naartoe.
 - Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
 - **Stop casten** sluit de app op de Chromecast.
@@ -147,7 +153,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
 - Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app (`launcher`: **lang KEY1**) werkt het weer altijd meteen bij: het weer blijft in beeld en de hond toont puntjes zolang het bezig is, daarna een vinkje of een kruisje. Op de andere weerschermen staan die onderaan.
 - Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert StickDesk het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
-- Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
+- Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het in `classic` je sneltoets is.
 - °C of °F kies je bij **Instellingen, Temperatuur**, en km/u, m/s of mph bij **Instellingen, Windsnelheid**. Het weer beweegt ook op de accu als **Beweging** alleen aan de lader mag. Het stopt onder 20% accu, of met Beweging uit.
 - Het weer komt van [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk stuurt je plaats, afgerond op ongeveer 1 km, en verder niets over jou. Net als elke website ziet het ook je IP-adres.
 

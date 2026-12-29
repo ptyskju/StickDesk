@@ -2,10 +2,24 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
-## Unreleased
+## 1.5.2 (29 December 2026)
+Wi-Fi you can follow: what is saved, what is happening and where to go next.
+- **Saved networks** are visible: on StickDesk in Settings, Saved Wi-Fi, on the Wi-Fi tab in your browser, and marked in Wi-Fi scan. You can forget a network on StickDesk and in your browser.
+- **Connected:** after pairing, StickDesk shows the network, its IP address and a QR code for the settings page for 30 seconds. The page in your browser says it worked and moves to the new address by itself once your phone is on that network. Before, StickDesk closed its own Wi-Fi in the same instant it connected, so the page never heard about it.
+- **Phone hotspot:** one phone is enough. Enter the name and password first; StickDesk then waits up to 3 minutes for you to turn the hotspot on.
+- **Switching:** if a saved network doesn't work, StickDesk tries the next one instead of giving up. Hotspots come last. If Wi-Fi drops while the settings page is on, it looks for another saved network.
+- **Chromecast on another network:** StickDesk remembers which Wi-Fi the Chromecast is on and goes there first, even if another network or your hotspot is stronger. If it isn't there, StickDesk searches the other saved networks, and **Other Wi-Fi** in the device list goes to the next one. The screen says where it is searching.
+- **Wi-Fi without internet:** for time and weather, StickDesk tries the next saved network, and leaves the dead one until last for a day. Right after pairing, the screen says so if there is no internet.
+- The Wi-Fi tab is now always there, also over your own Wi-Fi, so you can add a network without pairing again. Anyone on your Wi-Fi can use it while the page is on.
+- The page closes its fields when StickDesk no longer listens, and tells you to look at StickDesk.
+- **Android:** the setup page opens by itself again on newer Android versions. They ignore a sign-in page on a private address, so StickDesk's own Wi-Fi now uses 192.0.2.1 instead of 192.168.4.1.
+- A wrong password and a network that isn't there now give different messages.
+- A sixth network no longer silently replaces the oldest: the page asks which one to replace.
+
+Buttons and install page:
 - **New button set `launcher`**, with the same buttons as [Launcher](https://github.com/bmorcelli/Launcher): press KEY1 for next and KEY2 for previous, hold KEY1 to select and KEY2 to go back one screen. It replaces `desk`; if you used that, you have `launcher` after updating. `classic` stays the default and works as before.
 - The power button no longer goes back. In `launcher` a press does nothing, except stopping the alarm; holding it still turns StickDesk off.
-- In `launcher` you open the shortcut by pressing KEY2 twice, from any screen.
+- The shortcut works only in `classic`. In `launcher` it is greyed out, on StickDesk and on the settings page; your choice is kept.
 - Going to the previous item plays the animations in reverse.
 - Install page and test page: **Download .bin** saves the firmware as a file.
 

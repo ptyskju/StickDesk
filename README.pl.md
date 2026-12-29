@@ -44,8 +44,8 @@ Launcher się zawiesił, a przycisk zasilania nie działa? Podłącz StickS3 do 
 
 ## Pierwsze uruchomienie
 1. Zeskanuj telefonem kod QR ze StickDesk.
-2. Na stronie, która się otworzy, wybierz swoją sieć Wi-Fi i wpisz hasło.
-3. StickDesk ustawi czas. Strefę czasową, zegar 12- lub 24-godzinny, język i przybliżone położenie pobiera z telefonu.
+2. Na stronie, która się otworzy, wybierz swoją sieć Wi-Fi i wpisz hasło. Strona może stracić połączenie; wynik zobaczysz na StickDesk.
+3. StickDesk ustawi czas. Strefę czasową, zegar 12- lub 24-godzinny, język i przybliżone położenie pobiera z telefonu. Przez 30 sekund ekran pokazuje sieć, adres IP i kod QR, który otwiera ustawienia.
 
 Język zmienisz później w **Ustawienia, Język**. Jeśli StickDesk działa teraz po angielsku, to **Settings, Language**, a po niderlandzku **Instellingen, Taal**.
 
@@ -53,7 +53,7 @@ Język zmienisz później w **Ustawienia, Język**. Jeśli StickDesk działa ter
 
 ![Strona ustawień: motywy, tarcze i aplikacje, każda z podglądem](docs/img/settings-page.webp)
 
-Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze strony dotknij **Ustawienia** (albo przejdź do `http://192.168.4.1/settings`).
+Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na górze strony dotknij **Ustawienia** (albo przejdź do `http://192.0.2.1/settings`).
 
 - Jest tam wszystko z menu ustawień, a do tego tarcza, godzina i dni budzika, cel kroków oraz położenie do wschodu i zachodu słońca i do pogody. Zmiany działają od razu.
 - **Wygląd:** strona i wszystkie podglądy przyjmują kolory wybranego motywu.
@@ -63,15 +63,21 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 - **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie StickDesk. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego StickDesk, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie. Gdy ekran jest ustawiony pionowo, podglądy i rysunek przycisków też są pionowe.
 - Strona działa, dopóki na StickDesk jest otwarty ekran parowania. Zamyka się on 5 minut po ostatniej zmianie.
 
+**Sieci Wi-Fi:** StickDesk pamięta 5 sieci. Zobaczysz je i usuniesz w **Ustawienia, Zapisane Wi-Fi** oraz na karcie **Wi-Fi** w przeglądarce; Skan Wi-Fi oznacza je jako *zapisana*. Gdy brakuje miejsca, strona pyta, którą sieć zastąpić. StickDesk próbuje wszystkich zapisanych sieci w zasięgu, od najsilniejszej, a hotspoty na końcu. Sieć dodasz też przez własne Wi-Fi; zostanie zapisana bez sprawdzania.
+
+**Wi-Fi bez internetu:** dla czasu i pogody StickDesk próbuje wtedy następnej zapisanej sieci, a sieć bez internetu przez dobę jest na końcu. Dla strony ustawień i Chromecasta nie ma to znaczenia. Jeśli po parowaniu serwer czasu nie odpowiada, na ekranie jest *brak internetu*; sieć i tak zostaje zapisana. StickDesk nie zaloguje się do Wi-Fi ze stroną logowania, np. w hotelu.
+
+**Hotspot z telefonu:** nie włączaj go jeszcze. Zeskanuj kod QR w **Połącz z Wi-Fi**, wpisz nazwę i hasło hotspotu, zaznacz **To jest hotspot z telefonu** i dotknij **Połącz**. Włącz hotspot, gdy StickDesk o to poprosi, i zostaw jego ekran otwarty. StickDesk szuka przez 3 minuty. Hotspot musi działać na 2,4 GHz; na iPhonie 12 lub nowszym włącz **Maksymalizuj zgodność**.
+
 **Przez własne Wi-Fi:** gdy StickDesk jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1 (`launcher`: przytrzymaj KEY1). Na kafelku pojawi się adres IP StickDesk; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym kafelku jeszcze raz.
 
-- Strona wyłącza się sama 5 minut po ostatnim otwarciu lub zmianie oraz gdy otworzysz funkcję, która potrzebuje radia, np. Skan Wi-Fi. Przez ten czas StickDesk nie zasypia, co zużywa baterię.
-- Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Zapisanych sieci i haseł nie da się tam zobaczyć ani zmienić.
+- Strona wyłącza się sama 5 minut po ostatnim otwarciu lub zmianie (po parowaniu już po 30 sekundach, jeśli jej nie otworzysz) oraz gdy otworzysz funkcję, która potrzebuje radia, np. Skan Wi-Fi. Przez ten czas StickDesk nie zasypia, co zużywa baterię.
+- Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Może też zobaczyć nazwy zapisanych sieci oraz dodawać je i usuwać. Zapisanych haseł nigdy nie widać. Hasło dodane w ten sposób jest przesyłane przez Wi-Fi bez dodatkowego szyfrowania.
 
 ## Przyciski
 KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W `classic`, czyli układzie domyślnym, **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara, chyba że wybierzesz skrót. W `launcher` cofa o jeden ekran.
 
-**Skrót:** **przytrzymanie KEY2** (`launcher`: dwa naciśnięcia **KEY2**) może otwierać z dowolnego ekranu wybraną aplikację. Zrób to ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; StickDesk pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu.
+**Skrót** (tylko `classic`)**:** **przytrzymanie KEY2** może otwierać z dowolnego ekranu wybraną aplikację. Zrób to ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; StickDesk pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu. W `launcher` przytrzymanie KEY2 cofa, więc skrót jest tam wyszarzony; Twój wybór zostaje zapamiętany dla `classic`.
 
 **Kropki** pokazują, że możesz przechodzić dalej: każde naciśnięcie przesuwa aktywną kropkę o jedno miejsce. Do pięciu pozycji każda ma swoją kropkę. Gdy jest ich więcej, aktywna kropka wraca na środek, a rząd przesuwa się razem z nią, więc możesz krążyć bez końca. Zobaczysz je w menu, Ustawieniach, Pogodzie, Nauce i na listach. W `launcher` także w szczegółach Wi-Fi, gdzie KEY1 i KEY2 przechodzą do następnej i poprzedniej sieci.
 
@@ -87,7 +93,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 |---|---|---|---|
 | Zegar | menu | następny motyw | następna tarcza (przytrzymaj: skrót, a bez skrótu inny styl cyfr) |
 | Menu | otwórz | otwórz | następna pozycja |
-| Listy | następny wiersz | szczegóły (Wi-Fi) | wstecz |
+| Listy | następny wiersz | szczegóły (Wi-Fi), usuń (Zapisane Wi-Fi) | wstecz |
 | Podczerwień | wyślij | wstecz | następna funkcja |
 | Google TV | wyślij | wstecz (bez połączenia: sparuj ponownie) | następna funkcja |
 | Chromecast | wyślij, wybierz urządzenie | wstecz | następna funkcja, następne urządzenie |
@@ -105,7 +111,6 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **KEY1** przechodzi do następnej tarczy, pozycji menu, ustawienia lub opcji, a **KEY2** do poprzedniej.
 - **Przytrzymanie KEY1** wybiera, przełącza, uruchamia i zatrzymuje, a na zegarze otwiera menu.
 - **Przytrzymanie KEY2** cofa o jeden ekran.
-- **Dwa naciśnięcia KEY2** uruchamiają skrót, jeśli go wybierzesz. Pojedyncze naciśnięcie czeka wtedy ćwierć sekundy na drugie, więc cofając się o kilka pozycji, rób krótkie przerwy.
 - Gdy nie ma czego przewijać, krótkie naciśnięcie KEY1 działa tak samo jak przytrzymanie, a KEY2 służy do dodatków. Memo: odtwarzanie. Stoper: okrążenie lub zerowanie. Trackery: ignorowanie trackera.
 - Minutnik i Pomodoro: inny czas wybierzesz tylko wtedy, gdy odliczanie stoi.
 - **Przycisk zasilania:** krótkie naciśnięcie nic nie robi (wyłącza tylko dzwoniący budzik). Przytrzymaj go 3 sekundy i puść, aby wyłączyć StickDesk.
@@ -119,7 +124,8 @@ Ten układ zastępuje `desk`, w którym przycisk zasilania cofał o jeden ekran.
 
 Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplikacji, z której to uruchomiono: start/pauza, 10 sekund wstecz, 30 sekund naprzód i zakończenie przesyłania. Ostatni przycisk wybiera inne urządzenie.
 
-- StickDesk musi być połączony z tą samą siecią Wi-Fi co Chromecast.
+- Chromecast musi być w jednej z zapisanych sieci Wi-Fi. Nie musi to być najsilniejsza: StickDesk pamięta, w której sieci był Chromecast, i zaczyna od niej. Jeśli go tam nie ma, przeszukuje pozostałe zapisane sieci w zasięgu, od najsilniejszej, a hotspoty na końcu.
+- Gdy zapisanych sieci jest więcej, na końcu listy urządzeń może być **Inna sieć**. Wybierz ją, aby szukać w następnej sieci.
 - Z jedynym urządzeniem łączy się sam. Jeśli jest ich więcej, wybierasz jedno; następnym razem StickDesk od razu połączy się z nim.
 - Szary przycisk jest chwilowo niedostępny: nic nie jest odtwarzane albo aplikacja na to nie pozwala. Przewijanie nie działa przy większości transmisji na żywo.
 - **Zakończ przesył** zamyka aplikację na Chromecaście.
@@ -147,7 +153,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - StickDesk odświeża pogodę co 30 minut, także gdy śpi. Na stronie ustawień w części **Aplikacje** możesz wybrać co 15 minut, co godzinę, co 3 godziny albo tylko po otwarciu. Częstsze odświeżanie zużywa więcej baterii.
 - Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji (`launcher`: **przytrzymaj KEY1**) zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk. Na pozostałych ekranach pogody pojawiają się one na dole.
 - Bez Wi-Fi StickDesk korzysta z ostatniej prognozy, najwyżej przez około dobę. Godzina obok opisu, np. „Deszcz · 14:05”, oznacza, że od tego czasu nie było aktualizacji. Jeśli nie ma w pobliżu Twojego Wi-Fi, StickDesk próbuje coraz rzadziej, w końcu co 2 godziny, dopóki nie otworzysz aplikacji.
-- Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem.
+- Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem w `classic`.
 - °C lub °F wybierasz w **Ustawienia, Temperatura**, a km/h, m/s lub mph w **Ustawienia, Wiatr**. Pogoda jest animowana także na baterii, gdy **Animacja** jest ograniczona do ładowania. Zatrzymuje się poniżej 20% baterii lub po wyłączeniu animacji.
 - Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk wysyła tam Twoje położenie, zaokrąglone do około 1 km, i nic więcej o Tobie. Jak każda strona, serwis widzi też Twój adres IP.
 

@@ -8,7 +8,8 @@
 #include <esp_random.h>
 #include <esp_mac.h>
 #include <WebServer.h>
-#include <DNSServer.h>
+#include <AsyncUDP.h>
+#include "apdns.h"
 #include <Preferences.h>
 #include <NimBLEDevice.h>
 #include <mbedtls/pkcs5.h>
@@ -21,15 +22,26 @@ static void region(){ esp_wifi_set_country_code(gRegion==2?"US":gRegion==1?"NL":
 Known known[MAX_KNOWN]; uint8_t knownCount=0;
 static bool bleOn=false, promisc=false;
 // Het vorige toegangspunt, zodat verbinden zonder zoeken kan. Blijft in de slaap bewaard; ch 0 = niets onthouden.
-RTC_DATA_ATTR static struct { char ssid[33], key[65]; uint8_t bssid[6], ch; } fast;
+// Apart per gebruik (HOP_): de tv zit misschien op een ander netwerk dan het sterkste, en een netwerk zonder internet is goed genoeg voor de instellingenpagina.
+struct Fast { char ssid[33], key[65]; uint8_t bssid[6], ch; }; RTC_DATA_ATTR static Fast fasts[HOP_COUNT];
 
-void knownLoad(){ Preferences p; p.begin("wifi",true); knownCount=p.getUChar("n",0); if(knownCount>MAX_KNOWN) knownCount=0; if(knownCount) p.getBytes("k",known,sizeof(Known)*knownCount); p.end(); }
-static void knownAdd(const char* s,const char* w){            // nieuwste vooraan, zonder dubbelen
-  static Known out[MAX_KNOWN]; memset(out,0,sizeof out); strlcpy(out[0].ssid,s,33); strlcpy(out[0].pass,w,65); int n=1;
-  for(int i=0;i<knownCount&&n<MAX_KNOWN;i++) if(strcmp(known[i].ssid,s)) out[n++]=known[i];
-  memset(&fast,0,sizeof fast);                            // misschien een nieuw wachtwoord
-  memcpy(known,out,sizeof known); knownCount=n; Preferences p; p.begin("wifi",false); p.putUChar("n",n); p.putBytes("k",known,sizeof(Known)*n); p.end();
-}
+uint8_t knownRev=0; bool knownHot[MAX_KNOWN];
+// Is het hetzelfde netwerk? iPhones heten vaak "Jan’s iPhone" met een krul, en wie dat overtikt krijgt een rechte apostrof.
+static bool sameNet(const char* a,const char* b){ auto next=[](const char*& p)->char{ if((uint8_t)p[0]==0xE2&&(uint8_t)p[1]==0x80&&((uint8_t)p[2]==0x99||(uint8_t)p[2]==0x98)){ p+=3; return '\''; } return *p?*p++:0; }; for(;;){ const char x=next(a),y=next(b); if(x!=y) return false; if(!x) return true; } }
+static int knownAt(const char* s){ for(int i=0;i<knownCount;i++) if(sameNet(known[i].ssid,s)) return i; return -1; }
+// Netwerken waar geen internet achter zat terwijl een ander het wel had. Voor tijd en weer komen ze een dag lang als laatste.
+struct Dead { char ssid[33]; uint32_t until; }; RTC_DATA_ATTR static Dead dead[MAX_KNOWN];
+static bool isDead(const char* s){ const uint32_t now=time(nullptr); for(const Dead& d:dead) if(sameNet(d.ssid,s)&&d.until>now&&d.until-now<=86400) return true; return false; }
+static void deadDel(const char* s){ for(Dead& d:dead) if(sameNet(d.ssid,s)) memset(&d,0,sizeof d); }
+static void deadAdd(const char* s){ deadDel(s); Dead* o=dead; for(Dead& d:dead) if(d.until<o->until) o=&d; strlcpy(o->ssid,s,33); o->until=time(nullptr)+86400; }
+void knownLoad(){ Preferences p; p.begin("wifi",true); knownCount=p.getUChar("n",0); if(knownCount>MAX_KNOWN) knownCount=0; if(knownCount) p.getBytes("k",known,sizeof(Known)*knownCount); if(p.getBytesLength("h")==sizeof knownHot) p.getBytes("h",knownHot,sizeof knownHot); p.end(); }
+static void knownSave(){ knownRev++; Preferences p; p.begin("wifi",false); p.putUChar("n",knownCount); if(knownCount) p.putBytes("k",known,sizeof(Known)*knownCount); else p.remove("k"); p.putBytes("h",knownHot,sizeof knownHot); p.end(); }
+static void knownAdd(const char* s,const char* w,bool hot,const char* drop){   // nieuwste vooraan, zonder dubbelen; drop: dit netwerk maakt plaats als alles vol is
+  static Known out[MAX_KNOWN]; bool h[MAX_KNOWN]={hot}; memset(out,0,sizeof out); strlcpy(out[0].ssid,s,33); strlcpy(out[0].pass,w,65); int n=1; const bool full=knownCount==MAX_KNOWN&&knownAt(s)<0;
+  for(int i=0;i<knownCount&&n<MAX_KNOWN;i++) if(!sameNet(known[i].ssid,s)&&!(full&&sameNet(known[i].ssid,drop))){ h[n]=knownHot[i]; out[n++]=known[i]; }
+  deadDel(s); memset(fasts,0,sizeof fasts);                           // misschien een nieuw wachtwoord
+  memcpy(known,out,sizeof known); memcpy(knownHot,h,sizeof h); memset(out,0,sizeof out); knownCount=n; knownSave(); }
+void knownDel(const char* s){ const int k=knownAt(s); if(k<0) return; deadDel(s); for(Fast& f:fasts) if(sameNet(f.ssid,s)) memset(&f,0,sizeof f); knownCount--; for(int i=k;i<knownCount;i++){ known[i]=known[i+1]; knownHot[i]=knownHot[i+1]; } memset(&known[knownCount],0,sizeof(Known)); knownHot[knownCount]=false; knownSave(); }
 static void modeOnFrame(); static void promiscOff(){ if(promisc){ esp_wifi_set_promiscuous(false); promisc=false; } modeOnFrame(); }
 void radioOff(){ promiscOff(); gtvStop(); bleStop(); if(WiFi.getMode()!=WIFI_OFF){ WiFi.scanDelete(); WiFi.disconnect(true); WiFi.mode(WIFI_OFF); } }
 
@@ -39,8 +51,8 @@ static uint8_t authOf(wifi_auth_mode_t a){ switch(a){ case WIFI_AUTH_OPEN: retur
 bool wifiScanPoll(Ui& u){
   int n=WiFi.scanComplete(); if(n==WIFI_SCAN_RUNNING) return false; if(n<0) n=0; int load[13]={0}; u.netCount=0; u.myChan=-1; int best=-127;
   for(int i=0;i<n;i++){ int ch=WiFi.channel(i),r=WiFi.RSSI(i); int w=r>-95?r+95:0; for(int k=-3;k<=3;k++){ int c=ch-1+k; if(c>=0&&c<13) load[c]+=w*(4-abs(k))/4; }
-    for(int k=0;k<knownCount;k++) if(WiFi.SSID(i)==known[k].ssid&&r>best){ best=r; u.myChan=ch; }
-    if(u.netCount<24){ Net& t=u.nets[u.netCount++]; strlcpy(t.ssid,WiFi.SSID(i).c_str(),33); memcpy(t.bssid,WiFi.BSSID(i),6); t.rssi=r; t.ch=ch; t.auth=authOf(WiFi.encryptionType(i)); } }
+    for(int k=0;k<knownCount;k++) if(sameNet(WiFi.SSID(i).c_str(),known[k].ssid)&&r>best){ best=r; u.myChan=ch; }
+    if(u.netCount<24){ Net& t=u.nets[u.netCount++]; strlcpy(t.ssid,WiFi.SSID(i).c_str(),33); memcpy(t.bssid,WiFi.BSSID(i),6); t.rssi=r; t.ch=ch; t.auth=authOf(WiFi.encryptionType(i)); t.saved=t.ssid[0]&&knownAt(t.ssid)>=0; } }
   int mx=100; for(int c=0;c<13;c++) if(load[c]>mx) mx=load[c]; for(int c=0;c<13;c++) u.chanLoad[c]=load[c]*100/mx; WiFi.scanDelete(); if(u.sel>=u.netCount) u.sel=0; return true;
 }
 
@@ -141,30 +153,70 @@ void bleStop(){ if(!bleOn) return; NimBLEDevice::getScan()->stop(); NimBLEDevice
 // ---- Tijd ----------------------------------------------------------------
 std::atomic<bool> wifiStop{false};
 void (*syncStep)(int,float)=nullptr;
-static bool waitConn(uint32_t ms){ uint32_t t=millis(); while(millis()-t<ms&&!wifiStop){ if(WiFi.status()==WL_CONNECTED) return true; if(syncStep) syncStep(SYNC_CONN,(millis()-t)/(float)ms); delay(50); } return false; }
+// Waarom lukt verbinden niet? De wifi-laag zegt het alleen in een melding. Eén keer kan toeval zijn, twee keer niet; AUTH_FAIL is meteen zeker.
+static std::atomic<uint8_t> badPass{0},notSeen{0};
+static void join(const char* s,const char* w,int ch=0,const uint8_t* mac=nullptr){
+  static bool on=false; if(!on){ on=true; WiFi.onEvent([](arduino_event_id_t,arduino_event_info_t i){ const uint8_t r=i.wifi_sta_disconnected.reason;
+    if(r==WIFI_REASON_AUTH_FAIL) badPass=2; else if(r==WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT||r==WIFI_REASON_HANDSHAKE_TIMEOUT) badPass=badPass+1; else if(r==WIFI_REASON_NO_AP_FOUND) notSeen=notSeen+1; },ARDUINO_EVENT_WIFI_STA_DISCONNECTED); }
+  badPass=notSeen=0; WiFi.setAutoReconnect(true); WiFi.begin(s,w[0]?w:nullptr,ch,ch?mac:nullptr); }
+static void unjoin(){ WiFi.setAutoReconnect(false); esp_wifi_disconnect(); delay(60); }   // WiFi.disconnect() doet niets zolang hij nog aan het verbinden is, en dan mislukt de volgende poging ook
+static bool joinBad(){ return badPass>1||notSeen>1; }
+static bool waitConn(uint32_t ms){ uint32_t t=millis(); while(millis()-t<ms&&!wifiStop){ if(WiFi.status()==WL_CONNECTED) return true; if(joinBad()) return false; if(syncStep) syncStep(SYNC_CONN,(millis()-t)/(float)ms); delay(50); } return false; }
 // Wacht op het vorige toegangspunt. Geeft het snel op als het er niet is, maar niet als alleen het adres nog moet komen.
 static bool waitFast(uint32_t ms){ uint32_t t=millis(),d; while((d=millis()-t)<ms&&!wifiStop){ wl_status_t s=WiFi.status(); if(s==WL_CONNECTED) return true; if((s==WL_NO_SSID_AVAIL&&d>600)||(s!=WL_IDLE_STATUS&&d>4000)) return false; delay(10); } return false; }
-static void fastSave(const Known& k){
-  wifi_ap_record_t a; if(esp_wifi_sta_get_ap_info(&a)!=ESP_OK||a.rssi<-78){ fast.ch=0; return; }   // te zwak: de volgende keer zoeken naar een beter punt
-  if(strcmp(fast.ssid,k.ssid)){ memset(&fast,0,sizeof fast); strlcpy(fast.ssid,k.ssid,33); } memcpy(fast.bssid,a.bssid,6); fast.ch=a.primary;
-  if(a.authmode!=WIFI_AUTH_WPA2_PSK&&a.authmode!=WIFI_AUTH_WPA_WPA2_PSK){ fast.key[0]=0; return; }   // WPA3 heeft het wachtwoord zelf nodig
-  size_t n=strlen(k.pass); if(fast.key[0]||n<8||n>63) return; uint8_t b[32];                          // de sleutel uitrekenen kost elke keer tijd, dus een keer is genoeg
-  if(!mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA1,(const uint8_t*)k.pass,n,(const uint8_t*)k.ssid,strlen(k.ssid),4096,32,b)) for(int i=0;i<32;i++) sprintf(fast.key+2*i,"%02x",b[i]); }
-bool wifiConnectKnown(uint32_t ms,char* name,bool quick){
-  if(!knownCount||(quick&&!fast.ch)) return false; bleStop(); promiscOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region();
-  if(fast.ch) for(int k=0;k<knownCount;k++) if(!strcmp(known[k].ssid,fast.ssid)){
-    if(syncStep) syncStep(SYNC_CONN,0); const char* w=fast.key[0]?fast.key:known[k].pass; WiFi.begin(fast.ssid,w[0]?w:nullptr,fast.ch,fast.bssid);
-    if(waitFast(ms)){ if(name) strlcpy(name,fast.ssid,33); fastSave(known[k]); return true; } break; }
-  if(quick||wifiStop) return false; if(fast.ch){ fast.ch=0; fast.key[0]=0; WiFi.mode(WIFI_OFF); WiFi.mode(WIFI_STA); region(); }   // anders blijft de vorige poging het zoeken storen
-  if(syncStep) syncStep(SYNC_SCAN,0); int ch=0; uint8_t mac[6]; int n=WiFi.scanNetworks(false,true,false,150); int best=-1,br=-127; for(int i=0;i<n;i++) for(int k=0;k<knownCount;k++) if(WiFi.SSID(i)==known[k].ssid&&WiFi.RSSI(i)>br){ br=WiFi.RSSI(i); best=k; ch=WiFi.channel(i); memcpy(mac,WiFi.BSSID(i),6); } WiFi.scanDelete();
-  if(wifiStop) return false; if(best<0) best=0; WiFi.begin(known[best].ssid,known[best].pass[0]?known[best].pass:nullptr,ch,ch?mac:nullptr); if(name) strlcpy(name,known[best].ssid,33); if(!waitConn(ms)) return false; fastSave(known[best]); return true;
+static void fastSave(Fast& f,const Known& k){
+  wifi_ap_record_t a; if(esp_wifi_sta_get_ap_info(&a)!=ESP_OK||a.rssi<-78){ f.ch=0; return; }   // te zwak: de volgende keer zoeken naar een beter punt
+  if(strcmp(f.ssid,k.ssid)){ memset(&f,0,sizeof f); strlcpy(f.ssid,k.ssid,33); } memcpy(f.bssid,a.bssid,6); f.ch=a.primary;
+  if(a.authmode!=WIFI_AUTH_WPA2_PSK&&a.authmode!=WIFI_AUTH_WPA_WPA2_PSK){ f.key[0]=0; return; }   // WPA3 heeft het wachtwoord zelf nodig
+  size_t n=strlen(k.pass); if(f.key[0]||n<8||n>63) return; uint8_t b[32];                          // de sleutel uitrekenen kost elke keer tijd, dus een keer is genoeg
+  if(!mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA1,(const uint8_t*)k.pass,n,(const uint8_t*)k.ssid,strlen(k.ssid),4096,32,b)) for(int i=0;i<32;i++) sprintf(f.key+2*i,"%02x",b[i]); }
+void wifiHop(WifiHop& h,const char* wish,uint8_t use,bool quick){   // een kopie, want vergeten op het scherm of de webpagina kan gebeuren terwijl een andere taak hier bezig is
+  memset(&h,0,sizeof h); h.count=knownCount; memcpy(h.list,known,sizeof h.list); memcpy(h.hot,knownHot,sizeof h.hot); h.slot=use; h.quick=quick; h.wish=-1; for(int k=0;k<h.count;k++) { if(wish[0]&&sameNet(h.list[k].ssid,wish)) h.wish=k; h.dead|=isDead(h.list[k].ssid)<<k; } }
+static void hopScan(WifiHop& h){
+  h.scanned=true; if(syncStep) syncStep(SYNC_SCAN,0); const int n=WiFi.scanNetworks(false,true,false,150);
+  for(int i=0;i<n;i++){ const String s=WiFi.SSID(i); if(!s.length()) h.hidden=true; else for(int k=0;k<h.count;k++) if(sameNet(s.c_str(),h.list[k].ssid)&&(!h.at[k].ch||WiFi.RSSI(i)>h.at[k].rssi)){ strlcpy(h.at[k].ssid,s.c_str(),33); h.at[k].rssi=WiFi.RSSI(i); h.at[k].ch=WiFi.channel(i); memcpy(h.at[k].mac,WiFi.BSSID(i),6); } } WiFi.scanDelete(); }
+static bool hopLate(const WifiHop& h,int k){ return h.slot==HOP_NET&&(h.dead>>k&1); }
+// Het volgende netwerk dat er is: eerst het gewenste, dan het sterkste, hotspots als laatste. Voor internet komen de netwerken zonder daar nog achter.
+static int hopBest(const WifiHop& h){ int b=-1; for(int k=0;k<h.count;k++) if(h.at[k].ch&&!(h.tried>>k&1)&&(b<0||(k==h.wish||b==h.wish?k==h.wish:hopLate(h,k)!=hopLate(h,b)?hopLate(h,b):h.hot[k]!=h.hot[b]?h.hot[b]:h.at[k].rssi>h.at[b].rssi))) b=k; return b; }
+static bool hopWish(const WifiHop& h){ return h.wish>=0&&!(h.tried>>h.wish&1)&&!h.at[h.wish].ch&&(h.hidden||!h.gone); }   // niet gezien, maar misschien is het er toch
+bool wifiMore(WifiHop& h){ if(h.count<2) return false; if(!h.scanned) hopScan(h); return hopBest(h)>=0||hopWish(h); }
+bool wifiNext(WifiHop& h,uint32_t ms,char* name){
+  if(!h.count) return false; Fast& f=fasts[h.slot];
+  if(!h.begun){ h.begun=true; if(!f.ch){ if(h.slot) f=fasts[HOP_WEB]; else if(!h.dead) f=fasts[HOP_NET]; }
+    int q=-1; if(f.ch) for(int k=0;k<h.count;k++) if(!strcmp(h.list[k].ssid,f.ssid)&&(h.wish>=0?k==h.wish:h.quick||(!h.hot[k]&&!hopLate(h,k))||h.count==1)) q=k;   // een hotspot niet: eerst kijken of er iets beters is
+    if(h.quick&&q<0) return false; bleStop(); promiscOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region();
+    if(q>=0){ if(syncStep) syncStep(SYNC_CONN,0); const char* w=f.key[0]?f.key:h.list[q].pass; join(f.ssid,w,f.ch,f.bssid);
+      if(waitFast(ms)){ if(name) strlcpy(name,f.ssid,33); fastSave(f,h.list[q]); h.tried|=1<<q; h.cur=q; h.any=true; return true; } h.gone=q==h.wish; }
+    if(h.quick||wifiStop) return false; if(f.ch){ f.ch=0; f.key[0]=0; WiFi.mode(WIFI_OFF); WiFi.mode(WIFI_STA); region(); } }   // anders blijft de vorige poging het zoeken storen
+  else if(h.any){ if(!h.scanned) hopScan(h); unjoin(); for(int i=0;i<25&&WiFi.status()==WL_CONNECTED;i++) delay(20); }   // eerst echt weg, anders lijkt het volgende netwerk meteen verbonden
+  const uint32_t t0=millis(); enum { TOTAL=25000 }; if(!h.scanned) hopScan(h);   // langer dan dit zoekt hij niet door
+  auto attempt=[&](int k){ h.tried|=1<<k; auto& a=h.at[k]; if(a.ch&&strcmp(a.ssid,h.list[k].ssid)) strlcpy(h.list[k].ssid,a.ssid,33);   // zoals het netwerk zichzelf schrijft
+    join(h.list[k].ssid,h.list[k].pass,a.ch,a.mac); if(!waitConn(ms)){ unjoin(); return false; }
+    if(name) strlcpy(name,h.list[k].ssid,33); fastSave(f,h.list[k]); h.cur=k; const int q=knownAt(h.list[k].ssid); if(q>=0&&strcmp(known[q].ssid,h.list[k].ssid)){ strlcpy(known[q].ssid,h.list[k].ssid,33); knownSave(); } return h.any=true; };
+  while(!wifiStop&&millis()-t0<TOTAL){ const int b=hopBest(h); if(b<0) break; if(attempt(b)) return true; }
+  // Niet gezien: misschien verborgen, of net gemist. Zonder verborgen netwerk in de buurt is een poging met het nieuwste genoeg. Is er al een ander netwerk geprobeerd, dan alleen nog het gewenste.
+  if(hopWish(h)&&!wifiStop&&millis()-t0<TOTAL){ if(attempt(h.wish)) return true; if(!h.hidden) return false; }
+  for(int k=0;k<h.count&&!h.any&&!wifiStop&&millis()-t0<TOTAL;k++) if(!h.at[k].ch&&!(h.tried>>k&1)&&(!h.hot[k]||h.count==1)){ if(attempt(k)) return true; if(!h.hidden) break; }
+  return false;
 }
-bool timeSync(uint32_t ms){ if(esp_sntp_enabled()) esp_sntp_stop(); sntp_set_sync_status(SNTP_SYNC_STATUS_RESET); configTzTime(gTz,"pool.ntp.org","time.cloudflare.com"); uint32_t t=millis(); while(millis()-t<ms){ if(sntp_get_sync_status()==SNTP_SYNC_STATUS_COMPLETED){ esp_sntp_stop(); return true; } if(syncStep) syncStep(SYNC_TIME,(millis()-t)/(float)ms); delay(50); } esp_sntp_stop(); return false; }
+bool wifiConnectKnown(uint32_t ms,char* name){ WifiHop h; wifiHop(h,"",HOP_WEB,false); const bool ok=wifiNext(h,ms,name); memset(&h,0,sizeof h); return ok; }
+bool wifiOnline(bool (*work)()){
+  static WifiHop h; wifiHop(h,"",HOP_NET,false); uint8_t bad=0; bool ok=false; const uint32_t t0=millis();
+  while(!wifiStop&&(!bad||millis()-t0<30000)&&wifiNext(h,9000,nullptr)){ if(work()){ ok=true; break; } bad|=1<<h.cur; }   // na een halve minuut begint hij niet meer aan een volgend netwerk
+  if(ok){ deadDel(h.list[h.cur].ssid); for(int k=0;k<h.count;k++) if(bad>>k&1) deadAdd(h.list[k].ssid); }   // werkte er geen een, dan ligt het vast niet aan het netwerk
+  else if(bad&&!wifiStop) fasts[HOP_NET].ch=0;
+  memset(&h,0,sizeof h); return ok; }
+static void clockAsk(){ if(esp_sntp_enabled()) esp_sntp_stop(); sntp_set_sync_status(SNTP_SYNC_STATUS_RESET); configTzTime(gTz,"pool.ntp.org","time.cloudflare.com"); }
+static bool clockGot(){ if(sntp_get_sync_status()!=SNTP_SYNC_STATUS_COMPLETED) return false; esp_sntp_stop(); return true; }
+bool timeSync(uint32_t ms,const std::atomic<bool>* stop){ clockAsk(); uint32_t t=millis(); while(millis()-t<ms&&!(stop&&*stop)){ if(clockGot()) return true; if(syncStep) syncStep(SYNC_TIME,(millis()-t)/(float)ms); delay(50); } esp_sntp_stop(); return false; }
+
+static bool clocked;                                       // na het koppelen: de tijdserver heeft geantwoord
+bool pairLate(){ if(clocked||!clockGot()) return false; return clocked=true; }
 
 // ---- Koppelen ------------------------------------------------------------
 // WebServer helpt één browser tegelijk en wacht tot 5 s op een verbinding die niets stuurt. Browsers openen die op voorraad, en dan bleef opslaan hangen. Staat er iemand te wachten, dan gaat zo'n stille verbinding er na 0,4 s uit.
 struct Web:WebServer{ using WebServer::WebServer; void handleClient() override { if(_currentStatus==HC_WAIT_READ&&!_currentClient.available()&&millis()-_statusChange>400&&_server.hasClient()) _statusChange=millis()-HTTP_MAX_DATA_WAIT-1; WebServer::handleClient(); } };
-static WebServer* web; static DNSServer* dns; static String netJson; static uint32_t pairT0,connT0; static int pairSt; static char wantS[33],wantP[65]; static bool cfgNew; static PairCfg pc;
+static WebServer* web; static AsyncUDP dns; static String netJson; static uint32_t pairT0,connT0; static uint8_t pairSt; static char wantS[33],wantP[65],wantDrop[33]; static bool wantHot,cfgNew; static PairCfg pc;
 // Alle instellingen. De pagina tekent wat /set.json opsomt, dus een nieuwe instelling hoeft alleen in FLD te staan.
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
 static constexpr uint8_t FLD_FACE=255,FLD_WX=254;       // de wijzerplaat en Weer bijwerken staan niet in het instellingenmenu van StickDesk
@@ -187,7 +239,8 @@ static void common(){                                      // taal, klok, tijdzo
   String z=web->arg("z"); bool ok=z.length()>3&&z.length()<sizeof pc.tz; for(size_t i=0;ok&&i<z.length();i++) if(!isalnum(z[i])&&!strchr("<>+-,./:",z[i])) ok=false; if(ok) strlcpy(pc.tz,z.c_str(),sizeof pc.tz);
   long la; if(!ownLang&&num("la",0,LANG_COUNT-1,la)) pc.lang=la; if(web->hasArg("h")&&!ownClock) pc.h12=web->arg("h")=="1"; if(web->hasArg("rg")) pc.region=web->arg("rg")=="2"?2:1;
   if(pc.locSet!=LOC_OWN&&web->hasArg("lat")&&web->hasArg("lon")){ float a=web->arg("lat").toFloat(),o=web->arg("lon").toFloat(); if(fabsf(a)<=90&&fabsf(o)<=180){ pc.lat=a; pc.lon=o; pc.locSet=LOC_GUESS; pc.place[0]=0; } } cfgNew=true; }
-static bool home=false; static uint32_t lostT;             // home: de pagina loopt via het eigen wifi-netwerk
+static bool home=false; static uint32_t lostT,homeMax;     // home: de pagina loopt via het eigen wifi-netwerk; homeMax: zo lang blijft hij aan zonder gebruik
+static void used(){ pairT0=millis(); homeMax=300000; }
 static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 // Wijzerplaten met vakken: per vak de soort, de plek liggend en staand, en het standaardstukje; per stukje de naam in welke soorten het past, de groep en of het weer ervoor nodig is.
@@ -198,9 +251,9 @@ static void jslots(String& o){ char b[64]; o+=",\"pn\":["; for(int p=0;p<P_COUNT
   o+="],\"zo\":["; for(int f=0;f<FACE_COUNT;f++){ o+=f?",[":"["; for(int i=0;i<SLOTS;i++){ const Slot& s=SLOT[f][i]; const Zone &l=s.land,&t=s.tall; if(!l.w&&!t.w) break; sprintf(b,"%s[%d,%d,%d,%d,%d,%d,%d,%d,%d,%d]",i?",":"",s.kind,s.def,l.x,l.y,l.w,l.h,t.x,t.y,t.w,t.h); o+=b; } o+=']'; } o+=']'; }
 static bool slots(const char* key,int f,PairCfg& c){       // s5=6,1,12,11,2,0: precies zes stukjes, en elk past in zijn vak
   const String s=web->arg(key); const char* p=s.c_str(); if(s.length()>3*SLOTS) return false; for(int i=0;i<SLOTS;i++){ if(!isdigit((uint8_t)*p)) return false; int v=0; while(isdigit((uint8_t)*p)) if((v=v*10+*p++-'0')>99) return false; if(v>=P_COUNT||!pieceFits(v,SLOT[f][i].kind)) return false; c.slot[f][i]=v; if(*p++!=(i<SLOTS-1?',':0)) return false; } return true; }
-static void sendFace(){ long f; size_t n=0; const uint8_t* b=num("f",0,FACE_COUNT-1,f)&&facePic?facePic(f,n):nullptr; pairT0=millis(); if(!b){ web->send(404,"text/plain","error"); return; } web->sendHeader("Cache-Control","no-store"); web->send_P(200,"image/bmp",(const char*)b,n); }
+static void sendFace(){ long f; size_t n=0; const uint8_t* b=num("f",0,FACE_COUNT-1,f)&&facePic?facePic(f,n):nullptr; used(); if(!b){ web->send(404,"text/plain","error"); return; } web->sendHeader("Cache-Control","no-store"); web->send_P(200,"image/bmp",(const char*)b,n); }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(8192); o="{\"v\":\"" DESK_VERSION; o+=DESK_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"own\":"; o+=pc.locSet==LOC_OWN?1:0; o+=",\"place\":"; jstr(o,pc.place); o+=",\"rows\":["; bool first=true;
+  used(); String o; o.reserve(8192); o="{\"v\":\"" DESK_VERSION; o+=DESK_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; o+=",\"wifi\":["; for(int i=0;i<knownCount;i++){ if(i) o+=','; jstr(o,known[i].ssid); } o+=']'; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"own\":"; o+=pc.locSet==LOC_OWN?1:0; o+=",\"place\":"; jstr(o,pc.place); o+=",\"rows\":["; bool first=true;
   for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,fldName(f)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
   char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,(unsigned)pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+=']'; jslots(o); o+='}';
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
@@ -219,38 +272,79 @@ static void saveSettings(){                                // alleen de meegestu
   for(int f=0;f<FACE_COUNT;f++){ char k[5]; sprintf(k,"s%d",f); if(web->hasArg(k)){ got++; ok=slots(k,f,c)&&ok; } }
   if(web->hasArg("lat")||web->hasArg("lon")){ got++; if(deg("lat",90,c.lat)&&deg("lon",180,c.lon)) c.locSet=LOC_OWN; else ok=false;   // de naam hoort bij deze coördinaten; zonder naam vervalt de vorige
     String n=web->arg("place"); if(n.length()>=sizeof c.place) ok=false; for(char q:n) if((uint8_t)q<0x20) ok=false; strlcpy(c.place,n.c_str(),sizeof c.place); }
-  if(!ok||!got){ web->send(400,"text/plain","error"); return; } if(web->hasArg("lang")) ownLang=true; if(web->hasArg("h12")) ownClock=true; pc=c; cfgNew=true; pairT0=millis(); web->send(200,"text/plain","ok"); }
+  if(!ok||!got){ web->send(400,"text/plain","error"); return; } if(web->hasArg("lang")) ownLang=true; if(web->hasArg("h12")) ownClock=true; pc=c; cfgNew=true; used(); web->send(200,"text/plain","ok"); }
 static bool allowed(){                                     // via thuiswifi: alleen onze eigen pagina, niet een andere website die op de achtergrond verzoeken stuurt
   if(!home) return true; String ip=WiFi.localIP().toString(); if(web->hostHeader()==ip&&(!web->hasHeader("Origin")||web->header("Origin")=="http://"+ip)) return true; web->send(403,"text/plain","error"); return false; }
 static void sendPage(const char* type,const uint8_t* gz,size_t n){ web->sendHeader("Cache-Control","no-store"); web->sendHeader("Content-Encoding","gzip"); web->send_P(200,type,(const char*)gz,n); }   // staat ingepakt in flash, de browser pakt uit
+// De wifi-pagina: bij het koppelen en via het eigen wifi-netwerk dezelfde. Wachtwoorden gaan er alleen in, nooit uit.
+static uint8_t pairRes,pairWhy; static bool told; static char gotIp[16];   // pairRes: hoe de laatste poging afliep, blijft staan tot de volgende; told: de pagina weet dat het gelukt is
+static void netsRead(int n){ netJson="["; int put=0; for(int i=0;i<n&&put<15;i++){ String s=WiFi.SSID(i); if(!s.length()) continue; bool dup=false; for(int k=0;k<i;k++) if(WiFi.SSID(k)==s) dup=true; if(dup) continue; if(put++) netJson+=','; netJson+="{\"s\":"; jstr(netJson,s.c_str()); netJson+=",\"r\":"+String(WiFi.RSSI(i))+",\"o\":"+(WiFi.encryptionType(i)==WIFI_AUTH_OPEN?"1":"0")+"}"; } netJson+="]"; WiFi.scanDelete(); }
+static void sendJson(const String& o){ web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
+static void sendInfo(){ if(home) used(); String th; for(int k=0;k<3;k++){ char b[8]; sprintf(b,"%06x",(unsigned)themeWeb(pc.theme,k)); th+=b; }   // de pagina krijgt de kleuren van het gekozen thema
+  const String on=home?WiFi.SSID():String(); String o="{\"nets\":"+(netJson.length()?netJson:String("[]"))+",\"th\":\""+th+"\",\"la\":"+String(pc.lang)+",\"set\":"+String(pc.locSet)+",\"home\":"+String(home?1:0)+",\"max\":"+String(MAX_KNOWN)+",\"v\":\"" DESK_VERSION "\",\"want\":"; jstr(o,!home&&pairRes==PS_FAIL?wantS:""); o+=",\"hot\":"; o+=wantHot?1:0;
+  o+=",\"saved\":["; for(int i=0;i<knownCount;i++){ o+=i?",{\"s\":":"{\"s\":"; jstr(o,known[i].ssid); o+=",\"h\":"; o+=knownHot[i]?1:0; o+=",\"on\":"; o+=on.length()&&on==known[i].ssid?1:0; o+='}'; } o+="]}"; sendJson(o); }
+static void sendScan(){                                    // ?go=1 begint opnieuw te zoeken; 202 = nog bezig
+  if(home) used(); int n=WiFi.scanComplete(); if(web->hasArg("go")&&n!=WIFI_SCAN_RUNNING&&(home||pairSt<=PS_PHONE||pairSt==PS_FAIL)){ WiFi.scanDelete(); WiFi.scanNetworks(true,false,false,150); n=WIFI_SCAN_RUNNING; }
+  if(n==WIFI_SCAN_RUNNING){ web->send(202,"text/plain",""); return; } if(n>=0) netsRead(n); sendJson(netJson.length()?netJson:String("[]")); }
+static void sendPing(){ String o="{\"st\":"+String(home?-1:(int)pairSt)+",\"res\":"+String(home?0:(int)pairRes)+",\"why\":"+String((int)pairWhy)+",\"ip\":\""+(pairSt==PS_OK?gotIp:"")+"\",\"net\":"; jstr(o,home?"":wantS); o+='}'; if(!home&&pairSt==PS_OK) told=true; sendJson(o); }   // telt niet als gebruik, anders ging de pagina nooit uit
+static void takeWifi(){
+  const String s=web->arg("s"),p=web->arg("p"),r=web->arg("r"); const bool hot=web->arg("hs")=="1"; if(!home) common();
+  if(!s.length()||s.length()>32||p.length()>64||(p.length()&&p.length()<8)){ web->send(400,"text/plain","error"); return; }
+  if((knownCount==MAX_KNOWN&&knownAt(s.c_str())<0&&(!r.length()||knownAt(r.c_str())<0))||(!home&&(pairSt==PS_TEST||pairSt==PS_OK||pairSt==PS_HOT))){ web->send(409,"text/plain","error"); return; }   // vol: de pagina moet zeggen welk netwerk weg mag
+  if(home){ used(); knownAdd(s.c_str(),p.c_str(),hot,r.c_str()); web->send(200,"text/plain","ok"); return; }   // alleen bewaren: uitproberen zou deze verbinding verbreken
+  strlcpy(wantS,s.c_str(),33); strlcpy(wantP,p.c_str(),65); strlcpy(wantDrop,r.c_str(),33); wantHot=hot; web->send(200,"text/plain","ok"); pairRes=PS_QR; pairWhy=PW_NONE; pairSt=hot?PS_HOT:PS_TEST; connT0=0; pairT0=millis(); }
 static void setRoutes(){
   web->on("/style.css",HTTP_GET,[]{ sendPage("text/css",CSS_GZ,sizeof CSS_GZ); });
   web->on("/settings",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",SETTINGS_GZ,sizeof SETTINGS_GZ); });
+  web->on("/net",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",PAIR_GZ,sizeof PAIR_GZ); });
+  web->on("/info",HTTP_GET,[]{ if(allowed()) sendInfo(); }); web->on("/scan",HTTP_GET,[]{ if(allowed()) sendScan(); }); web->on("/ping",HTTP_GET,sendPing); web->on("/wifi",HTTP_POST,[]{ if(allowed()) takeWifi(); });
+  web->on("/forget",HTTP_POST,[]{ if(!allowed()) return; used(); knownDel(web->arg("s").c_str()); web->send(200,"text/plain","ok"); });
   web->on("/set.json",HTTP_GET,[]{ if(allowed()) sendSettings(); }); web->on("/rot",HTTP_GET,[]{ if(!allowed()) return; char b[4]={(char)('0'+pc.autoRot),(char)('0'+pc.rot),0}; web->sendHeader("Cache-Control","no-store"); web->send(200,"text/plain",b); });   // de pagina vraagt dit steeds zolang Autom. draaien aan staat; telt niet als gebruik, anders ging de pagina nooit uit
   web->on("/face.bmp",HTTP_GET,[]{ if(allowed()) sendFace(); }); web->on("/set",HTTP_POST,[]{ if(allowed()) saveSettings(); }); }
 void homeStop(){ if(!home) return; home=false; web->stop(); delete web; web=nullptr; radioOff(); }
-bool homeStart(char* ip){
-  homeStop(); if(!wifiConnectKnown(9000,nullptr)){ radioOff(); return false; } home=true; cfgNew=false; pairT0=lostT=millis(); strlcpy(ip,WiFi.localIP().toString().c_str(),16);
-  web=new Web(80); static const char* hdr[]={"Origin"}; web->collectHeaders(hdr,1); setRoutes(); web->onNotFound([]{ web->sendHeader("Location","/settings"); web->send(302,"text/plain",""); }); web->begin(); return true; }
+static void homeServe(uint32_t max){
+  home=true; cfgNew=false; netJson=""; homeMax=max; pairT0=lostT=millis();
+  web=new Web(80); static const char* hdr[]={"Origin"}; web->collectHeaders(hdr,1); setRoutes(); web->onNotFound([]{ web->sendHeader("Location","/settings"); web->send(302,"text/plain",""); }); web->begin(); }
+bool homeStart(char* ip){ homeStop(); if(!wifiConnectKnown(9000,nullptr)){ radioOff(); return false; } strlcpy(ip,WiFi.localIP().toString().c_str(),16); homeServe(300000); return true; }
+bool homeLost(){ return home&&millis()-lostT>=15000; }
 bool homeTick(char* ip,PairCfg& c,bool& ch){
   if(!home) return false; pc=c; web->handleClient(); if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis();
-  if(WiFi.status()==WL_CONNECTED){ lostT=t; strlcpy(ip,WiFi.localIP().toString().c_str(),16); } return t-lostT<15000&&t-pairT0<300000; }
+  if(WiFi.status()==WL_CONNECTED){ lostT=t; strlcpy(ip,WiFi.localIP().toString().c_str(),16); } return t-lostT<15000&&t-pairT0<homeMax; }
+// Het eigen netwerk van StickDesk, met de pagina erop. Gaat uit zolang StickDesk op een hotspot wacht: de telefoon kan niet tegelijk hier verbonden zijn en zelf een netwerk maken.
+static bool pairing=false; static uint32_t hotT0;
+// Het adres hoort bij het blok dat voor voorbeelden is gereserveerd (RFC 5737), dus het is van niemand. Met een privé-adres zoals 192.168.4.1 zegt een nieuwe Android "geen internet" en opent hij de pagina niet.
+static const uint8_t AP_IP[4]={192,0,2,1};
+static void apUp(const Ui& u){
+  const IPAddress ip(AP_IP); WiFi.mode(WIFI_AP_STA); WiFi.softAPConfig(ip,ip,IPAddress(255,255,255,0),IPAddress((uint32_t)0),ip); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100);
+  dns.onPacket([](AsyncUDPPacket& p){ uint8_t o[APDNS_MAX]; const size_t n=apDns(p.data(),p.length(),AP_IP,o); if(n) p.write(o,n); }); dns.listen(53); web=new Web(80);
+  web->on("/",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",PAIR_GZ,sizeof PAIR_GZ); }); setRoutes();
+  web->onNotFound([]{ web->sendHeader("Location","http://" AP_ADDR "/"); web->send(302,"text/plain",""); }); web->begin(); }
+static void apDown(){ if(!web) return; web->stop(); delete web; web=nullptr; dns.close(); WiFi.softAPdisconnect(true); }
 void pairStart(Ui& u,const PairCfg& c){
-  pc=c; cfgNew=false; ownLang=ownClock=false; radioOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); int n=WiFi.scanNetworks(false,false,false,200); netJson="["; int put=0; for(int i=0;i<n&&put<15;i++){ String s=WiFi.SSID(i); if(!s.length()) continue; bool dup=false; for(int k=0;k<i;k++) if(WiFi.SSID(k)==s) dup=true; if(dup) continue; if(put++) netJson+=','; netJson+="{\"s\":"; jstr(netJson,s.c_str()); netJson+=",\"r\":"+String(WiFi.RSSI(i))+",\"o\":"+(WiFi.encryptionType(i)==WIFI_AUTH_OPEN?"1":"0")+"}"; } netJson+="]"; WiFi.scanDelete();
+  pc=c; cfgNew=false; ownLang=ownClock=false; radioOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); netsRead(WiFi.scanNetworks(false,false,false,200));
   uint8_t mac[6]; esp_read_mac(mac,ESP_MAC_WIFI_STA); sprintf(u.apSsid,"StickDesk-%02X%02X",mac[4],mac[5]); static const char A[]="abcdefghjkmnpqrstuvwxyz23456789"; for(int i=0;i<10;i++) u.apPass[i]=A[esp_random()%31]; u.apPass[10]=0; sprintf(u.qr,"WIFI:T:WPA;S:%s;P:%s;;",u.apSsid,u.apPass);
-  WiFi.mode(WIFI_AP_STA); WiFi.softAP(u.apSsid,u.apPass,1,0,2); delay(100); dns=new DNSServer; dns->start(53,"*",WiFi.softAPIP()); web=new Web(80);
-  web->on("/",HTTP_GET,[]{ sendPage("text/html; charset=utf-8",PAIR_GZ,sizeof PAIR_GZ); });
-  web->on("/info",HTTP_GET,[]{ String th; for(int k=0;k<3;k++){ char b[8]; sprintf(b,"%06x",(unsigned)themeWeb(pc.theme,k)); th+=b; }   // de pagina krijgt de kleuren van het gekozen thema
-    web->send(200,"application/json","{\"nets\":"+netJson+",\"th\":\""+th+"\",\"la\":"+String(pc.lang)+",\"set\":"+String(pc.locSet)+",\"v\":\"" DESK_VERSION "\"}"); });
-  web->on("/status",HTTP_GET,[]{ web->send(200,"text/plain",String(pairSt)); });
-  web->on("/wifi",HTTP_POST,[]{ common(); String s=web->arg("s"),p=web->arg("p"); if(!s.length()||s.length()>32||p.length()>64||(p.length()&&p.length()<8)){ pairSt=4; web->send(400,"text/plain","error"); return; } strlcpy(wantS,s.c_str(),33); strlcpy(wantP,p.c_str(),65); web->send(200,"text/plain","ok"); pairSt=2; connT0=0; });
-  setRoutes();
-  web->onNotFound([]{ web->sendHeader("Location","http://192.168.4.1/"); web->send(302,"text/plain",""); }); web->begin(); pairT0=millis(); pairSt=0; u.pairState=0; u.pairLeft=300; u.pairNet[0]=0;
+  apUp(u); pairing=true; pairT0=millis(); pairSt=pairRes=PS_QR; pairWhy=PW_NONE; wantHot=false; wantS[0]=0; u.pairState=PS_QR; u.pairLeft=300; u.pairNet[0]=0; u.pairClock=u.linkNoNet=false;
 }
+static void pairOk(Ui& u){
+  knownAdd(wantS,wantP,wantHot,wantDrop); memset(wantP,0,65); strlcpy(gotIp,WiFi.localIP().toString().c_str(),16); strcpy(u.linkNet,wantS); strcpy(u.linkIp,gotIp); sprintf(u.linkUrl,"http://%s/settings",gotIp);
+  pairSt=pairRes=PS_OK; told=clocked=false; connT0=millis(); clockAsk(); }
+static void pairFail(Ui& u,uint8_t why){ unjoin(); WiFi.scanDelete(); memset(wantP,0,65); pairSt=pairRes=PS_FAIL; pairWhy=why; if(!web) apUp(u); connT0=pairT0=millis(); }   // met hetzelfde wachtwoord terug, dus de telefoon vindt hem weer
+static void hotLook(Ui& u,uint32_t t){                     // zoekt steeds opnieuw tot de hotspot er is
+  static uint32_t scanT; if(web){ if(!connT0) connT0=t; if(t-connT0<2500) return; apDown(); WiFi.scanDelete(); hotT0=t; scanT=0; }   // eerst de pagina laten weten dat het gelukt is
+  const int n=WiFi.scanComplete(); if(n==WIFI_SCAN_RUNNING) return;
+  if(n>=0){ int b=-1; for(int i=0;i<n;i++) if(sameNet(WiFi.SSID(i).c_str(),wantS)&&(b<0||WiFi.RSSI(i)>WiFi.RSSI(b))) b=i; if(b>=0){ const int ch=WiFi.channel(b); uint8_t mac[6]; memcpy(mac,WiFi.BSSID(b),6); strlcpy(wantS,WiFi.SSID(b).c_str(),33); WiFi.scanDelete(); join(wantS,wantP,ch,mac); pairSt=PS_TEST; connT0=t; return; } WiFi.scanDelete(); }
+  if(t-hotT0>180000){ pairFail(u,PW_GONE); return; } if(!scanT||t-scanT>4000){ scanT=t; WiFi.scanNetworks(true,true,false,150); } }
 bool pairTick(Ui& u,PairCfg& c,bool& ch){
-  if(!web) return false; pc.rot=c.rot; dns->processNextRequest(); web->handleClient(); if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis();
-  if(pairSt<=1) pairSt=WiFi.softAPgetStationNum()?1:0;
-  if(pairSt==2){ strcpy(u.pairNet,wantS); if(!connT0){ connT0=t; WiFi.disconnect(); WiFi.begin(wantS,wantP[0]?wantP:nullptr); } else if(WiFi.status()==WL_CONNECTED){ knownAdd(wantS,wantP); memset(wantP,0,65); timeSync(6000); pairSt=3; connT0=millis(); } else if(t-connT0>15000){ WiFi.disconnect(); pairSt=4; memset(wantP,0,65); connT0=t; } }
-  u.pairState=pairSt; if(pairSt==3&&t-connT0>8000) return false; u.pairLeft=t-pairT0<300000?(300000-(t-pairT0))/1000:0; return u.pairLeft>0||pairSt==2||pairSt==3;
+  if(!pairing) return false; pc.rot=c.rot; if(web){ web->handleClient(); } if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis(); static uint32_t emptyT; const bool phone=web&&WiFi.softAPgetStationNum(); if(phone) emptyT=t;
+  if(pairSt<=PS_PHONE) pairSt=phone?PS_PHONE:PS_QR; else if(pairSt==PS_FAIL&&t-connT0>10000&&t-emptyT>5000) pairSt=PS_QR;   // niemand meer verbonden: de code weer laten zien
+  if(pairSt==PS_HOT) hotLook(u,t);
+  else if(pairSt==PS_TEST){ if(!connT0){ if(t-pairT0>500){ connT0=t; esp_wifi_scan_stop(); unjoin(); WiFi.scanDelete(); join(wantS,wantP); } }   // de halve seconde is voor het antwoord aan de pagina: verbinden kan de telefoon eraf gooien
+    else if(WiFi.status()==WL_CONNECTED) pairOk(u); else if(joinBad()||t-connT0>15000){ const uint8_t why=badPass?PW_PASS:notSeen?PW_GONE:PW_NONE; if(!web&&why!=PW_PASS&&t-hotT0<180000){ unjoin(); pairSt=PS_HOT; } else pairFail(u,why); } }
+  else if(pairSt==PS_OK&&!clocked&&clockGot()) clocked=u.pairClock=true;
+  t=millis();                                              // pairOk() en pairFail() zetten connT0 later dan de t van hierboven; het verschil werd dan enorm en het koppelen stopte meteen
+  u.pairState=pairSt; u.pairWhy=pairWhy; u.pairHot=wantHot; strcpy(u.pairNet,wantS);
+  if(pairSt==PS_OK){ const uint32_t d=t-connT0; u.linkNoNet=!clocked&&d>8000; return !(d>12000||(d>2500&&(clocked||d>8000)&&(told||!phone))); }   // even blijven, zodat de pagina het nieuwe adres krijgt
+  const uint32_t from=pairSt==PS_HOT&&!web?hotT0:pairT0,all=pairSt==PS_HOT&&!web?180000:300000; u.pairLeft=t-from<all?(all-(t-from))/1000:0; return u.pairLeft>0||pairSt==PS_TEST||pairSt==PS_HOT;
 }
-void pairStop(){ if(web){ web->stop(); delete web; web=nullptr; dns->stop(); delete dns; dns=nullptr; } netJson=""; WiFi.softAPdisconnect(true); radioOff(); }
+void pairHome(){ if(!pairing||pairSt!=PS_OK) return; apDown(); pairing=false; homeServe(30000); }
+void pairStop(){ if(home) return; pairing=false; memset(wantP,0,65); apDown(); netJson=""; radioOff(); }
