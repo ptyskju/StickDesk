@@ -45,7 +45,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 | **Battery** | The charge, and an estimate of what the screen, radio and sleep use |
 | **Upright or sideways** | Every face and app has its own layout for both. See [Upright on your desk](#upright-on-your-desk) |
 | **Raise to wake** | Three levels, and off at night if you like |
-| **Shortcut** | Hold KEY2 to open an app of your choice from any screen (button set `launcher`: press KEY2 twice) |
+| **Shortcut** | Hold KEY2 to open an app of your choice from any screen (button set `classic`) |
 
 ![Moving backgrounds, sideways](docs/img/motion.gif)
 
@@ -141,7 +141,7 @@ KEY1 is the big front button. Hold the StickS3 upright with KEY1 below the scree
 
 There are two button sets. Choose one on StickDesk under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In `classic`, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut. In `launcher` it goes back one screen.
 
-**Shortcut:** **hold KEY2** (`launcher`: press **KEY2** twice) can open an app of your choice from any screen. Do it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
+**Shortcut** (`classic` only)**:** **hold KEY2** can open an app of your choice from any screen. Do it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut. In `launcher`, holding KEY2 goes back, so the shortcut is greyed out there; your choice is kept for `classic`.
 
 **Dots** show that you can step through something: every press moves the active dot one place. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `launcher` also in the Wi-Fi details, where KEY1 and KEY2 go to the next and previous network.
 
@@ -180,7 +180,6 @@ The same buttons as [Launcher](https://github.com/bmorcelli/Launcher) by bmorcel
 - **Press KEY1:** next. **Press KEY2:** previous.
 - **Hold KEY1:** select, switch, start or stop. On the clock it opens the menu.
 - **Hold KEY2:** back one screen.
-- **Press KEY2 twice:** your shortcut, if you chose one. Two quick presses always count as the shortcut, so leave a short pause between presses to go back several items.
 - **Nothing to step through?** Then pressing KEY1 does the same as holding it, and KEY2 is for extras.
 
 | Where | KEY1 / KEY2 | Hold KEY1 |
@@ -262,7 +261,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - StickDesk updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
 - With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app (`launcher`: **hold KEY1**) always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross. On the other weather screens they appear at the bottom.
 - Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, StickDesk tries less and less often, down to every 2 hours, until you open the app.
-- Turn the app off in the menu and the updates stop too, unless it is your shortcut.
+- Turn the app off in the menu and the updates stop too, unless it is your shortcut in `classic`.
 - Choose °C or °F under **Settings, Temperature**, and km/h, m/s or mph under **Settings, Wind speed**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
 - The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
 

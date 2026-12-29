@@ -71,7 +71,7 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 ## Knoppen
 KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Kies een knoppenset bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In `classic`, de standaard, gaat **lang KEY2** vanuit elk ander scherm naar de klok, tenzij je een sneltoets kiest. In `launcher` gaat het één scherm terug.
 
-**Sneltoets:** **lang KEY2** (`launcher`: twee keer **KEY2**) kan vanaf elk scherm een app naar keuze openen. Doe het in die app nog eens om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
+**Sneltoets** (alleen `classic`)**:** **lang KEY2** kan vanaf elk scherm een app naar keuze openen. Doe het in die app nog eens om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook. In `launcher` ga je met lang KEY2 terug, dus daar is de sneltoets grijs; je keuze blijft bewaard voor `classic`.
 
 **Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk verplaatst de actieve stip één plek. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `launcher` ook bij de wifi-details, waar KEY1 en KEY2 naar het volgende en vorige netwerk gaan.
 
@@ -105,7 +105,6 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **KEY1** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie, **KEY2** naar de vorige.
 - **Lang KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu.
 - **Lang KEY2** gaat één scherm terug.
-- **Twee keer KEY2** opent je sneltoets, als je er een koos. Twee keer snel drukken is dan altijd de sneltoets. Laat dus even tijd tussen het drukken als je meerdere keuzes terug wilt.
 - Valt er niets te bladeren, dan doet kort KEY1 hetzelfde als lang, en is KEY2 voor extra's. Memo: afspelen. Stopwatch: ronde of wissen. Trackers: tag negeren.
 - Timer en Pomodoro: een andere tijd kiezen kan alleen als hij stilstaat.
 - **Aan/uit-knop:** een druk doet niets (hij stopt wel de wekker). Houd hem 3 seconden vast en laat los om StickDesk uit te zetten.
@@ -147,7 +146,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
 - Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app (`launcher`: **lang KEY1**) werkt het weer altijd meteen bij: het weer blijft in beeld en de hond toont puntjes zolang het bezig is, daarna een vinkje of een kruisje. Op de andere weerschermen staan die onderaan.
 - Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert StickDesk het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
-- Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
+- Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het in `classic` je sneltoets is.
 - °C of °F kies je bij **Instellingen, Temperatuur**, en km/u, m/s of mph bij **Instellingen, Windsnelheid**. Het weer beweegt ook op de accu als **Beweging** alleen aan de lader mag. Het stopt onder 20% accu, of met Beweging uit.
 - Het weer komt van [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk stuurt je plaats, afgerond op ongeveer 1 km, en verder niets over jou. Net als elke website ziet het ook je IP-adres.
 

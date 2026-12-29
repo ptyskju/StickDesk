@@ -71,7 +71,7 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 ## Przyciski
 KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W `classic`, czyli układzie domyślnym, **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara, chyba że wybierzesz skrót. W `launcher` cofa o jeden ekran.
 
-**Skrót:** **przytrzymanie KEY2** (`launcher`: dwa naciśnięcia **KEY2**) może otwierać z dowolnego ekranu wybraną aplikację. Zrób to ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; StickDesk pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu.
+**Skrót** (tylko `classic`)**:** **przytrzymanie KEY2** może otwierać z dowolnego ekranu wybraną aplikację. Zrób to ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; StickDesk pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu. W `launcher` przytrzymanie KEY2 cofa, więc skrót jest tam wyszarzony; Twój wybór zostaje zapamiętany dla `classic`.
 
 **Kropki** pokazują, że możesz przechodzić dalej: każde naciśnięcie przesuwa aktywną kropkę o jedno miejsce. Do pięciu pozycji każda ma swoją kropkę. Gdy jest ich więcej, aktywna kropka wraca na środek, a rząd przesuwa się razem z nią, więc możesz krążyć bez końca. Zobaczysz je w menu, Ustawieniach, Pogodzie, Nauce i na listach. W `launcher` także w szczegółach Wi-Fi, gdzie KEY1 i KEY2 przechodzą do następnej i poprzedniej sieci.
 
@@ -105,7 +105,6 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **KEY1** przechodzi do następnej tarczy, pozycji menu, ustawienia lub opcji, a **KEY2** do poprzedniej.
 - **Przytrzymanie KEY1** wybiera, przełącza, uruchamia i zatrzymuje, a na zegarze otwiera menu.
 - **Przytrzymanie KEY2** cofa o jeden ekran.
-- **Dwa naciśnięcia KEY2** uruchamiają skrót, jeśli go wybierzesz. Dwa szybkie naciśnięcia to wtedy zawsze skrót, więc cofając się o kilka pozycji, rób krótkie przerwy.
 - Gdy nie ma czego przewijać, krótkie naciśnięcie KEY1 działa tak samo jak przytrzymanie, a KEY2 służy do dodatków. Memo: odtwarzanie. Stoper: okrążenie lub zerowanie. Trackery: ignorowanie trackera.
 - Minutnik i Pomodoro: inny czas wybierzesz tylko wtedy, gdy odliczanie stoi.
 - **Przycisk zasilania:** krótkie naciśnięcie nic nie robi (wyłącza tylko dzwoniący budzik). Przytrzymaj go 3 sekundy i puść, aby wyłączyć StickDesk.
@@ -147,7 +146,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - StickDesk odświeża pogodę co 30 minut, także gdy śpi. Na stronie ustawień w części **Aplikacje** możesz wybrać co 15 minut, co godzinę, co 3 godziny albo tylko po otwarciu. Częstsze odświeżanie zużywa więcej baterii.
 - Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji (`launcher`: **przytrzymaj KEY1**) zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk. Na pozostałych ekranach pogody pojawiają się one na dole.
 - Bez Wi-Fi StickDesk korzysta z ostatniej prognozy, najwyżej przez około dobę. Godzina obok opisu, np. „Deszcz · 14:05”, oznacza, że od tego czasu nie było aktualizacji. Jeśli nie ma w pobliżu Twojego Wi-Fi, StickDesk próbuje coraz rzadziej, w końcu co 2 godziny, dopóki nie otworzysz aplikacji.
-- Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem.
+- Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem w `classic`.
 - °C lub °F wybierasz w **Ustawienia, Temperatura**, a km/h, m/s lub mph w **Ustawienia, Wiatr**. Pogoda jest animowana także na baterii, gdy **Animacja** jest ograniczona do ładowania. Zatrzymuje się poniżej 20% baterii lub po wyłączeniu animacji.
 - Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk wysyła tam Twoje położenie, zaokrąglone do około 1 km, i nic więcej o Tobie. Jak każda strona, serwis widzi też Twój adres IP.
 

@@ -5,7 +5,7 @@ Up to 1.4.0 this project was called StickWatch Ptyskju version.
 ## Unreleased
 - **New button set `launcher`**, with the same buttons as [Launcher](https://github.com/bmorcelli/Launcher): press KEY1 for next and KEY2 for previous, hold KEY1 to select and KEY2 to go back one screen. It replaces `desk`; if you used that, you have `launcher` after updating. `classic` stays the default and works as before.
 - The power button no longer goes back. In `launcher` a press does nothing, except stopping the alarm; holding it still turns StickDesk off.
-- In `launcher` you open the shortcut by pressing KEY2 twice, from any screen. A single press works right away where KEY2 only steps back; elsewhere it waits 0.15 seconds for a second one.
+- The shortcut works only in `classic`. In `launcher` it is greyed out, on StickDesk and on the settings page; your choice is kept.
 - Going to the previous item plays the animations in reverse.
 - Install page and test page: **Download .bin** saves the firmware as a file.
 
