@@ -112,14 +112,16 @@ The install page can be added to your home screen (Chrome: menu, **Add to home s
 ## First start
 
 1. StickDesk shows a QR code. Scan it with your phone to join StickDesk's own Wi-Fi.
-2. Pick your network on the page that opens and enter the password.
-3. StickDesk sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone.
+2. Pick your network on the page that opens and enter the password. The page can lose its connection while StickDesk joins; look at StickDesk for the result.
+3. StickDesk sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone. Its screen shows the network, the IP address and a QR code that opens the settings page. The code stays for 30 seconds; press any button to close it sooner.
+
+No Wi-Fi around, only your phone? See [Phone hotspot](#phone-hotspot).
 
 ## Settings in your browser
 
 ![The settings page: colour themes, clock faces and apps, each with a preview](docs/img/settings-page.webp)
 
-On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
+On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.0.2.1/settings`).
 
 - Everything from the Settings menu is there, plus the clock face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the three Pomodoro presets. Changes are saved and applied right away.
 - **Look:** the page and all previews take the colours of the theme you choose.
@@ -130,10 +132,29 @@ On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by StickDesk. Without internet, as is common on StickDesk's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while StickDesk shows the pairing screen. It closes 5 minutes after your last change.
 
+### Wi-Fi networks
+
+StickDesk remembers up to 5 networks. You see them under **Settings, Saved Wi-Fi** on StickDesk and on the **Wi-Fi** tab of the page in your browser, and Wi-Fi scan marks them as *saved*. You can forget a network in both places. When all 5 slots are full, the page asks which network to replace.
+
+- StickDesk connects to the last access point it used. If that is gone, it tries every saved network it can find, the strongest first, and hotspots last. If Wi-Fi drops while the settings page is on, it looks for another saved network and shows the new address.
+- **No internet behind it?** For time and weather, StickDesk then tries the next saved network, and leaves the dead one until last for a day. For the settings page and Chromecast it doesn't matter. Right after pairing, the screen says *no internet* if the time server doesn't answer; the network is still saved. StickDesk can't sign in to Wi-Fi with a login page, as in a hotel.
+- Over your own Wi-Fi you can add a network too, for example your phone's hotspot or the Wi-Fi at work. It is saved without being tested, because testing would break the connection you are using.
+- When StickDesk stops listening, the page says so and hides its fields.
+
+### Phone hotspot
+
+With one phone, it can't be on StickDesk's Wi-Fi and share its own hotspot at the same time. So:
+
+1. Leave the hotspot off. Open **Settings, Pair Wi-Fi** on StickDesk and scan the QR code.
+2. Enter the name and password of your hotspot, tick **This is a phone's hotspot** and tap **Connect**.
+3. When StickDesk asks for it, turn on the hotspot and keep that screen open. StickDesk searches for 3 minutes. If it doesn't work, turn the hotspot off and join StickDesk's Wi-Fi again: the page says what went wrong.
+
+The hotspot has to use 2.4 GHz. On iPhone 12 and newer, turn on **Maximize Compatibility** under Personal Hotspot.
+
 **Over your own Wi-Fi:** once StickDesk is paired, open **Settings, Web** and press KEY1 (`launcher`: hold KEY1). The tile shows StickDesk's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Do the same again to turn it off.
 
-- It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. StickDesk stays awake while it is on, which costs battery.
-- There is no password: while it is on, anyone on your Wi-Fi can change StickDesk's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
+- It turns itself off 5 minutes after you last opened the page or changed something (right after pairing: after 30 seconds if you don't open it), and when you open a function that needs the radio, such as Wi-Fi scan. StickDesk stays awake while it is on, which costs battery.
+- There is no password: while it is on, anyone on your Wi-Fi can change StickDesk's settings, see the names of your saved networks, and add or forget networks. Saved passwords are never shown. A password you add this way travels over your Wi-Fi without extra encryption.
 
 ## Buttons
 
@@ -159,7 +180,7 @@ The default. The same buttons as StickWatch 1.1.0, including the power button.
 |---|---|---|---|
 | Clock | menu | next colour theme | next clock face (hold: shortcut, or next digit style without one) |
 | Menu | open | open | next |
-| Lists | next row | details (Wi-Fi) | back |
+| Lists | next row | details (Wi-Fi), forget (Saved Wi-Fi) | back |
 | Infrared | send | back | next button |
 | Google TV | send | back (not connected: pair again) | next button |
 | Chromecast | send, choose device | back | next button, next device |
@@ -188,6 +209,7 @@ The same buttons as [Launcher](https://github.com/bmorcelli/Launcher) by bmorcel
 | Menu | next / previous | open |
 | Settings | next / previous | change |
 | Wi-Fi scan | next / previous network, also in the details | details |
+| Saved Wi-Fi | next / previous network | forget (asks first) |
 | BT scan | next / previous device | scan again |
 | Infrared, Google TV | next / previous button | send (Google TV not connecting for 8 seconds: pair again) |
 | Chromecast | next / previous button or device | send, choose device |
@@ -231,7 +253,8 @@ In `launcher`, holding never starts download mode; the web flasher does that ove
 
 Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: play/pause, back 10 seconds, forward 30 seconds and stop casting. The last button chooses another device.
 
-- StickDesk must be [paired with the same Wi-Fi network](#first-start) as the Chromecast.
+- The Chromecast must be on one of StickDesk's [saved Wi-Fi networks](#wi-fi-networks). It doesn't have to be the strongest: StickDesk remembers which network the Chromecast was on and goes there first. If it isn't there, StickDesk searches the other saved networks in range, the strongest first and hotspots last.
+- With more than one saved network, the device list can end with **Other Wi-Fi**, which searches the next network.
 - With one device it connects by itself. With more, you choose one and StickDesk goes straight to it next time.
 - A grey button can't be used now: nothing is playing, or the app doesn't allow it. Skipping doesn't work on most live streams.
 - **Stop casting** closes the app on the Chromecast.

@@ -44,7 +44,7 @@ bool wxView(const Wx& w,uint32_t now,uint32_t oldAfter,WxNow& v){
 #include <Arduino.h>
 #include <WiFi.h>
 #include <NetworkClientSecure.h>
-static std::atomic<bool> quit,running; static bool shared_,ok_,fresh_,clock__; bool wxClock; static float la_,lo_; static Wx out;
+static std::atomic<bool> quit,running; static bool shared_,ok_,dead_,fresh_,clock__; bool wxClock; static float la_,lo_; static Wx out;
 static constexpr char HOST[]="api.open-meteo.com"; static constexpr size_t MAX_=6144;
 bool wxFetch(float lat,float lon,Wx& w){
   cpuFast(FAST_WX,true); bool ok=false; char* b=(char*)malloc(MAX_);   /* de versleuteling is op 80 MHz traag */
@@ -54,8 +54,10 @@ bool wxFetch(float lat,float lon,Wx& w){
       size_t n=0; const uint32_t t0=millis(); while(n<MAX_-1&&!quit&&millis()-t0<8000){ int r=net.read((uint8_t*)b+n,MAX_-1-n); if(r>0) n+=r; else if(!net.connected()) break; else delay(10); } b[n]=0;
       const char* body=strstr(b,"\r\n\r\n"); ok=!quit&&n>12&&!strncmp(b+9,"200",3)&&body&&wxParse(body,w); } }
   free(b); cpuFast(FAST_WX,false); return ok; }
-static void task(void*){ bool up=(shared_||wifiConnectKnown(9000,nullptr))&&!quit; if(up&&clock__) wxClock=timeSync(5000); ok_=up&&!quit&&wxFetch(la_,lo_,out); running=false; vTaskDelete(nullptr); }
-void wxStart(float lat,float lon,bool shared,bool clock){ wxStop(); clock__=clock; wxClock=false; la_=lat; lo_=lon; shared_=shared; ok_=false; quit=false; wifiStop=false; fresh_=true; running=true; if(xTaskCreatePinnedToCore(task,"weer",14*1024,nullptr,1,nullptr,0)!=pdPASS) running=false; }
-uint8_t wxPoll(Wx& w){ if(running) return WXR_BUSY; if(!fresh_) return WXR_IDLE; fresh_=false; if(!shared_) radioOff(); if(!ok_) return WXR_FAIL; w=out; return WXR_OK; }
+// Haalt het weer op. false = geen internet: ook de tijdserver zwijgt. Doet alleen de weerdienst het niet, dan helpt een ander netwerk niet.
+static bool work(){ if(clock__) wxClock=timeSync(5000,&quit); if(quit) return false; ok_=wxFetch(la_,lo_,out); if(ok_||wxClock) return true; if(quit||clock__||knownCount<2) return false; return wxClock=timeSync(4000,&quit); }
+static void task(void*){ dead_=!(shared_?work():wifiOnline(work)); if(quit) ok_=false; running=false; vTaskDelete(nullptr); }
+void wxStart(float lat,float lon,bool shared,bool clock){ wxStop(); clock__=clock; wxClock=false; la_=lat; lo_=lon; shared_=shared; ok_=dead_=false; quit=false; wifiStop=false; fresh_=true; running=true; if(xTaskCreatePinnedToCore(task,"weer",14*1024,nullptr,1,nullptr,0)!=pdPASS) running=false; }
+uint8_t wxPoll(Wx& w){ if(running) return WXR_BUSY; if(!fresh_) return WXR_IDLE; fresh_=false; if(!shared_) radioOff(); if(!ok_) return dead_?WXR_DEAD:WXR_FAIL; w=out; return WXR_OK; }
 void wxStop(){ if(!fresh_) return; quit=true; if(!shared_) wifiStop=true; while(running) delay(5); quit=false; wifiStop=false; fresh_=false; if(!shared_) radioOff(); }
 #endif
