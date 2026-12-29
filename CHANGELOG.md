@@ -9,6 +9,7 @@ Wi-Fi you can follow: what is saved, what is happening and where to go next.
 - **Phone hotspot:** one phone is enough. Enter the name and password first; StickDesk then waits up to 3 minutes for you to turn the hotspot on.
 - **Switching:** if a saved network doesn't work, StickDesk tries the next one instead of giving up. Hotspots come last. If Wi-Fi drops while the settings page is on, it looks for another saved network.
 - **Chromecast on another network:** StickDesk remembers which Wi-Fi the Chromecast is on and goes there first, even if another network or your hotspot is stronger. If it isn't there, StickDesk searches the other saved networks, and **Other Wi-Fi** in the device list goes to the next one. The screen says where it is searching.
+- **Wi-Fi without internet:** for time and weather, StickDesk tries the next saved network, and leaves the dead one until last for a day. Right after pairing, the screen says so if there is no internet.
 - The Wi-Fi tab is now always there, also over your own Wi-Fi, so you can add a network without pairing again. Anyone on your Wi-Fi can use it while the page is on.
 - The page closes its fields when StickDesk no longer listens, and tells you to look at StickDesk.
 - **Android:** the setup page opens by itself again on newer Android versions. They ignore a sign-in page on a private address, so StickDesk's own Wi-Fi now uses 192.0.2.1 instead of 192.168.4.1.

@@ -113,7 +113,7 @@ struct Ui {
   uint8_t glide; int8_t dotFrom;                          // de actieve stip is onderweg: hoe ver, 1 t/m 100 (0 = staat stil), en waar hij vandaan komt
   uint8_t keys, setSel, rot; bool autoRot; const char* setVal[SET_COUNT];
   // koppelen
-  char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; uint8_t pairWhy; bool pairHot, pairClock;   // pairState: PS_, pairWhy: PW_, pairClock: de tijd is net gelijkgezet
+  char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; uint8_t pairWhy; bool pairHot, pairClock, linkNoNet;   // pairState: PS_, pairWhy: PW_, pairClock: de tijd is net gelijkgezet, linkNoNet: verbonden, maar er is geen internet
   char linkNet[33], linkIp[16], linkUrl[40];                                   // het netwerk waar StickDesk op zit en het adres van de instellingenpagina
   char saved[SAVED_MAX][33]; uint8_t savedCount, savedSel, savedHot;           // savedHot: bit per netwerk dat een hotspot is
   char msg1[40], msg2[48]; float boot;                                         // boot: balk op het opstartscherm, 0 t/m 1

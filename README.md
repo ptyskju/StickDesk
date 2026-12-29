@@ -118,6 +118,7 @@ On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 StickDesk remembers up to 5 networks. You see them under **Settings, Saved Wi-Fi** on StickDesk and on the **Wi-Fi** tab of the page in your browser, and Wi-Fi scan marks them as *saved*. You can forget a network in both places. When all 5 slots are full, the page asks which network to replace.
 
 - StickDesk connects to the last access point it used. If that is gone, it tries every saved network it can find, the strongest first, and hotspots last. If Wi-Fi drops while the settings page is on, it looks for another saved network and shows the new address.
+- **No internet behind it?** For time and weather, StickDesk then tries the next saved network, and leaves the dead one until last for a day. For the settings page and Chromecast it doesn't matter. Right after pairing, the screen says *no internet* if the time server doesn't answer; the network is still saved. StickDesk can't sign in to Wi-Fi with a login page, as in a hotel.
 - Over your own Wi-Fi you can add a network too, for example your phone's hotspot or the Wi-Fi at work. It is saved without being tested, because testing would break the connection you are using.
 - When StickDesk stops listening, the page says so and hides its fields.
 

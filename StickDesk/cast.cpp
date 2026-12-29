@@ -70,7 +70,7 @@ static End control(const Found d,uint8_t* buf,int ms){     // d is een kopie: ch
 // De tv zit niet altijd op het sterkste netwerk. Eerst dus het netwerk waar hij de vorige keer op zat, en is hij daar niet, dan de andere bewaarde netwerken langs.
 static void run(){
   char net[33]; const Found last=lastLoad(net); const bool know=last.id[0]&&last.port&&(uint32_t)last.ip; if(warm_&&!know){ state(CS_LOST); return; }
-  static WifiHop h; wifiHop(h,net,true,warm_); uint8_t* buf=(uint8_t*)ps_malloc(CAST_MAX); int nets=0; End e=END_FAIL; uint8_t end=0;   // end: de stand waarmee het ophoudt
+  static WifiHop h; wifiHop(h,net,HOP_CAST,warm_); uint8_t* buf=(uint8_t*)ps_malloc(CAST_MAX); int nets=0; End e=END_FAIL; uint8_t end=0;   // end: de stand waarmee het ophoudt
   auto open=[&](const Found& d,int ms){ share([&](Shared& q){ q.state=CS_CONNECT; strcpy(q.dev,d.name); }); xQueueReset(keys); cpuFast(FAST_CAST,true); e=control(d,buf,ms); };
   while(buf&&!quit&&!end){
     if(!wifiNext(h,9000,onNet)||quit) break; nets++; share([&](Shared& q){ q.nets=nets; strcpy(q.net,onNet); });

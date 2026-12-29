@@ -49,6 +49,8 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 
 **Wifi-netwerken:** StickDesk onthoudt er 5. Je ziet en vergeet ze bij **Instellingen, Bewaarde wifi** en op het tabblad **Wifi** in je browser; Wifi-scan markeert ze als *bewaard*. Is alles vol, dan vraagt de pagina welk netwerk weg mag. StickDesk probeert alle bewaarde netwerken die hij vindt, het sterkste eerst en hotspots als laatste. Via je eigen wifi kun je er ook een toevoegen; dat wordt bewaard zonder te testen.
 
+**Wifi zonder internet:** voor tijd en weer probeert StickDesk dan het volgende bewaarde netwerk, en het netwerk zonder internet komt een dag lang als laatste. Voor de instellingenpagina en Chromecast maakt het niet uit. Antwoordt de tijdserver niet na het koppelen, dan staat er *geen internet*; het netwerk is wel bewaard. Inloggen op een wifi-netwerk met een inlogpagina, zoals in een hotel, kan StickDesk niet.
+
 **Hotspot van je telefoon:** laat hem uit, scan de QR-code bij **Wifi koppelen**, vul naam en wachtwoord van de hotspot in, vink **Dit is de hotspot van een telefoon** aan en tik op **Koppelen**. Zet de hotspot aan als StickDesk erom vraagt en laat dat scherm open. Hij zoekt 3 minuten. De hotspot moet 2,4 GHz gebruiken; zet op een iPhone 12 of nieuwer **Maximaliseer compatibiliteit** aan.
 
 **Via je eigen wifi:** is StickDesk gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1. Op de tegel verschijnt het IP-adres van StickDesk; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de tegel weer op KEY1 om het uit te zetten.

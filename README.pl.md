@@ -49,6 +49,8 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 
 **Sieci Wi-Fi:** StickDesk pamięta 5 sieci. Zobaczysz je i usuniesz w **Ustawienia, Zapisane Wi-Fi** oraz na karcie **Wi-Fi** w przeglądarce; Skan Wi-Fi oznacza je jako *zapisana*. Gdy brakuje miejsca, strona pyta, którą sieć zastąpić. StickDesk próbuje wszystkich zapisanych sieci w zasięgu, od najsilniejszej, a hotspoty na końcu. Sieć dodasz też przez własne Wi-Fi; zostanie zapisana bez sprawdzania.
 
+**Wi-Fi bez internetu:** dla czasu i pogody StickDesk próbuje wtedy następnej zapisanej sieci, a sieć bez internetu przez dobę jest na końcu. Dla strony ustawień i Chromecasta nie ma to znaczenia. Jeśli po parowaniu serwer czasu nie odpowiada, na ekranie jest *brak internetu*; sieć i tak zostaje zapisana. StickDesk nie zaloguje się do Wi-Fi ze stroną logowania, np. w hotelu.
+
 **Hotspot z telefonu:** nie włączaj go jeszcze. Zeskanuj kod QR w **Połącz z Wi-Fi**, wpisz nazwę i hasło hotspotu, zaznacz **To jest hotspot z telefonu** i dotknij **Połącz**. Włącz hotspot, gdy StickDesk o to poprosi, i zostaw jego ekran otwarty. StickDesk szuka przez 3 minuty. Hotspot musi działać na 2,4 GHz; na iPhonie 12 lub nowszym włącz **Maksymalizuj zgodność**.
 
 **Przez własne Wi-Fi:** gdy StickDesk jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1. Na kafelku pojawi się adres IP StickDesk; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym kafelku jeszcze raz.

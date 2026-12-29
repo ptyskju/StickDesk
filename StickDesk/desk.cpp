@@ -99,10 +99,13 @@ static void wxDone(bool ok){ uint32_t s=wxSecs(); if(ok) wxBad=0; else { if(wxBa
 static void wxAlong(){ if(!wxAuto()||nowS()<wxNext) return; uint32_t m=millis(); static Wx n; bool ok=wxFetch(cfg.lat,cfg.lon,n); if(ok) wx=n; wxDone(ok); account((millis()-m)/1000.f,100,rt.mRadio); }   // wifi staat toch al aan
 static void wxDrop(){ if(!wxRun) return; wxStop(); wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); wxNext=nowS()+60; }   // iets anders heeft de radio nodig
 static void wxBegin(bool share){ if(wxRun||!wxCan()) return; wxRun=true; wxShare=share; wxT0=millis(); wxStart(cfg.lat,cfg.lon,share,!rt.lastSync); }
-static bool wxTick(){ if(!wxRun) return false; uint8_t r=wxPoll(wx); if(r==WXR_BUSY) return false; wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); if(wxClock) rt.lastSync=nowMs(); wxDone(r==WXR_OK); if(u.wxMark==WXM_BUSY){ u.wxMark=r==WXR_OK?WXM_OK:WXM_FAIL; wxMarkT=millis(); } return true; }
+static void castDrop(); static bool webOn();
+static bool wxTick(){ if(!wxRun) return false; uint8_t r=wxPoll(wx); if(r==WXR_BUSY) return false; wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); if(wxClock) rt.lastSync=nowMs();
+  if(r==WXR_DEAD&&wxShare&&u.wxMark==WXM_BUSY&&!webOn()&&knownCount>1){ castDrop(); wxBegin(false); return false; }   // de tv zit op een netwerk zonder internet: wie om het weer vraagt, krijgt het via een ander
+  if(r!=WXR_OK&&wxShare) wxNext=nowS()+600; else wxDone(r==WXR_OK); if(u.wxMark==WXM_BUSY){ u.wxMark=r==WXR_OK?WXM_OK:WXM_FAIL; wxMarkT=millis(); } return true; }
 static bool wxUi(){ u.wxBusy=wxRun; bool ok=cfg.locSet==LOC_OWN&&wxView(wx,nowS(),max<uint32_t>(wxSecs()*2,3600)+600,u.wx); u.wxState=ok?WXS_OK:cfg.locSet!=LOC_OWN?WXS_PLACE:!knownCount?WXS_PAIR:wxRun?WXS_WAIT:WXS_FAIL; return ok; }
 static bool doSync(){
-  int64_t b=nowMs(); uint32_t m0=millis(); bool ok=wifiConnectKnown(9000,nullptr)&&timeSync(7000); if(!ok) radioOff(); uint32_t used=millis()-m0; account(used/1000.f,100,rt.mRadio);
+  int64_t b=nowMs(); uint32_t m0=millis(); bool ok=wifiOnline([]{ return timeSync(7000); }); if(!ok) radioOff(); uint32_t used=millis()-m0; account(used/1000.f,100,rt.mRadio);
   if(ok){ int64_t n=nowMs(),err=n-(b+used),el=n-rt.lastSync; if(rt.lastSync&&el>6*3600000LL&&llabs(err)<el/20){ rt.ppm+=0.7f*err*1e6f/el; if(rt.ppm>30000) rt.ppm=30000; if(rt.ppm<-30000) rt.ppm=-30000; } rt.lastSync=n; if(!syncStep) wxAlong(); radioOff(); } return ok;   // niet bij het opstarten, dat zou langer duren
 }
 static int64_t nextAlarm(){ if(!cfg.alarmOn) return 0; time_t t=time(nullptr); for(int i=0;i<8;i++){ tm l; localtime_r(&t,&l); l.tm_mday+=i; l.tm_hour=cfg.alarmH; l.tm_min=cfg.alarmM; l.tm_sec=0; l.tm_isdst=-1; time_t a=mktime(&l); if(!(cfg.alarmDays>>l.tm_wday&1)) continue; if(a>t-60&&a!=rt.alarmDone) return a; } return 0; }
@@ -193,7 +196,8 @@ static void webStop(){ if(webSt==WEB_ON){ if(wxShare) wxDrop(); homeStop(); picF
 static bool webSoon=false, tvSoon=false; static int8_t appSoon=-1;   // wat na de beweging nog moet, zie calm()
 static bool webBack=false;   // wifi viel weg terwijl de pagina aan stond: hij zoekt een ander bekend netwerk en laat dan het nieuwe adres zien
 static void go(Screen s);
-static void linkSet(){ strlcpy(u.linkNet,WiFi.SSID().c_str(),33); strcpy(u.linkIp,webIp); sprintf(u.linkUrl,"http://%s/settings",webIp); }
+static bool webOn(){ return webSt==WEB_ON; }
+static void linkSet(){ u.linkNoNet=false; strlcpy(u.linkNet,WiFi.SSID().c_str(),33); strcpy(u.linkIp,webIp); sprintf(u.linkUrl,"http://%s/settings",webIp); }
 static void webJoin(){ const bool back=webBack; webBack=webSoon=false; castDrop(); webT0=millis(); bool ok=homeStart(webIp); webSt=ok?WEB_ON:WEB_FAIL; if(ok&&back){ linkSet(); go(S_LINK); } if(!ok) account((millis()-webT0)/1000.f,95,rt.mRadio); setVals(); lastTouch=millis(); dirty=true; }
 static void lightUp(){ if(!dark) return; dark=false; dirty=true; lampTo(LIGHT[cfg.light],WAKE_MS); lastTouch=millis(); }
 // ---- Chromecast --------------------------------------------------------------
@@ -407,7 +411,7 @@ static void tick(){
     case S_POMO: pomoUi(); if(h) dirty=true; break;
     case S_DICE: diceTick(t); if(t-lastDraw>=1000) dirty=true; break;
     case S_PAIR: { PairCfg c=pairCfg(); bool ch=false; uint8_t old=u.pairState; bool more=pairTick(u,c,ch); if(ch) pairApply(c); if(u.pairState==PS_OK&&old!=PS_OK){ setVals(); beep(2000,80); } if(u.pairClock){ u.pairClock=false; rt.lastSync=nowMs(); } if(old!=u.pairState||h) dirty=true; if(!more){ if(u.pairState==PS_OK){ linkUp(); go(S_LINK); } else go(S_FACE); } } break;
-    case S_LINK: if(t-scrT0>30000) go(S_FACE); break;
+    case S_LINK: if(u.linkNoNet&&pairLate()){ u.linkNoNet=false; rt.lastSync=nowMs(); dirty=true; } if(t-scrT0>30000) go(S_FACE); break;
     case S_ALARM: if(t-beepT>1000){ beepT=t; if(cfg.sound){ spk(); M5.Speaker.tone(2200,120); delay(170); M5.Speaker.tone(2700,160); } dirty=true; } if(t-scrT0>60000) go(alarmBack); break;
     case S_WEATHER: wxUi(); if(u.wxMark>WXM_BUSY&&t-wxMarkT>=2000){ u.wxMark=WXM_NONE; dirty=true; } if(moving()&&u.wxState==WXS_OK&&(!u.wxPage||u.wxMark)&&t-lastDraw>=80) dirty=true; if(t-lastDraw>=1000) dirty=true; break;
     case S_FACE: if(const int f=faceMs()) if(animMs()/f!=u.ms/f) dirty=true; [[fallthrough]];
