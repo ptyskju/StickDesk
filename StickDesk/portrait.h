@@ -126,7 +126,7 @@ static void p_gtv(Cv& c,const Ui& u){ hdr(c,u,I_GTV,th->m[2]);
   if(u.gtvState==0){ Tfit(c,PX,54,TR("Google TV koppelen","Pair Google TV","Sparuj Google TV"),PT,{&F20,&F18,&F16},PNK);
     const int y=wrap(c,PX,78,TR("Op je tv: Instellingen, Afstandsbedieningen en accessoires, Koppelen.","On your TV: Settings, Remotes & accessories, Pair accessory.","Na TV: Ustawienia, Piloty i akcesoria, Sparuj akcesorium."),gLang==LANG_NL?F16:F18,FG,PT,19);   // "Afstandsbedieningen" is in F18 te breed
     T(c,PX,y+8,TR("Kies daar:","Then pick:","Potem wybierz:"),F18,MUT); wrap(c,PX,y+28,DESK_NAME,F18,YEL,PT,19); return; }
-  if(u.gtvState==1){ const bool help=!u.keys||u.gtvSlow; pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),TR("met je Google TV","to your Google TV","z Twoim Google TV"),help?96:126); if(help){ T(c,PC,180,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT,C_); wrap(c,PC,202,gtvAgain(u),F18,YEL,PT,19,C_,2); } return; }
+  if(u.gtvState==1){ const bool help=!u.keys||u.gtvSlow; pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),TR("met je Google TV","to your Google TV","z Twoim Google TV"),help?96:126); if(help){ T(c,PC,180,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT,C_); wrap(c,PC,202,gtvAgain(),F18,YEL,PT,19,C_,2); } return; }
   Tfit(c,PC,52,GFN[u.gfn%12],PT,{&F20,&F18},u.gtvFlash?OK:PNK,C_); for(int i=0;i<12;i++){ int x=PX+i%3*41,y=61+i/3*45; bool s=i==u.gfn; c.fillSmoothRoundRect(x,y,37,42,6,K(c,s?PNK:BTN)); I(c,x+6,y+8,(Ico)GTV_ICO[i],IC25,s?on(PNK):FG); } }
 #endif
 #if DESK_CAST
@@ -181,7 +181,7 @@ static void p_pair(Cv& c,const Ui& u){ if(u.pairState==PS_OK){ p_link(c,u); retu
   else if(u.pairState==PS_TEST) pwait(c,TR("Verbinden…","Connecting…","Łączenie…"),u.pairNet);
   else { Tfit(c,PC,70,TR("Niet gelukt","Didn't work","Nie udało się"),PT,{&F25,&F20},CRED,C_); TF(c,PC,98,u.pairNet,F20,FG,PT,C_); const int y=wrap(c,PC,126,pairWhy(u),F18,FG,PT,19,C_); wrap(c,PC,y+8,pairFix(u),F18,MUT,PT,19,C_); } }
 static void p_nets(Cv& c,const Ui& u){ hdr(c,u,I_WIFI,th->m[4]); if(!u.savedCount){ pwait(c,TR("Geen netwerken","No networks","Brak sieci"),TR("kies Wifi koppelen","choose Pair Wi-Fi","wybierz Połącz z Wi-Fi")); return; }
-  prows(c,u.savedCount,u.savedSel,mix(BG,CBLU,22),[&](int i,int y){ TF(c,PX,y+19,u.saved[i],F20,FG,PT); Tfit(c,PX,y+37,i==u.savedSel?forgetHint(u):netKind(u,i),PT,{&F18,&F16},MUT); }); }
+  prows(c,u.savedCount,u.savedSel,mix(BG,CBLU,22),[&](int i,int y){ TF(c,PX,y+19,u.saved[i],F20,FG,PT); Tfit(c,PX,y+37,i==u.savedSel?forgetHint():netKind(u,i),PT,{&F18,&F16},MUT); }); }
 static void p_forget(Cv& c,const Ui& u){ hdr(c,u,I_WIFI,CRED); const int y=wrap(c,PX,56,TR("Netwerk vergeten?","Forget network?","Zapomnieć sieć?"),F20,CRED,PT,21); TF(c,PX,y+14,u.saved[u.savedSel%SAVED_MAX],F25,FG,PT); T(c,PX,174,"KEY1",F18,YEL); Tfit(c,PX+42,174,TR("vergeten","forget","zapomnij"),PT-42,{&F20,&F18},FG); T(c,PX,204,"KEY2",F18,YEL); Tfit(c,PX+42,204,TR("bewaren","keep","zostaw"),PT-42,{&F20,&F18},FG); }
 static void p_alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; const uint32_t bg=th->m[3],ink=on(bg); c.fillScreen(K(c,bg)); hhmm(h,m,u); I(c,32,22,I_TIMER,IC70,ink); Tfit(c,PC,124,u.alarmText?u.alarmText:"",PT,{&F25,&F20,&F18},ink,C_); sprintf(b,"%s:%s",h,m); T(c,PC,176,b,D56,ink,C_); wrap(c,PC,208,TR("Druk op een knop","Press any button","Naciśnij przycisk"),F18,ink,PT,19,C_,2); }
 static void p_msg(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); const int y=wrap(c,PC,104,u.msg1,F25,FG,PW-8,27,C_); wrap(c,PC,y+6,u.msg2,F18,MUT,PW-8,19,C_); }

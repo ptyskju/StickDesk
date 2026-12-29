@@ -56,13 +56,13 @@ static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Backgr
 const char* menuName(int i){ return MENU_NAMES[i%MENU_COUNT]; }
 const char* setName(int i){ return SET_NAMES[i%SET_COUNT]; }
 int menuStep(uint32_t hide,int from,int dir){ int i=from; do i=(i+dir+MENU_COUNT)%MENU_COUNT; while(i!=MENU_COUNT-1&&(hide>>i&1)); return i; }
-int faceStep(uint16_t hide,int from){ for(int n=1;n<FACE_COUNT;n++){ int i=(from+n)%FACE_COUNT; if(!(hide>>i&1)) return i; } return from; }
+int faceStep(uint16_t hide,int from,int dir){ for(int n=1;n<FACE_COUNT;n++){ int i=(from+n*dir+FACE_COUNT)%FACE_COUNT; if(!(hide>>i&1)) return i; } return from; }
 uint32_t themeWeb(int i,int k){ const Theme& t=THEMES[i%THEME_COUNT]; const uint32_t c[4]={t.bg,t.fg,t.a1,t.a2}; return k<4?c[k]:t.m[(k-4)%5]; }
 const char* setOpt(int set,int v){                        // de tekst bij stand v van een instelling met meer dan aan/uit
   static const char* const MOT[LANG_COUNT][3]={{"off","on","on charger"},{"uit","aan","aan de lader"},{"wył.","wł.","przy ładowaniu"}}; static const char* const LI[4]={"20%","40%","70%","100%"}; static const char* const OF[3]={"5 s","10 s","20 s"};
   static const char* const WR[LANG_COUNT][4]={{"off","normal","sensitive","extra"},{"uit","normaal","gevoelig","extra"},{"wył.","normalne","czułe","maks."}}; static const char* const SN[LANG_COUNT][3]={{"off","soft","normal"},{"uit","zacht","normaal"},{"wył.","cichy","normalny"}};
   switch(set){ case SET_THEME: return themeName(v); case SET_FONT: return fontName(v); case SET_BG: return bgName(v); case SET_MOTION: return MOT[gLang][v%3]; case SET_LIGHT: return LI[v&3]; case SET_OFF: return OF[v%3];
-    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: { static const char* const RO[4]={"0°","270°","180°","90°"};   /* de stand telt linksom, de naam rechtsom */ return RO[v&3]; } case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h","12 h"):TR("24 uur","24 h","24 h"); case SET_TEMP: return v?"°F":"°C"; case SET_WIND: return v==WU_MPH?"mph":v==WU_MS?"m/s":TR("km/u","km/h","km/h"); case SET_LANG: return v==LANG_PL?"Polski":v==LANG_NL?"Nederlands":"English"; case SET_KEYS: return v==KEYS_DESK?"desk":"classic"; case SET_HOLD: return !v?TR("geen","none","brak"):v==HOLD_CLOCK?TR("Klok","Clock","Zegar"):MENU_MISSING>>(v-1)&1?"":menuName(v-1); default: return ""; } }
+    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: { static const char* const RO[4]={"0°","270°","180°","90°"};   /* de stand telt linksom, de naam rechtsom */ return RO[v&3]; } case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h","12 h"):TR("24 uur","24 h","24 h"); case SET_TEMP: return v?"°F":"°C"; case SET_WIND: return v==WU_MPH?"mph":v==WU_MS?"m/s":TR("km/u","km/h","km/h"); case SET_LANG: return v==LANG_PL?"Polski":v==LANG_NL?"Nederlands":"English"; case SET_KEYS: return v==KEYS_LAUNCHER?"launcher":"classic"; case SET_HOLD: return !v?TR("geen","none","brak"):v==HOLD_CLOCK?TR("Klok","Clock","Zegar"):MENU_MISSING>>(v-1)&1?"":menuName(v-1); default: return ""; } }
 static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,2,3,3,3,3,3,3,4,4};
 static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_CAST,I_REMOTE,I_EAR,I_MIC,I_WEATHER,I_SHOE,I_SW,I_TIMER,I_POMO,I_DICE,I_BAT,I_SET};
 static const char* const DAY_T[LANG_COUNT][7]={{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"},{"zo","ma","di","wo","do","vr","za"},{"nd","pn","wt","śr","cz","pt","sb"}};
@@ -396,10 +396,10 @@ static void remote(Cv& c,const Ui& u){ rail(c,u,I_REMOTE,th->m[2]); char b[32]; 
 static const char* const GFN_T[LANG_COUNT][12]={{"Power","Volume +","Volume −","Mute","Home","Back","OK","Play/pause","Left","Up","Down","Right"},{"Aan/uit","Volume +","Volume −","Dempen","Home","Terug","OK","Start/pauze","Links","Omhoog","Omlaag","Rechts"},{"Zasilanie","Głośniej","Ciszej","Wycisz","Ekran główny","Wstecz","OK","Start/pauza","W lewo","W górę","W dół","W prawo"}};
 #define GFN GFN_T[gLang]
 static const uint8_t GTV_ICO[12]={I_POWER,I_VP,I_VM,I_MUTE,I_HOME,I_BACK,I_OK,I_PLAY,I_LEFT,I_UP,I_DOWN,I_RIGHT};
-static const char* gtvAgain(const Ui& u){ return u.keys?TR("KEY2: opnieuw koppelen","KEY2: pair again","KEY2: sparuj ponownie"):TR("Lang KEY1: opnieuw koppelen","Hold KEY1: pair again","Przytrzymaj KEY1: sparuj"); }
+static const char* gtvAgain(){ return TR("Lang KEY1: opnieuw koppelen","Hold KEY1: pair again","Przytrzymaj KEY1: sparuj"); }
 static void gtv(Cv& c,const Ui& u){ rail(c,u,I_GTV,th->m[2]);
   if(u.gtvState==0){ T(c,45,24,TR("Google TV koppelen","Pair Google TV","Sparuj Google TV"),F20,PNK); T(c,45,48,TR("Op je tv: Instellingen","On your TV: Settings","Na TV: Ustawienia,"),F18); T(c,45,67,TR("Afstandsbedieningen en","Remotes & accessories","Piloty i akcesoria,"),F18); T(c,45,86,TR("accessoires, Koppelen.","Pair accessory.","Sparuj akcesorium."),F18); T(c,45,109,TR("Kies daar:","Then pick:","Potem wybierz:"),F18,MUT); T(c,45,130,DESK_NAME,F18,YEL); return; }
-  if(u.gtvState==1){ T(c,45,48,TR("Verbinden…","Connecting…","Łączenie…"),F25); T(c,45,74,TR("met je Google TV","to your Google TV","z Twoim Google TV"),F18,MUT); if(!u.keys||u.gtvSlow){ T(c,45,107,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT); T(c,45,126,gtvAgain(u),F16,YEL); } return; }
+  if(u.gtvState==1){ T(c,45,48,TR("Verbinden…","Connecting…","Łączenie…"),F25); T(c,45,74,TR("met je Google TV","to your Google TV","z Twoim Google TV"),F18,MUT); if(!u.keys||u.gtvSlow){ T(c,45,107,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT); T(c,45,126,gtvAgain(),F16,YEL); } return; }
   T(c,45,21,"Google TV",F18,MUT); T(c,232,22,GFN[u.gfn%12],F20,u.gtvFlash?OK:PNK,R_);
   for(int i=0;i<12;i++){ int x=44+i%4*48,y=30+i/4*35; bool s=i==u.gfn; c.fillSmoothRoundRect(x,y,45,32,5,K(c,s?PNK:BTN)); I(c,x+10,y+4,(Ico)GTV_ICO[i],IC25,s?on(PNK):FG); } }
 #endif
@@ -428,7 +428,7 @@ static void cast(Cv& c,const Ui& u){ rail(c,u,I_CAST,th->m[2]); char b[48];
   if(u.castMedia){ char p[12],d[12]; mmss(p,u.castPos); mmss(d,u.castDur); if(u.castDur) sprintf(b,"%s / %s",p,d); else strcpy(b,p); T(c,232,67,b,F18,MUT,R_); if(u.castTitle[0]) TF(c,45,67,app,F18,MUT,180-W(c,b,F18)); if(u.castDur) bar(c,45,74,187,3,(float)u.castPos/u.castDur,PNK); }
   for(int i=0;i<CAST_FN;i++) castBtn(c,u,i,44+i*38,86,36,42,5); }
 #endif
-static uint32_t learnText(const Ui& u,const char*& a,const char*& d){ a=TR("Druk op de knop","Press the button","Naciśnij przycisk"); d=TR("Vanaf 30 cm, kort drukken","From 30 cm, short press","Z 30 cm, krótko"); uint32_t col=FG; if(u.learnState==1){a=TR("Code ontvangen","Code received","Kod odebrany");d=TR("Druk nog 1 keer","Press once more","Naciśnij jeszcze raz");col=OK;} else if(u.learnState==2){a=TR("Opgeslagen","Saved","Zapisano");d=u.keys?TR("KEY2: volgende knop","KEY2: next button","KEY2: następny przycisk"):TR("KEY1: volgende knop","KEY1: next button","KEY1: następny przycisk");col=OK;} else if(u.learnState==3){a=TR("Klopt niet, opnieuw","No match, try again","Nie pasuje, jeszcze raz");d=TR("Druk op dezelfde knop","Press the same button","Naciśnij ten sam przycisk");col=CRED;} return col; }
+static uint32_t learnText(const Ui& u,const char*& a,const char*& d){ a=TR("Druk op de knop","Press the button","Naciśnij przycisk"); d=TR("Vanaf 30 cm, kort drukken","From 30 cm, short press","Z 30 cm, krótko"); uint32_t col=FG; if(u.learnState==1){a=TR("Code ontvangen","Code received","Kod odebrany");d=TR("Druk nog 1 keer","Press once more","Naciśnij jeszcze raz");col=OK;} else if(u.learnState==2){a=TR("Opgeslagen","Saved","Zapisano");d=TR("KEY1: volgende knop","KEY1: next button","KEY1: następny przycisk");col=OK;} else if(u.learnState==3){a=TR("Klopt niet, opnieuw","No match, try again","Nie pasuje, jeszcze raz");d=TR("Druk op dezelfde knop","Press the same button","Naciśnij ten sam przycisk");col=CRED;} return col; }
 static void learn(Cv& c,const Ui& u){ rail(c,u,I_LEER,th->m[2]); char b[40]; sprintf(b,TR("Leren: %s","Learn: %s","Nauka: %s"),FN[u.learnFn%5]); T(c,45,24,b,F20,PNK);
   if(u.rawLen){ uint32_t tot=0; for(int i=0;i<u.rawLen;i++) tot+=u.raw[i]; float x=45; if(!tot)tot=1; for(int i=0;i<u.rawLen;i++){ float x2=x+187.f*u.raw[i]/tot; if(!(i&1)) R(c,(int)x,44,x2-x<1?1:(int)(x2-x),30,FG); x=x2; } R(c,45,74,187,1,DIM); } else R(c,45,60,187,1,DIM);
   const char *a,*d; const uint32_t col=learnText(u,a,d);
@@ -499,9 +499,9 @@ static void pair(Cv& c,const Ui& u){ if(u.pairState==PS_OK){ link(c,u); return; 
   else if(u.pairState==PS_TEST) wait(c,TR("Verbinden…","Connecting…","Łączenie…"),u.pairNet);
   else { T(c,45,34,TR("Niet gelukt","Didn't work","Nie udało się"),F25,CRED); TF(c,45,60,u.pairNet,F20,FG,187); T(c,45,84,pairWhy(u),F18); wrap(c,45,106,pairFix(u),F18,MUT,187,18); } }
 static const char* netKind(const Ui& u,int i){ return u.savedHot>>i&1?TR("hotspot, als laatste","hotspot, used last","hotspot, na końcu"):savedTxt(); }
-static const char* forgetHint(const Ui& u){ return u.keys==KEYS_DESK?TR("KEY1: vergeten","KEY1: forget","KEY1: zapomnij"):TR("houd KEY1: vergeten","hold KEY1: forget","KEY1 dłużej: usuń"); }
+static const char* forgetHint(){ return TR("houd KEY1: vergeten","hold KEY1: forget","KEY1 dłużej: usuń"); }
 static void nets(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[4]); if(!u.savedCount){ wait(c,TR("Geen netwerken","No networks","Brak sieci"),TR("kies Wifi koppelen","choose Pair Wi-Fi","wybierz Połącz z Wi-Fi")); return; }
-  rows(c,u.savedCount,u.savedSel,mix(BG,CBLU,22),[&](int i,int y){ TF(c,45,y+20,u.saved[i],F20,FG,187); T(c,45,y+38,i==u.savedSel?forgetHint(u):netKind(u,i),F18,MUT); }); }
+  rows(c,u.savedCount,u.savedSel,mix(BG,CBLU,22),[&](int i,int y){ TF(c,45,y+20,u.saved[i],F20,FG,187); T(c,45,y+38,i==u.savedSel?forgetHint():netKind(u,i),F18,MUT); }); }
 static void forget(Cv& c,const Ui& u){ rail(c,u,I_WIFI,CRED); T(c,45,28,TR("Netwerk vergeten?","Forget network?","Zapomnieć sieć?"),F20,CRED); TF(c,45,56,u.saved[u.savedSel%SAVED_MAX],F25,FG,187); T(c,45,98,"KEY1",F20,YEL); T(c,100,98,TR("vergeten","forget","zapomnij"),F20); T(c,45,123,"KEY2",F20,YEL); T(c,100,123,TR("bewaren","keep","zostaw"),F20); }
 static void alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; const uint32_t bg=th->m[3],ink=on(bg); c.fillScreen(K(c,bg)); hhmm(h,m,u); I(c,9,32,I_TIMER,IC70,ink); T(c,92,38,u.alarmText?u.alarmText:"",F25,ink); sprintf(b,"%s:%s",h,m); T(c,90,92,b,D66,ink); T(c,92,121,TR("Druk op een knop","Press any button","Naciśnij przycisk"),F20,ink); }
 
@@ -517,14 +517,15 @@ static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickDes
 int uiDots(Screen s,const Ui& u,int& at){ at=0; auto list=[&](int n,int sel){ at=sel; return n; };
   switch(s){ case S_MENU: { int n=0; for(int i=0;i<MENU_COUNT;i++) if(i==MENU_COUNT-1||!(u.hide>>i&1)){ if(i==u.menu) at=n; n++; } return n; }
     case S_SETTINGS: return list(SET_COUNT,u.setSel); case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel); case S_NETS: return list(u.savedCount,u.savedSel);
-    case S_WDETAIL: return u.keys==KEYS_DESK?list(u.netCount,u.sel):0;   // alleen daar kun je hier door naar het volgende netwerk
+    case S_WDETAIL: return u.keys==KEYS_LAUNCHER?list(u.netCount,u.sel):0;   // alleen daar kun je hier door naar het volgende netwerk
     case S_LEARN: return list(5,u.learnFn%5); case S_CAST: return u.castState==CS_LIST?list(u.castCount,u.castSel):0;
     case S_WEATHER: { const char *a,*b; if(wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
     default: return 0; } }
 // Tot en met DOTS is er een stip per ding en loopt de actieve erlangs. Bij meer rekt de actieve zich uit naar de volgende stip, waarna de hele rij hem terugbrengt naar het midden: zo loop je eindeloos rond. De randen vervagen.
-static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const int x=tall?60:18,y=tall?15:61;
+static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const int x=tall?60:18,y=tall?15:61; const int s=n>DOTS&&u.glide&&u.rev?-1:1;   // terug: de rij schuift de andere kant op
+ 
   const auto q=tall?c.readPixelRGB(x,2):c.readPixelRGB(x,40); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg); const float t=u.glide?u.glide/100.f:1;
-  auto go=[&](float a,float b){ const float v=t<=a?0:t>=b?1:(t-a)/(b-a); return v*v*(3-2*v); }; auto px=[&](float d){ return tall?x+d:x; }; auto py=[&](float d){ return tall?y:y+d; };
+  auto go=[&](float a,float b){ const float v=t<=a?0:t>=b?1:(t-a)/(b-a); return v*v*(3-2*v); }; auto px=[&](float d){ return tall?x+s*d:x; }; auto py=[&](float d){ return tall?y:y+s*d; };
   auto dot=[&](float d,int a){ c.fillSmoothCircle((int)lroundf(px(d)),(int)lroundf(py(d)),2,K(c,mix(bg,k,a))); }; auto act=[&](float a,float b){ seg(c,px(a),py(a),px(b),py(b),3,k); };
   if(n<=DOTS){ const float o=(n-1)*STEP/2,z=at*STEP-o,v=(u.glide?u.dotFrom:at)*STEP-o; for(int i=0;i<n;i++) dot(i*STEP-o,38); act(v+(z-v)*go(.3f,1),v+(z-v)*go(0,.7f)); return; }
   static const uint8_t A[]={38,38,18,0}; const float off=u.glide?STEP*(1-go(.4f,1)):0,v=off-STEP; for(int i=-3;i<=2;i++){ const float d=i*STEP+off,e=fabsf(d)/STEP; const int j=(int)e; if(e<3) dot(d,(int)(A[j]+((j<3?A[j+1]:0)-A[j])*(e-j))); }

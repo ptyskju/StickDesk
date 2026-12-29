@@ -33,8 +33,8 @@ void pm1BeforeSleep(){
 }
 // ---- Aan/uit-knop --------------------------------------------------------
 // De knop hangt aan de voedingschip en die reageert zelf: klik = herstart, dubbelklik = uit, vasthouden = downloadstand.
-// Bij de knoppenset "default" blijft dat zo, net als in het oorspronkelijke project. Anders zetten we dat wakker alle drie uit en lezen we de knop zelf. Nieuwe firmware kan dan nog gewoon via USB; slapend en uit geldt het fabrieksgedrag, op de downloadstand na.
-// Bij de andere set staat de downloadstand via de knop altijd op slot (0x49 bit 7), ook slapend en uit. Volgens M5Stack gaat dat slot pas open als de chip helemaal zonder stroom zit.
+// Bij de knoppenset "classic" blijft dat zo, net als in het oorspronkelijke project. Anders zetten we dat wakker alle drie uit en lezen we de knop zelf. Nieuwe firmware kan dan nog gewoon via USB; slapend en uit geldt het fabrieksgedrag, op de downloadstand na.
+// Bij launcher staat de downloadstand via de knop altijd op slot (0x49 bit 7), ook slapend en uit. Volgens M5Stack gaat dat slot pas open als de chip helemaal zonder stroom zit.
 // Register 0x48 (knopstand) bestaat pas vanaf chipfirmware 6. Oudere chips melden alleen een klik, via 0x42, en alleen als G1 een onderbreking is.
 // Vasthouden is daar niet te zien, dus daar blijft dubbelklikken = uit.
 static bool pwrOwn, pwrDown, pwrLong, pwrSkip, pwrOld, pwrFlag; static uint32_t pwrT0; static uint8_t pwrHw, pwrSw, pwrLast; static uint16_t pwrN;

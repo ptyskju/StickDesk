@@ -288,7 +288,7 @@ static void sendScan(){                                    // ?go=1 begint opnie
   if(n==WIFI_SCAN_RUNNING){ web->send(202,"text/plain",""); return; } if(n>=0) netsRead(n); sendJson(netJson.length()?netJson:String("[]")); }
 static void sendPing(){ String o="{\"st\":"+String(home?-1:(int)pairSt)+",\"res\":"+String(home?0:(int)pairRes)+",\"why\":"+String((int)pairWhy)+",\"ip\":\""+(pairSt==PS_OK?gotIp:"")+"\",\"net\":"; jstr(o,home?"":wantS); o+='}'; if(!home&&pairSt==PS_OK) told=true; sendJson(o); }   // telt niet als gebruik, anders ging de pagina nooit uit
 static void takeWifi(){
-  const String s=web->arg("s"),p=web->arg("p"),r=web->arg("r"); const bool hot=web->arg("h")=="1"; if(!home) common();
+  const String s=web->arg("s"),p=web->arg("p"),r=web->arg("r"); const bool hot=web->arg("hs")=="1"; if(!home) common();
   if(!s.length()||s.length()>32||p.length()>64||(p.length()&&p.length()<8)){ web->send(400,"text/plain","error"); return; }
   if((knownCount==MAX_KNOWN&&knownAt(s.c_str())<0&&(!r.length()||knownAt(r.c_str())<0))||(!home&&(pairSt==PS_TEST||pairSt==PS_OK||pairSt==PS_HOT))){ web->send(409,"text/plain","error"); return; }   // vol: de pagina moet zeggen welk netwerk weg mag
   if(home){ used(); knownAdd(s.c_str(),p.c_str(),hot,r.c_str()); web->send(200,"text/plain","ok"); return; }   // alleen bewaren: uitproberen zou deze verbinding verbreken

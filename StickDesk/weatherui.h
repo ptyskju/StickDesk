@@ -344,7 +344,7 @@ static bool wxNone(const Ui& u,const char*& a,const char*& b){ switch(u.wxState)
     case WXS_FAIL: a=TR("Niet gelukt","Didn't work","Nie udało się"); b=TR("Druk op KEY1 om het opnieuw te proberen","Press KEY1 to try again","Naciśnij KEY1, aby spróbować ponownie"); return true; default: return false; } }
 // ---- Dag, gevoel, wind en neerslag -------------------------------------------------------
 // Een groot getal, een advies en een feit, op een vlak waarvan de kleur zegt hoe erg het is. De kleuren zijn die van de temperatuur, dus elk thema heeft de zijne.
-int wxStep(const WxNow& w,int page){ do page=(page+1)%WXP_COUNT; while(page&&!(w.has>>page&1)); return page; }
+int wxStep(const WxNow& w,int page,int dir){ do page=(page+dir+WXP_COUNT)%WXP_COUNT; while(page&&!(w.has>>page&1)); return page; }
 static int windIn(const Ui& u,int kmh){ return u.windUnit==WU_MS?(int)lroundf(kmh/3.6f):u.windUnit==WU_MPH?(int)lroundf(kmh/1.609344f):kmh; }
 static void pageIcon(Cv& c,int m,int x,int y,bool snow,uint32_t k,uint32_t b){   // 28 x 28
   if(m==WXP_FEEL){ seg(c,x+14,y+6,x+14,y+19,4.5f,k); c.fillSmoothCircle(x+14,y+21,7,K(c,k)); seg(c,x+14,y+7,x+14,y+19,1.6f,b); c.fillSmoothCircle(x+14,y+21,4,K(c,b)); seg(c,x+14,y+14,x+14,y+20,1.4f,k); c.fillSmoothCircle(x+14,y+21,2,K(c,k)); }
