@@ -16,6 +16,9 @@ let reloadWanted = false;
 function status(text) {
   document.querySelectorAll('.fwstate').forEach(el => { el.textContent = text; });
 }
+function filled() {
+  document.querySelector('.act').classList.remove('wait');
+}
 function showVersions() {
   $('versions').textContent = 'App ' + appVersion + ' · Firmware ' + (ready ? ready.version : 'not loaded');
 }
@@ -78,7 +81,9 @@ function hand(info, buffers) {
   const app = info.files.findIndex(f => f.path.endsWith('/stickdesk.bin'));
   $('bin').href = url(new Blob([buffers[app]], { type: 'application/octet-stream' }));
   $('bin').download = 'stickdesk-' + info.version.replace('+', '-') + '.bin';
+  $('binsize').textContent = (info.files[app].size / 1e6).toFixed(1) + ' MB';
   $('bin').hidden = false;
+  filled();
   ready = info;
 }
 
@@ -135,7 +140,7 @@ function check() {
   if (!checking) {
     checking = refresh()
       .catch(e => { console.warn(e); status('The firmware could not be checked. Reload the page to try again.'); })
-      .finally(() => { checking = null; showVersions(); updateButton(); });
+      .finally(() => { checking = null; filled(); showVersions(); updateButton(); });
     updateButton();
   }
   return checking;
@@ -184,6 +189,7 @@ addEventListener('pageshow', e => { if (e.persisted) check(); });
 // An installer button stays hidden until there is checked firmware to install.
 if (canInstall) buttons.forEach(b => { b.hidden = true; });
 $('bin').hidden = true; // the same for the download
+document.querySelector('.act').classList.add('wait'); // dashed boxes keep their place meanwhile, so nothing jumps
 if (iOS) document.querySelectorAll('esp-web-install-button [slot="unsupported"]').forEach(el => {
   el.textContent = "iPhone and iPad can't install firmware: their browsers can't reach USB. Use Android or a computer.";
 });
