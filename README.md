@@ -87,6 +87,9 @@ If the StickS3 isn't found:
 
 If the screen stays black after installing, press the power button once. What the power button does while StickDesk is awake depends on the button set, see [Power button](#power-button).
 
+### Download the .bin file
+**Download .bin** on the install page saves the same checked firmware as a file, for example to install it from an SD card with [Launcher](https://github.com/bmorcelli/Launcher). It holds only the app, without the bootloader. With a flash tool, write it to address `0x10000` of a StickS3 that already has StickDesk.
+
 ### Install the page as an app
 The install page can be added to your home screen (Chrome: menu, **Add to home screen** or **Install app**; iPhone: Share, **Add to Home Screen**). It saves the firmware, checked against its SHA-256, so you can install without internet. iPhone and iPad can't install firmware, because their browsers can't reach USB.
 
