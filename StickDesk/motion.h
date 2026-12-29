@@ -43,7 +43,7 @@ static void stampIco(Cv& c,const Mask* m,float x,float y,float z,uint32_t k,floa
 static int menuDot(const Ui& u,int item){ int n=0; for(int i=0;i<item;i++) if(!(u.hide>>i&1)) n++; return n; }
 static bool menuRoll(Cv& c,Ui& u,float r){               // r items voor u.menu: -1 is het vorige, 0 is er
   const bool tall=c.height()>c.width(); const int a=(int)floorf(r); const float f=r-a; auto it=[&](int j){ int i=u.menu; for(;j<0;j++) i=menuStep(u.hide,i,-1); for(;j>0;j--) i=menuStep(u.hide,i,1); return i; };
-  const int i0=it(a),i1=it(a+1); const uint32_t bg=mix(th->m[MENU_COL[i0]],th->m[MENU_COL[i1]],(int)(f*100)),k=on(bg); c.fillScreen(K(c,bg));
+  const int i0=it(a),i1=it(a+1); const uint32_t bg=mix(menuCol(i0),menuCol(i1),(int)(f*100)),k=on(bg); c.fillScreen(K(c,bg));
   for(int j=a-1;j<=a+2;j++){ Mask* m=mask(c,it(j)); if(!m) return false; const float s=j-r,e=std::min(fabsf(s),1.f),z=lerp_(1,m->small,e); const uint32_t col=mix(bg,k,(int)(100-32*e)); 
     if(!tall){ const float mid=m->mid,y=s<0?mid+(mid-30)*s:mid+(121-mid)*s; stamp(c,m->p(),MW,MW,MN,118-2*z,y-MB*z,z,col); if(fabsf(s)<1.2f) stampIco(c,m,42,32+s*112,1,k); continue; }
     auto name=[&](float y,float z,float al){ stamp(c,m->p(),MW,MW,MN,PC-(m->w/2.f+2)*z,y-MB*z,z,col,al); };   // staand zit het icoon tussen de namen in: de oude naam vervaagt en komt erboven terug
@@ -57,7 +57,7 @@ struct Seen { Screen s; int cur; uint8_t face,theme,font,lang,mode,rot; int w; c
 static Seen seenNow(Cv& c,Screen s,const Ui& u){ Seen n={s,0,u.face,u.theme,u.font,gLang,0,u.rot,(int)c.width(),""};
   switch(s){ case S_MENU: n.cur=u.menu; break; case S_SETTINGS: n.cur=u.setSel; snprintf(n.val,sizeof n.val,"%s",u.setVal[u.setSel]?u.setVal[u.setSel]:""); break; case S_WIFI: case S_BLE: case S_WDETAIL: n.cur=u.sel; n.mode=u.busy; break; case S_CHAN: n.mode=u.busy; break; case S_TRACK: n.mode=u.busy|u.trackFound<<1; break;
     case S_GUARD: n.mode=u.guardAlert; break; case S_REMOTE: n.cur=u.fn; break; case S_LEARN: n.cur=u.learnFn; break; case S_GTV: n.cur=u.gfn; n.mode=u.gtvState; break; case S_CAST: n.cur=u.castState==CS_LIST?u.castSel:u.castFn; n.mode=u.castState; break;
-    case S_POMO: n.cur=u.pomoSel; break; case S_DICE: n.cur=u.dice; break; case S_WEATHER: n.cur=u.wxPage; n.mode=u.wxState; break; case S_PAIR: n.mode=u.pairState; break; case S_NETS: n.cur=u.savedSel; n.mode=u.savedCount; break; case S_MEMO: n.mode=u.memoHas; break; default: break; } return n; }
+    case S_POMO: n.cur=u.pomoSel; break; case S_COUNT: n.cur=u.cntSel; break; case S_DICE: n.cur=u.dice; break; case S_WEATHER: n.cur=u.wxPage; n.mode=u.wxState; break; case S_PAIR: n.mode=u.pairState; break; case S_NETS: n.cur=u.savedSel; n.mode=u.savedCount; break; case S_MEMO: n.mode=u.memoHas; break; default: break; } return n; }
 static bool railed(Screen s,const Ui& u){ return s!=S_FACE&&s!=S_MENU&&s!=S_MSG&&s!=S_ALARM&&s!=S_BOOT&&!(s==S_TRACK&&u.trackFound); }   // heeft het scherm de balk met icoon en tijd?
 static int level(Screen s){ return s==S_FACE?0:s==S_MENU?1:s==S_MSG?3:s==S_ALARM?4:2; }   // de klok ligt onderop
 static bool under(Screen a,Screen b){ return (a==S_WIFI&&b==S_WDETAIL)||(a==S_REMOTE&&b==S_LEARN)||(a==S_SETTINGS&&(b==S_PAIR||b==S_MSG||b==S_NETS))||(a==S_NETS&&b==S_FORGET); }   // b hoort bij a
@@ -67,7 +67,7 @@ static bool choice(Screen s,const Ui& u,bool tall,int i,Spot& b,int& page){ page
   switch(s){ case S_SETTINGS: return tall?grid(4,1,{4,35,127,47,6},0,51):grid(4,2,{41,4,96,62,6},99,65); case S_WIFI: case S_BLE: case S_NETS: return tall?grid(5,1,{0,HD,PW,42,0},0,42):grid(3,1,{36,0,204,45,0},0,45);
     case S_REMOTE: return tall?grid(6,2,{PX,61,58,57,7},61,60):grid(6,3,{44,31,61,48,6},64,51); case S_GTV: return u.gtvState==2&&(tall?grid(12,3,{PX,61,37,42,6},41,45):grid(12,4,{44,30,45,32,5},48,35));
     case S_CAST: if(u.castState==CS_LIST) return tall?grid(5,1,{PX,62,PT,32,6},0,35):grid(3,1,{44,32,188,31,5},0,34); return u.castState==CS_ON&&castSpot(tall,i%CAST_FN,b);
-    case S_POMO: return tall?grid(3,1,{PX,147,PT,28,6},0,31):grid(3,3,{45,96,61,30,6},63,0); case S_DICE: return tall?grid(4,2,{PX,190,58,22,5},61,25):grid(4,4,{43,106,46,24,5},49,0); default: return false; } }
+    case S_POMO: return tall?grid(3,1,{PX,147,PT,28,6},0,31):grid(3,3,{45,96,61,30,6},63,0); case S_COUNT: return tall?grid(4,2,{PX,150,58,40,6},61,45):grid(4,4,{44,96,46,30,6},48,0); case S_DICE: return tall?grid(4,2,{PX,190,58,22,5},61,25):grid(4,4,{43,106,46,24,5},49,0); default: return false; } }
 
 // ---- De bewegingen zelf --------------------------------------------------------
 static Cv mvBuf[2]; static Cv *mvA=&mvBuf[0],*mvB=&mvBuf[1];   // het oude en het nieuwe beeld, in PSRAM

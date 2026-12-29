@@ -35,12 +35,21 @@ static void demo(bool tall) {   // made-up values, the same moment as the pictur
   u.swMs = 154300; u.swRun = true; u.laps[0] = 48200; u.laps[1] = 51700; u.laps[2] = 54400; u.lapCount = 3;
   u.timerLeft = 192; u.timerTotal = 300; u.timerRun = u.alarmOn = true; u.alarmH = 7; u.alarmDays = 0x3E;
   u.pomo = {{25, 50, 90}, {5, 10, 15}}; u.pomoTotal = 1500; u.pomoLeft = 930; u.pomoRun = true;
+  u.cnt = {{10, 12, 5}, {3, 4, 5}}; u.cntSel = 1; u.cntReps = 10; u.cntSets = 3; u.cntN = 7;
   u.dice = DICE_2; u.diceVal[0] = 5; u.diceVal[1] = 3; u.diceLit = true; u.diceTurn = 1; u.ms = 1;
   u.wx = {-30, -10, -80, {-30, -40, -40, -50, -60, -60}, WX_SNOW}; u.wx.has = (1 << WXP_COUNT) - 1;
 }
 
+static uint32_t dot(Cv& c, int x, int y) { const auto q = c.readPixelRGB(x, y); return q.r << 16 | q.g << 8 | q.b; }
+// The menu tile folds open into the bar of its app, so both must have the same colour. Only a recording (memo) and a Wi-Fi attack turn the bar red.
+static void sameColour(Cv& c, int app, Screen s, bool tall) {
+  u.menu = app; uiDraw(c, S_MENU, u); const uint32_t tile = dot(c, c.width() - 1, c.height() - 1);
+  const uint8_t memo = u.memoState; u.memoState = 0; uiDraw(c, s, u); u.memoState = memo;
+  if (dot(c, 1, tall ? 28 : c.height() - 1) != tile) { fprintf(stderr, "%s: the menu and the app have different colours (theme %d)\n", menuName(app), u.theme); exit(1); }
+}
+
 int main(int n, char** a) {
-  static const Screen APPS[] = {S_WIFI, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_GTV, S_CAST, S_REMOTE, S_SOUND, S_MEMO, S_WEATHER, S_STEPS, S_STOPW, S_TIMER, S_POMO, S_DICE, S_BATT};   // the order of the menu
+  static const Screen APPS[] = {S_WIFI, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_GTV, S_CAST, S_REMOTE, S_SOUND, S_MEMO, S_WEATHER, S_STEPS, S_STOPW, S_TIMER, S_POMO, S_COUNT, S_DICE, S_BATT};   // the order of the menu
   static_assert(sizeof APPS / sizeof *APPS == MENU_COUNT - 1, "add the new menu item here");
   if (n != 5) return 1;
   const int w = atoi(a[3]), h = atoi(a[4]);
@@ -50,6 +59,7 @@ int main(int n, char** a) {
   static lgfx::rgb888_t row[240];
   for (int i = 0; i < FACE_COUNT + MENU_COUNT - 1; i++) {
     u.face = i; u.timerRun = u.pomoRun = i >= FACE_COUNT;   // a running timer and Pomodoro only in the apps, so Twin console shows the alarm
+    if (i >= FACE_COUNT) { sameColour(c, i - FACE_COUNT, APPS[i - FACE_COUNT], h > w); u.pomoBrk = true; sameColour(c, i - FACE_COUNT, APPS[i - FACE_COUNT], h > w); u.pomoBrk = false; }
     uiDraw(c, i < FACE_COUNT ? S_FACE : APPS[i - FACE_COUNT], u);
     for (int y = 0; y < h; y++) { c.readRect(0, y, w, 1, row); for (int x = 0; x < w; x++) { putchar(row[x].r); putchar(row[x].g); putchar(row[x].b); } }
   }

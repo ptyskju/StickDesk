@@ -12,7 +12,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 ![The eleven clock faces, upright](docs/img/faces-upright.png)
 
 - **Eleven clock faces** in nine colour themes. [You choose what each one shows](#settings-in-your-browser).
-- **Seventeen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
+- **Eighteen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
 - **Three TV remotes:** Google TV over Bluetooth, Chromecast over Wi-Fi, and infrared.
 - **Defensive Wi-Fi and Bluetooth tools:** they warn about deauth floods and about trackers that travel with you. They only listen and scan.
 - **Settings in your browser,** with previews. No account and no phone app needed.
@@ -39,6 +39,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
 | **Weather** | The weather now and in the next hours, plus high and low, feels-like, wind and rain, over Wi-Fi. See [Weather](#weather) |
 | **Pomodoro** | Work and break timer with three presets of your own |
+| **Counter** | Counts every press, or reps in sets with three presets of your own. See [Counter](#counter) |
 | **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
 | **Steps** | Step counter with a daily goal, also while StickDesk sleeps |
 | **Stopwatch, Timer, Alarm** | Laps, timers from 1 to 90 minutes, and an alarm for the days you choose |
@@ -123,11 +124,11 @@ No Wi-Fi around, only your phone? See [Phone hotspot](#phone-hotspot).
 
 On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.0.2.1/settings`).
 
-- Everything from the Settings menu is there, plus the clock face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the three Pomodoro presets. Changes are saved and applied right away.
+- Everything from the Settings menu is there, plus the clock face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the presets of Pomodoro and Counter. Changes are saved and applied right away.
 - **Look:** the page and all previews take the colours of the theme you choose.
 - **Clock faces:** tap a face to put it on StickDesk. StickDesk skips faces that are off when you go to the next one. Turn a face on or off in its edit screen, behind the pen, or several at once under **Turn faces on or off**. At least one stays on.
 - **Pieces:** every face except Nixie has 2 to 5 numbered spots for things like steps, battery, temperature, wind, date or alarm. Tap the pen next to a face to open its edit screen, also for a face that isn't on StickDesk right now. The picture there comes from StickDesk itself and shows the numbers; choose a piece for each from the lists below it. The pieces are grouped by where they come from: time and date, weather and sun, apps, and battery. Dials, rings and bars take only pieces with a scale. The same choice applies upright, in its own places; Systems has one extra spot there in place of the date bar. The weather pieces need [your location](#weather).
-- **Apps:** turn off functions you don't use. They disappear from the menu on StickDesk. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
+- **Apps:** turn off functions you don't use. They disappear from the menu on StickDesk. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, the presets of Pomodoro and Counter, and the background check for trackers, which keeps running when you turn off the Trackers app.
 - **Location**, at the bottom of the page: type a town and press **Search**, then pick it from the list. Or enter latitude and longitude, for example `52.1, 5.3`. The search needs internet, so open the page over your own Wi-Fi for that. Your browser looks the name up at [Open-Meteo](https://open-meteo.com/), not StickDesk. StickDesk shows the choice under **Settings, Location**; letters it doesn't have are simplified (Århus becomes Arhus), and for other scripts it shows the coordinates.
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by StickDesk. Without internet, as is common on StickDesk's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while StickDesk shows the pairing screen. It closes 5 minutes after your last change.
@@ -190,6 +191,7 @@ The default. The same buttons as StickWatch 1.1.0, including the power button.
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
 | Pomodoro | start / stop | next preset | back |
+| Counter | +1 | back to zero; at zero: next option | back |
 | Dice | roll | one die, two dice, coin, 1 to 100 | back |
 | Trackers | scan | ignore this tag | back |
 | Settings | change | back | next |
@@ -217,6 +219,7 @@ The same buttons as [Launcher](https://github.com/bmorcelli/Launcher) by bmorcel
 | Weather | next / previous: high and low, feels-like, wind, rain | update now |
 | Timer | other time, while it is not running | start / pause |
 | Pomodoro | other preset, while it is not running | start / stop |
+| Counter | +1 / take one back | back to zero; at zero: next option |
 | Dice | one die, two dice, coin, 1 to 100 | roll |
 | Memo | record or stop / play | record / stop |
 | Stopwatch | start or stop / lap or reset | start / stop |
@@ -242,7 +245,7 @@ While StickDesk is asleep or off, both sets are the same, except for holding:
 
 | StickDesk is | Press | Hold, `classic` | Hold, `launcher` |
 |---|---|---|---|
-| Asleep (screen off) | restarts StickDesk, a running Pomodoro continues | 2 seconds: download mode | nothing |
+| Asleep (screen off) | restarts StickDesk, a running Pomodoro and Counter continue | 2 seconds: download mode | nothing |
 | Off | on | 2 seconds: download mode | nothing |
 
 In `launcher`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). To wake StickDesk, use KEY1 or KEY2: that is faster than a restart.
@@ -298,6 +301,18 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - The break starts by itself when the work time is up. After the break StickDesk waits until you start it again. The ring around the time fills clockwise from the top: first the work, then the break in its own colour.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Apps**, Pomodoro: 1 to 99 minutes each.
 - StickDesk sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
+
+## Counter
+
+![Counter: 7 of 10 reps in set 1 of 3](docs/img/counter.png)
+
+- **KEY1** adds one, in both button sets.
+- **Hold KEY1** for a second to go back to zero. At zero, hold it for the next option: the plain counter (**+1**) or one of three presets, such as **10×3**: 10 reps in 3 sets.
+- With a preset, StickDesk beeps once when a set is full and shows which set is next. Just press KEY1 for the first rep. After the last set it beeps three times; the next press starts again at 1. With **Sound** off it stays quiet.
+- The ring has a part for every set. With the plain counter it has ten parts and starts again after every ten.
+- **KEY2** goes back to the menu. In `launcher`, **KEY2** takes back a press, also after going back to zero, and **hold KEY2** goes back.
+- Change the presets on the [settings page](#settings-in-your-browser), under **Apps**, Counter: 1 to 99 reps and 1 to 10 sets. If you do that halfway, you finish with the old numbers first.
+- The screen stays on for 2 minutes after a press. When StickDesk wakes up, it shows Counter again with the same count, also after an alarm. Pressing KEY1 to wake it counts too. The count also survives a restart and turning off.
 
 ## Dice
 

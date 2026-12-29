@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define DESK_NAME "StickDesk"
-#define DESK_VERSION "1.5.2"
+#define DESK_VERSION "1.6.0"
 #define AP_ADDR "192.0.2.1"                                // de pagina op het eigen netwerk van StickDesk, zie AP_IP in radio.cpp
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef DESK_GTV
@@ -25,9 +25,9 @@ extern uint8_t gLang;
 #define DESK_BUILD (DESK_GTV&&DESK_CAST?"":DESK_GTV?" · Google TV":DESK_CAST?" · Chromecast":"")
 
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
-                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT, S_LINK, S_NETS, S_FORGET };   // S_LINK: verbonden, met het adres; S_NETS: de opgeslagen netwerken
+                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT, S_LINK, S_NETS, S_FORGET, S_COUNT };   // S_LINK: verbonden, met het adres; S_NETS: de opgeslagen netwerken
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 18, SET_COUNT = 26, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
+enum { MENU_COUNT = 19, SET_COUNT = 26, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
 // Op StickDesk staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina; alleen de laatste hoeft niet vol.
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
        SET_LIGHT, SET_OFF, SET_AUTO, SET_ROT,            // scherm
@@ -43,6 +43,8 @@ enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2,
 enum { DICE_1, DICE_2, DICE_COIN, DICE_100, DICE_MODES };
 enum { POMO_SETS = 3, POMO_MAX = 99 };
 struct Pomo { uint8_t work[POMO_SETS], brk[POMO_SETS]; };   // werk- en pauzetijd in minuten, 1 t/m POMO_MAX
+enum { CNT_SETS = 3, CNT_REPS = 99, CNT_ROUNDS = 10, CNT_MAX = 99999 };   // Teller: aantal voorkeuzes, meeste herhalingen en sets, en hoe ver de gewone teller gaat
+struct Count { uint8_t reps[CNT_SETS], sets[CNT_SETS]; };
 struct Net  { char ssid[33]; uint8_t bssid[6]; int8_t rssi; uint8_t ch; uint8_t auth; bool saved; }; // auth: 0 open 1 WEP 2 WPA 3 WPA2 4 WPA2/3 5 WPA3 6 bedrijf 7 onbekend
 struct Dev  { char name[24]; char kind[26]; int8_t rssi; bool warn; };
 
@@ -103,8 +105,9 @@ struct Ui {
   // klok
   uint32_t swMs; bool swRun; uint32_t laps[3]; uint8_t lapCount;
   uint32_t timerLeft, timerTotal; bool timerRun; bool alarmOn; uint8_t alarmH, alarmM, alarmDays; // dagen: bit0 = zondag
-  const char* alarmText;
+  const char* alarmText; uint8_t alarmApp;               // alarmApp: menu-item waar de melding bij hoort, voor kleur en icoon
   uint32_t pomoLeft, pomoTotal; bool pomoRun, pomoBrk; uint8_t pomoSel; Pomo pomo;
+  uint32_t cntN; uint8_t cntSel, cntReps, cntSets; Count cnt;   // teller: aantal klikken; keuze 0 telt gewoon door, daarna komen de voorkeuzes. cntReps en cntSets: waar hij nu mee telt
   // dobbelen: munt is 1 kop, 2 munt; diceTurn is de cosinus van de draaiende munt, onder nul zie je de andere kant
   uint8_t dice, diceVal[2]; bool diceLit; float diceTurn;
   // weer
@@ -124,11 +127,11 @@ typedef lgfx::LGFX_Sprite Cv;
 enum { THEME_COUNT = 9, THEME_NEON = 1, THEME_RED = 6 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
 const char* themeName(int i); const char* fontName(int i); int fontCount(); const char* faceName(int i);
 const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op StickDesk en op de webpagina
-enum { MENU_GTV = 5, MENU_CAST = 6, MENU_WEATHER = 10, MENU_MISSING = (DESK_GTV ? 0 : 1 << MENU_GTV) | (DESK_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
+enum { MENU_GTV = 5, MENU_CAST = 6, MENU_WEATHER = 10, MENU_TIMER = 13, MENU_POMO = 14, MENU_COUNTER = 15, MENU_MISSING = (DESK_GTV ? 0 : 1 << MENU_GTV) | (DESK_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
 int menuStep(uint32_t hide, int from, int dir);   // volgend (1) of vorig (-1) zichtbaar menu-item
 enum { FACE_ALL = (1 << FACE_COUNT) - 1 };         // alle wijzerplaten verborgen: mag niet
 int faceStep(uint16_t hide, int from, int dir = 1);   // volgende (1) of vorige (-1) zichtbare wijzerplaat; from als er geen andere is
-enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
+enum { THEME_WEB = 10 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren en die van COL_ACC
 int uiDots(Screen s, const Ui& u, int& at);  // aantal dingen waar je hier doorheen loopt en welke er staat; onder de 2 zijn er geen stippen
 enum { DOTS = 5 };                                       // zoveel stippen passen er; is er meer, dan schuiven ze door
 enum { DOG_STEP = 220 };                                 // ms per stap van de hond

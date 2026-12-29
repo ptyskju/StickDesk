@@ -2,6 +2,15 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
+## 1.6.0 (in testing)
+Something to count on.
+- **New app: Counter**, after Pomodoro in the menu. KEY1 adds one. Or count reps in sets, such as 10 reps in 3 sets: StickDesk beeps once when a set is full and shows which set is next, and beeps three times at the end. The ring has a part for every set.
+- **Hold KEY1** for a second to go back to zero. At zero, hold KEY1 to choose the plain counter or one of three presets. In `launcher`, **KEY2** takes back a press, also after going back to zero.
+- Change the presets on the settings page, under **Apps**, Counter: 1 to 99 reps and 1 to 10 sets.
+- Counter stays on the screen for 2 minutes after a press. When StickDesk wakes up it shows Counter again with the same count, also after an alarm or a restart with the power button. Only a button takes you out of it. The press of KEY1 that wakes StickDesk counts too.
+- **Colours:** an app now always has the colour of its tile in the menu, and that colour comes from the theme. Pomodoro was the exception: its tile had a different colour, and its bar changed colour in the break. It now has the first accent colour of the theme everywhere, and so does Counter. The break keeps its own colour in the ring and the text.
+- The alarm screen of Pomodoro now has the tomato and the colour of Pomodoro, instead of those of Timer.
+
 ## 1.5.2 (29 December 2026)
 Wi-Fi you can follow: what is saved, what is happening and where to go next.
 - **Saved networks** are visible: on StickDesk in Settings, Saved Wi-Fi, on the Wi-Fi tab in your browser, and marked in Wi-Fi scan. You can forget a network on StickDesk and in your browser.

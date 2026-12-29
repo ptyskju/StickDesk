@@ -59,7 +59,7 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 - **Uiterlijk:** de pagina en alle voorbeelden krijgen de kleuren van het gekozen thema.
 - **Wijzerplaten:** tik op een wijzerplaat om die op StickDesk te zetten. Wijzerplaten die uit staan, slaat StickDesk over bij het doorbladeren. Je zet ze aan of uit in het bewerkscherm, achter de pen, of meerdere tegelijk bij **Wijzerplaten aan- of uitzetten**. Er blijft er altijd minstens één aan.
 - **Stukjes:** elke wijzerplaat behalve Nixie heeft 2 tot 5 genummerde plekken, voor bijvoorbeeld stappen, accu, temperatuur, wind, datum of wekker. Tik op de pen naast een wijzerplaat voor het bewerkscherm, ook als die nu niet op StickDesk staat. Het plaatje daar komt van StickDesk zelf en toont de nummers; kies per nummer een stukje uit de lijst. De stukjes staan bij elkaar per bron: tijd en datum, weer en zon, apps en accu. In meters, ringen en balken passen alleen stukjes met een schaal. Rechtop geldt dezelfde keuze, op eigen plekken; Systemen heeft daar één extra plek in plaats van de datumbalk. Voor de weerstukjes is je plaats nodig.
-- **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op StickDesk; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de drie Pomodoro-keuzes en de controle op trackers, die doorloopt als je de app Trackers uitzet.
+- **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op StickDesk; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de keuzes van Pomodoro en Teller en de controle op trackers, die doorloopt als je de app Trackers uitzet.
 - **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet StickDesk. Zonder internet, zoals vaak op het wifi van StickDesk zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon. Staat het scherm rechtop, dan staan de voorbeelden en de tekening van de knoppen dat ook.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
 
@@ -103,6 +103,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 | Stopwatch | start / stop | ronde / wissen | terug |
 | Timer | start / pauze | andere tijd | terug |
 | Pomodoro | start / stop | volgende keuze | terug |
+| Teller | +1 | op nul; op nul: volgende keuze | terug |
 | Dobbelen | gooien | volgende keuze | terug |
 | Trackers | zoeken | tag negeren | terug |
 | Instellingen | wijzigen | terug | volgende |
@@ -113,6 +114,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **Lang KEY2** gaat één scherm terug.
 - Valt er niets te bladeren, dan doet kort KEY1 hetzelfde als lang, en is KEY2 voor extra's. Memo: afspelen. Stopwatch: ronde of wissen. Trackers: tag negeren.
 - Timer en Pomodoro: een andere tijd kiezen kan alleen als hij stilstaat.
+- Teller: **KEY1** telt altijd, en **KEY2** haalt er een af.
 - **Aan/uit-knop:** een druk doet niets (hij stopt wel de wekker). Houd hem 3 seconden vast en laat los om StickDesk uit te zetten.
 
 Deze set vervangt `desk`, waar de aan/uit-knop een scherm terugging. Gebruikte je `desk`, dan heb je na het bijwerken `launcher`.
@@ -165,6 +167,17 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - **KEY2** (`launcher`: **lang KEY2**) gaat terug naar het menu.
 - De pauze begint vanzelf. Na de pauze wacht StickDesk tot je weer start. De ring om de tijd vult zich van bovenaf met de klok mee: eerst het werk, dan de pauze in een eigen kleur.
 - De drie keuzes wijzig je op de instellingenpagina bij **Apps**, Pomodoro: 1 tot 99 minuten.
+
+## Teller
+![Teller: 7 van 10 herhalingen in set 1 van 3](docs/img/counter.png)
+
+- **KEY1** telt er een bij, in beide knoppensets.
+- **Lang KEY1** (een seconde) zet de teller op nul. Staat hij op nul, dan kiest lang KEY1 de volgende: gewoon tellen (**+1**) of een van drie voorkeuzes, zoals **10×3**: 10 herhalingen in 3 sets.
+- Bij een voorkeuze piept StickDesk een keer als een set vol is en laat het zien welke set nu komt. Druk gewoon op KEY1 voor de eerste herhaling. Na de laatste set piept het drie keer; de volgende druk begint weer bij 1. Met **Geluid** uit blijft het stil.
+- De ring heeft een vak per set. Bij gewoon tellen zijn het tien vakken en begint hij na elke tien opnieuw.
+- **KEY2** gaat terug naar het menu. Bij `launcher` haalt **KEY2** een druk weg, ook na het op nul zetten, en gaat **lang KEY2** terug.
+- De voorkeuzes wijzig je op de instellingenpagina bij **Apps**, Teller: 1 tot 99 herhalingen en 1 tot 10 sets. Doe je dat halverwege, dan maak je eerst de oude reeks af.
+- Het scherm blijft na een druk 2 minuten aan. Wordt StickDesk wakker, dan staat Teller er weer met dezelfde stand, ook na een wekker. De druk op KEY1 die StickDesk wekt, telt ook mee. De stand blijft bewaard na een herstart en na uitzetten.
 
 ## Dobbelen
 ![Dobbelen, met twee stenen](docs/img/dice.png)

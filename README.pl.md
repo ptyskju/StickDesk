@@ -59,7 +59,7 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 - **Wygląd:** strona i wszystkie podglądy przyjmują kolory wybranego motywu.
 - **Tarcze:** dotknij tarczy, aby ustawić ją na StickDesk. StickDesk pomija wyłączone tarcze przy przełączaniu. Tarczę włączysz lub wyłączysz na ekranie edycji, pod ołówkiem, a kilka naraz w sekcji **Włącz lub wyłącz tarcze**. Co najmniej jedna zawsze zostaje włączona.
 - **Elementy:** każda tarcza oprócz Nixie ma od 2 do 5 ponumerowanych pól, na przykład na kroki, baterię, temperaturę, wiatr, datę lub budzik. Dotknij ołówka obok tarczy, aby otworzyć ekran edycji, także dla tarczy, której teraz nie ma na StickDesk. Obrazek na nim pochodzi z samego StickDesk i pokazuje numery; dla każdego wybierz element z listy pod nim. Elementy są pogrupowane według źródła: czas i data, pogoda i słońce, aplikacje oraz bateria. Do wskaźników, pierścieni i pasków pasują tylko elementy ze skalą. W pionie obowiązuje ten sam wybór, ale w innych miejscach; Systemy mają tam jedno dodatkowe pole zamiast paska z datą. Elementy pogodowe wymagają podania położenia.
-- **Aplikacje:** wyłącz funkcje, których nie używasz. Znikną z menu na StickDesk; same Ustawienia zostają zawsze. Ustawienia danej aplikacji są tuż pod nią: marka TV, cel kroków, trzy opcje Pomodoro i kontrola trackerów w tle, która działa dalej także po wyłączeniu aplikacji Trackery.
+- **Aplikacje:** wyłącz funkcje, których nie używasz. Znikną z menu na StickDesk; same Ustawienia zostają zawsze. Ustawienia danej aplikacji są tuż pod nią: marka TV, cel kroków, opcje Pomodoro i Licznika oraz kontrola trackerów w tle, która działa dalej także po wyłączeniu aplikacji Trackery.
 - **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie StickDesk. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego StickDesk, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie. Gdy ekran jest ustawiony pionowo, podglądy i rysunek przycisków też są pionowe.
 - Strona działa, dopóki na StickDesk jest otwarty ekran parowania. Zamyka się on 5 minut po ostatniej zmianie.
 
@@ -103,6 +103,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 | Stoper | start / stop | okrążenie / wyzeruj | wstecz |
 | Minutnik | start / pauza | inny czas | wstecz |
 | Pomodoro | start / stop | następna opcja | wstecz |
+| Licznik | +1 | wyzeruj; na zerze: następna opcja | wstecz |
 | Kości | rzuć | następna opcja | wstecz |
 | Trackery | szukaj | ignoruj tracker | wstecz |
 | Ustawienia | zmień | wstecz | następne |
@@ -113,6 +114,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **Przytrzymanie KEY2** cofa o jeden ekran.
 - Gdy nie ma czego przewijać, krótkie naciśnięcie KEY1 działa tak samo jak przytrzymanie, a KEY2 służy do dodatków. Memo: odtwarzanie. Stoper: okrążenie lub zerowanie. Trackery: ignorowanie trackera.
 - Minutnik i Pomodoro: inny czas wybierzesz tylko wtedy, gdy odliczanie stoi.
+- Licznik: **KEY1** zawsze liczy, a **KEY2** cofa o jeden.
 - **Przycisk zasilania:** krótkie naciśnięcie nic nie robi (wyłącza tylko dzwoniący budzik). Przytrzymaj go 3 sekundy i puść, aby wyłączyć StickDesk.
 
 Ten układ zastępuje `desk`, w którym przycisk zasilania cofał o jeden ekran. Jeśli używasz `desk`, po aktualizacji będziesz mieć `launcher`.
@@ -165,6 +167,17 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **KEY2** (`launcher`: **przytrzymaj KEY2**) wraca do menu.
 - Przerwa zaczyna się sama. Po przerwie StickDesk czeka, aż uruchomisz go ponownie. Ramka wokół czasu wypełnia się od góry zgodnie z ruchem wskazówek zegara: najpierw praca, potem przerwa w osobnym kolorze.
 - Trzy opcje zmienisz na stronie ustawień w części **Aplikacje**, Pomodoro: od 1 do 99 minut.
+
+## Licznik
+![Licznik: 7 z 10 powtórzeń w serii 1 z 3](docs/img/counter.png)
+
+- **KEY1** dodaje jeden, w obu układach przycisków.
+- **Przytrzymanie KEY1** przez sekundę zeruje licznik. Gdy licznik stoi na zerze, przytrzymanie wybiera następną opcję: zwykły licznik (**+1**) albo jeden z trzech zestawów, na przykład **10×3**, czyli 10 powtórzeń w 3 seriach.
+- W zestawie StickDesk piszczy raz po każdej pełnej serii i pokazuje, która jest następna. Po prostu naciśnij KEY1 przy pierwszym powtórzeniu. Po ostatniej serii piszczy trzy razy, a kolejne naciśnięcie zaczyna od 1. Przy wyłączonym **Dźwięku** jest cicho.
+- Ramka ma osobny odcinek na każdą serię. Zwykły licznik ma ich dziesięć i po każdej dziesiątce zaczyna od nowa.
+- **KEY2** wraca do menu. W `launcher` **KEY2** cofa jedno naciśnięcie, także po wyzerowaniu, a **przytrzymanie KEY2** wraca do menu.
+- Zestawy zmienisz na stronie ustawień w części **Aplikacje**, Licznik: od 1 do 99 powtórzeń i od 1 do 10 serii. Jeśli zrobisz to w trakcie, najpierw dokończysz stary zestaw.
+- Ekran świeci 2 minuty po naciśnięciu. Po wybudzeniu StickDesk znów pokazuje Licznik z tym samym stanem, także po budziku. Naciśnięcie KEY1, które go budzi, też się liczy. Stan przetrwa restart i wyłączenie.
 
 ## Kości
 ![Kości, dwie sztuki](docs/img/dice.png)

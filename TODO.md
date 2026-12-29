@@ -10,7 +10,7 @@ In no particular order. *Notes say what the code already has.*
 - [ ] **Level and inclinometer**, using the built-in BMI270.
 - [ ] **More languages.** *Now EN, NL, PL through `TR(nl,en,pl)`: every new language means editing every call. Move the strings to one table per language first. The web settings page (`TX`) and `tools/preview.py` (`LANGS`) need it too.*
 - [ ] **Metronome and tuner.** *Speaker and microphone are already in use.*
-- [ ] **Organise the main menu**, for example into groups. *18 entries in one flat list today.*
+- [ ] **Organise the main menu**, for example into groups. *19 entries in one flat list today.*
 - [ ] **Planes overhead** from [adsb.lol](https://api.adsb.lol/docs), around the saved location, over Wi-Fi.
 - [ ] **Option to remove steps.** *The Steps app can already be hidden. Full removal also touches watch face pieces and tracker detection, which counts steps to tell if a tag follows you.*
 - [ ] **Projector remote.** *IR sending and learning already exist.*
