@@ -488,7 +488,7 @@ static void cntPill(Cv& c,const Ui& u,int i,int x,int y,int w,int h,Fnt& f){ con
 static void tick_(Cv& c,float x,float y,float s,float w,uint32_t col){ seg(c,x-s*.5f,y,x-s*.12f,y+s*.38f,w,col); seg(c,x-s*.12f,y+s*.38f,x+s*.55f,y-s*.42f,w,col); }   // vinkje
 static void counter(Cv& c,const Ui& u){ rail(c,u,I_COUNT,menuCol(MENU_COUNTER)); const CntNow q=cntNow(u); char b[32]; cntRing(c,u,q,44,3,190,88);
   if(q.next){ T(c,139,34,TR("Nu","Next","Teraz"),F20,MUT,C_); sprintf(b,TR("Set %d van %d","Set %d of %d","Seria %d z %d"),q.set+2,u.cntSets); T(c,139,70,b,fit(c,b,160,{&M36,&F25}),th->a2,C_); }
-  else if(q.done){ tick_(c,80,48,26,3.6f,OK); T(c,150,58,TR("Klaar!","Done!","Koniec!"),M36,FG,C_); sprintf(b,"%u×%u",u.cntReps,u.cntSets); T(c,150,76,b,F18,MUT,C_); }
+  else if(q.done){ const char* s=TR("Klaar!","Done!","Koniec!"); const int w=W(c,s,M36),x=139-(w+38)/2; tick_(c,x+13,48,26,3.6f,OK); T(c,x+38,58,s,M36,FG); sprintf(b,"%u×%u",u.cntReps,u.cntSets); T(c,x+38+w/2,76,b,F18,MUT,C_); }   // vinkje en tekst samen in het midden
   else { if(q.plain) strcpy(b,menuName(MENU_COUNTER)); else sprintf(b,TR("Set %d/%d","Set %d/%d","Seria %d/%d"),q.set+1,u.cntSets); T(c,66,31,b,F18,th->a1); if(!q.plain){ sprintf(b,TR("van %d","of %d","z %d"),u.cntReps); T(c,212,31,b,F18,MUT,R_); } sprintf(b,"%d",q.plain?q.n:q.rep); T(c,139,75,b,D56,FG,C_); }
   for(int i=0;i<=CNT_SETS;i++) cntPill(c,u,i,44+i*48,96,46,30,F20); }
 // Dobbelen: steen, twee stenen, munt of 1-100. Gedimd zolang hij rolt en tot de eerste worp.
