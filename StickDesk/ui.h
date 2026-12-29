@@ -37,7 +37,7 @@ enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
        SET_PAIR };                                       // verbinden
 static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
-enum { KEYS_CLASSIC, KEYS_DESK, KEYS_COUNT };       // knoppensets: classic zoals StickWatch 1.1.0, of desk: KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
+enum { KEYS_CLASSIC, KEYS_LAUNCHER, KEYS_COUNT };   // knoppensets: classic zoals StickWatch 1.1.0, of launcher zoals bmorcelli/Launcher, zie launcherKey(). Launcher staat op de plek van de vroegere set desk
 enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2): geen, een menu-item + 1, of de klok
 enum { DICE_1, DICE_2, DICE_COIN, DICE_100, DICE_MODES };
 enum { POMO_SETS = 3, POMO_MAX = 99 };
@@ -60,7 +60,7 @@ enum : uint8_t { WU_KMH, WU_MS, WU_MPH, WU_COUNT };      // eenheid voor de wind
 enum : uint8_t { WXT_DRY, WXT_TODRY, WXT_TOWET, WXT_WET };   // neerslag: blijft droog, wordt droog om turnH, begint om turnH, houdt aan
 struct WxNow { int16_t t, hi, lo, next[WX_STRIP]; uint8_t c; bool night, old; uint8_t atH, atM;   // old: niet meer bijgewerkt sinds atH:atM
   uint8_t has; int16_t feel; uint8_t hum, wind, gust, dir, rain, turn, turnH; };   // has: bit per WXP_ waarvoor gegevens zijn; wind en gust in km/u, gust 0 = onbekend; dir: windstreek 0 t/m 7 waar de wind vandaan komt, 0 = noord; rain: kans in dit uur, %
-int wxStep(const WxNow& w, int page);                    // het volgende scherm waarvoor er gegevens zijn
+int wxStep(const WxNow& w, int page, int dir = 1);       // het volgende (1) of vorige (-1) scherm waarvoor er gegevens zijn
 
 // Stukjes voor de vakken van een wijzerplaat. De volgorde ligt vast: ze staan zo in het geheugen van StickDesk.
 enum Piece : uint8_t { P_NONE, P_STEPS, P_BAT, P_DAY, P_SEC, P_SUN, P_TEMP, P_DATE, P_WDAY, P_DM, P_MON, P_ALARM, P_HILO, P_LEFT, P_WEEK, P_FEEL, P_WIND, P_RAIN, P_DOG, P_COUNT };
@@ -106,6 +106,7 @@ struct Ui {
   // weer
   WxNow wx; uint8_t wxState; bool wxBusy, fahr; uint8_t wxMark, wxPage, windUnit;
   // instellingen
+  bool rev;                                              // de laatste druk ging naar de vorige keuze: dan beweegt alles de andere kant op
   uint8_t glide; int8_t dotFrom;                          // de actieve stip is onderweg: hoe ver, 1 t/m 100 (0 = staat stil), en waar hij vandaan komt
   uint8_t keys, setSel, rot; bool autoRot; const char* setVal[SET_COUNT];
   // koppelen
@@ -120,7 +121,7 @@ const char* menuName(int i); const char* setName(int i); const char* setOpt(int 
 enum { MENU_GTV = 5, MENU_CAST = 6, MENU_WEATHER = 10, MENU_MISSING = (DESK_GTV ? 0 : 1 << MENU_GTV) | (DESK_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
 int menuStep(uint32_t hide, int from, int dir);   // volgend (1) of vorig (-1) zichtbaar menu-item
 enum { FACE_ALL = (1 << FACE_COUNT) - 1 };         // alle wijzerplaten verborgen: mag niet
-int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerplaat; from als er geen andere is
+int faceStep(uint16_t hide, int from, int dir = 1);   // volgende (1) of vorige (-1) zichtbare wijzerplaat; from als er geen andere is
 enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
 int uiDots(Screen s, const Ui& u, int& at);  // aantal dingen waar je hier doorheen loopt en welke er staat; onder de 2 zijn er geen stippen
 enum { DOTS = 5 };                                       // zoveel stippen passen er; is er meer, dan schuiven ze door

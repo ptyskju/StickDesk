@@ -2,6 +2,12 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
+## Unreleased
+- **New button set `launcher`**, with the same buttons as [Launcher](https://github.com/bmorcelli/Launcher): press KEY1 for next and KEY2 for previous, hold KEY1 to select and KEY2 to go back one screen. It replaces `desk`; if you used that, you have `launcher` after updating. `classic` stays the default and works as before.
+- The power button no longer goes back. In `launcher` a press does nothing, except stopping the alarm; holding it still turns StickDesk off.
+- In `launcher` the shortcut (hold KEY2) only works on the clock, because holding KEY2 goes back everywhere else.
+- Going to the previous item plays the animations in reverse.
+
 ## 1.5.1 (28 December 2026)
 StickDesk now turns its picture by itself.
 - **Auto rotate:** the picture turns along when you turn StickDesk. A new install has it on, after an update it stays off; change it in Settings, on StickDesk or in your browser. While it is on, **Rotate screen** can't be changed and shows the current position. The settings page follows along.
