@@ -20,7 +20,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:12p
 button.go{font:800 26px/1 "Barlow Condensed",sans-serif;background:#F6F36B;color:#0B0620;border:0;border-radius:12px;padding:20px 34px;cursor:pointer}button.go:hover{background:#FFFCA6}
 button.go:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 input{font:inherit;display:block;max-width:100%;margin:12px 0}.no{background:#1D0E4A;color:#fff;border:2px solid #2BE4FF;border-radius:12px;padding:16px 20px;display:block}esp-web-install-button:not(:defined) .no{display:none}
-a{color:inherit}
+a{color:inherit}.bin{display:inline-block;margin-top:16px;font:800 26px/1 "Barlow Condensed",sans-serif;color:#2BE4FF;border:2px solid #2BE4FF;border-radius:12px;padding:18px 28px;text-decoration:none}.bin:hover{background:#1D0E4A}
 </style>
 </head>
 <body>
@@ -29,7 +29,7 @@ a{color:inherit}
 <section><h2>Build from a branch</h2>
 <p id="state" role="status">Looking for a test build…</p>
 <div id="build" hidden><dl><dt>Branch</dt><dd id="branch"></dd><dt>Version</dt><dd id="version"></dd><dt>Built</dt><dd id="built"></dd></dl>
-<esp-web-install-button manifest="build/manifest.json"><button class="go" slot="activate">Install this build</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></div>
+<esp-web-install-button manifest="build/manifest.json"><button class="go" slot="activate">Install this build</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button><a class="bin" id="bin" href="build/stickdesk.bin" download="stickdesk-test.bin">Download .bin</a></div>
 <p>To put another branch here:</p>
 <ol><li>Open the <a href="https://github.com/ptyskju/StickDesk/actions/workflows/firmware.yml">Firmware workflow</a> and press <b>Run workflow</b>.</li>
 <li>Leave <b>Use workflow from</b> on <code>main</code>, and type the branch to test.</li>
@@ -44,7 +44,7 @@ a{color:inherit}
 <script>
 const $=i=>document.getElementById(i);
 fetch('build/manifest.json',{cache:'no-store'}).then(async r=>{if(r.status==404){$('state').textContent='There is no test build at the moment.';return}if(!r.ok)throw 0;
-const m=await r.json();$('branch').textContent=m.test.branch;$('version').textContent=m.version;$('built').textContent=new Date(m.test.built).toLocaleString('en-GB',{dateStyle:'long',timeStyle:'short'});$('state').hidden=true;$('build').hidden=false}).catch(()=>{$('state').textContent='The test build could not be loaded. Reload the page to try again.'});
+const m=await r.json();$('branch').textContent=m.test.branch;$('version').textContent=m.version;$('bin').download='stickdesk-test-'+m.version.replace('+','-')+'.bin';$('built').textContent=new Date(m.test.built).toLocaleString('en-GB',{dateStyle:'long',timeStyle:'short'});$('state').hidden=true;$('build').hidden=false}).catch(()=>{$('state').textContent='The test build could not be loaded. Reload the page to try again.'});
 
 // A file is either the app alone (stickdesk.bin, goes to 0x10000 with the starting files of the install page) or a full image (merged.bin, goes to 0).
 const APP=0x10000,ROOM=0x330000,FLASH=0x800000,CHIP=9;let urls=[];

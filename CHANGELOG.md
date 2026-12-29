@@ -7,7 +7,7 @@ Up to 1.4.0 this project was called StickWatch Ptyskju version.
 - The power button no longer goes back. In `launcher` a press does nothing, except stopping the alarm; holding it still turns StickDesk off.
 - In `launcher` you open the shortcut by pressing KEY2 twice, from any screen.
 - Going to the previous item plays the animations in reverse.
-- Install page: **Download .bin** saves the firmware as a file.
+- Install page and test page: **Download .bin** saves the firmware as a file.
 
 ## 1.5.1 (28 December 2026)
 StickDesk now turns its picture by itself.

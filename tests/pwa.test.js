@@ -282,6 +282,24 @@ test('the test page is never saved', async () => {
   await context.close();
 });
 
+test('the test page offers its own build as a .bin, only when there is one', async () => {
+  const { context, page } = await open();
+  await page.goto(url + 'test/');
+  await page.getByText('There is no test build').waitFor();
+  assert.equal(await page.locator('#bin').isVisible(), false);
+  root = build('t', 'ddddddd', dir => {
+    fs.mkdirSync(path.join(dir, 'test/build'));
+    fs.writeFileSync(path.join(dir, 'test/build/stickdesk.bin'), 'test build');
+    fs.writeFileSync(path.join(dir, 'test/build/manifest.json'), JSON.stringify({ version: '1.0.0+eeeeeee', test: { branch: 'x', built: '2026-01-01T00:00:00Z' }, builds: [] }));
+  });
+  await page.reload();
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#bin').click()]);
+  assert.equal(d.suggestedFilename(), 'stickdesk-test-1.0.0-eeeeeee.bin');
+  assert.equal(fs.readFileSync(await d.path(), 'utf8'), 'test build');
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await context.close();
+});
+
 test('?nosw and the switched-off worker both remove the offline copy of the page', async () => {
   const { context, page } = await open();
   await saved(page); await controlled(page);
