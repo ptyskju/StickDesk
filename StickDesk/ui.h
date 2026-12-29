@@ -38,7 +38,7 @@ enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
 static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_CLASSIC, KEYS_LAUNCHER, KEYS_COUNT };   // knoppensets: classic zoals StickWatch 1.1.0, of launcher zoals bmorcelli/Launcher, zie launcherKey(). Launcher staat op de plek van de vroegere set desk
-enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2): geen, een menu-item + 1, of de klok
+enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2, bij launcher twee keer KEY2): geen, een menu-item + 1, of de klok
 enum { DICE_1, DICE_2, DICE_COIN, DICE_100, DICE_MODES };
 enum { POMO_SETS = 3, POMO_MAX = 99 };
 struct Pomo { uint8_t work[POMO_SETS], brk[POMO_SETS]; };   // werk- en pauzetijd in minuten, 1 t/m POMO_MAX

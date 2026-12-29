@@ -45,7 +45,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 | **Battery** | The charge, and an estimate of what the screen, radio and sleep use |
 | **Upright or sideways** | Every face and app has its own layout for both. See [Upright on your desk](#upright-on-your-desk) |
 | **Raise to wake** | Three levels, and off at night if you like |
-| **Shortcut** | Hold KEY2 to open an app of your choice from any screen (button set `launcher`: from the clock) |
+| **Shortcut** | Hold KEY2 to open an app of your choice from any screen (button set `launcher`: press KEY2 twice) |
 
 ![Moving backgrounds, sideways](docs/img/motion.gif)
 
@@ -122,7 +122,7 @@ KEY1 is the big front button. Hold the StickS3 upright with KEY1 below the scree
 
 There are two button sets. Choose one on StickDesk under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In `classic`, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut. In `launcher` it goes back one screen.
 
-**Shortcut:** **hold KEY2** can open an app of your choice. In `classic` that works from any screen; hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. In `launcher` the shortcut only works on the clock, because holding KEY2 goes back everywhere else. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
+**Shortcut:** **hold KEY2** (`launcher`: press **KEY2** twice) can open an app of your choice from any screen. Do it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
 
 **Dots** show that you can step through something: every press moves the active dot one place. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `launcher` also in the Wi-Fi details, where KEY1 and KEY2 go to the next and previous network.
 
@@ -161,6 +161,7 @@ The same buttons as [Launcher](https://github.com/bmorcelli/Launcher) by bmorcel
 - **Press KEY1:** next. **Press KEY2:** previous.
 - **Hold KEY1:** select, switch, start or stop. On the clock it opens the menu.
 - **Hold KEY2:** back one screen.
+- **Press KEY2 twice:** your shortcut, if you chose one. A single press then waits a quarter of a second to see if a second one follows, so leave a short pause between presses to go back several items.
 - **Nothing to step through?** Then pressing KEY1 does the same as holding it, and KEY2 is for extras.
 
 | Where | KEY1 / KEY2 | Hold KEY1 |

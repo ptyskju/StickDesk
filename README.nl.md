@@ -55,7 +55,7 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 ## Knoppen
 KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Kies een knoppenset bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In `classic`, de standaard, gaat **lang KEY2** vanuit elk ander scherm naar de klok, tenzij je een sneltoets kiest. In `launcher` gaat het één scherm terug.
 
-**Sneltoets:** **lang KEY2** kan een app naar keuze openen. In `classic` werkt dat vanaf elk scherm, in `launcher` alleen op de klok, want verder gaat lang KEY2 daar terug. Voor `classic` geldt ook: druk in die app nog eens lang om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
+**Sneltoets:** **lang KEY2** (`launcher`: twee keer **KEY2**) kan vanaf elk scherm een app naar keuze openen. Doe het in die app nog eens om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
 
 **Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk verplaatst de actieve stip één plek. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `launcher` ook bij de wifi-details, waar KEY1 en KEY2 naar het volgende en vorige netwerk gaan.
 
@@ -89,6 +89,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **KEY1** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie, **KEY2** naar de vorige.
 - **Lang KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu.
 - **Lang KEY2** gaat één scherm terug.
+- **Twee keer KEY2** opent je sneltoets, als je er een koos. Een losse druk wacht dan een kwart seconde of er nog een komt. Laat dus even tijd tussen het drukken als je meerdere keuzes terug wilt.
 - Valt er niets te bladeren, dan doet kort KEY1 hetzelfde als lang, en is KEY2 voor extra's. Memo: afspelen. Stopwatch: ronde of wissen. Trackers: tag negeren.
 - Timer en Pomodoro: een andere tijd kiezen kan alleen als hij stilstaat.
 - **Aan/uit-knop:** een druk doet niets (hij stopt wel de wekker). Houd hem 3 seconden vast en laat los om StickDesk uit te zetten.
