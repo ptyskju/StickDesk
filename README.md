@@ -181,10 +181,10 @@ Explains itself. **KEY1 goes in, hold it to come out. KEY2 goes to the next one.
 - **Press KEY2:** the next clock face, menu item, setting or option. For a few apps an extra: Lap, Play, −1.
 - **Hold KEY1** for 0.8 seconds: back one screen.
 - **Hold KEY2** for 1.2 seconds: back to zero in Timer, Stopwatch, Pomodoro and Counter. In Trackers it ignores the tag, and in Google TV it pairs again if connecting takes too long.
-- **KEY1 and KEY2 together:** a screen with everything the buttons do right here. Try the buttons there: they light up and do nothing. Hold KEY1 or press both again to close it.
+- **KEY1 and KEY2 together:** a picture of StickDesk, turned the way you hold it, with everything the buttons do right here. Try the buttons there: they light up and do nothing. Hold KEY1 or press both again to close it.
 - **Power button:** turns the screen off, or on again. Hold it for 3 seconds to turn StickDesk off.
 
-**Labels** next to the buttons show what each one does. They stay for 12 seconds, or until you press something. Wait 3 seconds after a press and they come back, up to three times per visit, but never over a running timer, stopwatch, Pomodoro or recording. Each label goes away for good once you have used that button twice on that screen, or have seen the label for 8 seconds. **Hold: Back** stays until you have gone back twice, and until then the menu shows all its labels every time. A label with an outline is for holding: it runs empty while you hold, and the action happens when it is empty. Let go earlier and nothing happens. If something isn't possible, a grey label says why.
+**Labels** next to the buttons show what each one does. They stay for 12 seconds, or until you press something. Wait 3 seconds after a press and they come back, up to three times per visit, but never over a running timer, stopwatch, Pomodoro or recording. Each label goes away for good once you have used that button twice on that screen, or have seen the label for 8 seconds. **Hold: Back** stays until you have gone back twice, and until then the menu shows all its labels every time. A label with a dot in a ring is for holding: the ring closes while you hold, and the action happens when it is closed. Let go earlier and nothing happens. If something isn't possible, a grey label says why.
 
 A press counts when you let go. If the button also does something when you hold it, holding for longer than 0.4 seconds is no longer a press. Hold KEY2 where that does nothing, and StickDesk points you to KEY1 for going back.
 

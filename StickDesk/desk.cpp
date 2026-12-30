@@ -459,7 +459,7 @@ static View view(){ enum { BACK_MS=800, RESET_MS=1200 }; View v={}; Act &a=v.tap
   switch(scr){
     case S_FACE: a={"Menu",K1}; b={next,K2}; break;
     case S_MENU: a={TR("Open","Open","Otwórz"),K1}; b={next,K2}; break;
-    case S_WIFI: if(u.netCount&&!u.busy){ a={TR("Details","Details","Szczegóły"),K1L}; b={next,K1}; } else a={scan,[]{ go(S_WIFI); },0,wait}; break;
+    case S_WIFI: if(u.netCount&&!u.busy){ a={TR("Details","Details","Pokaż"),K1L}; b={next,K1}; } else a={scan,[]{ go(S_WIFI); },0,wait}; break;
     case S_WDETAIL: if(u.netCount>1) b={next,[]{ u.sel=turnBy(u.sel,u.netCount,1); go(S_WDETAIL); },0,wait}; break;
     case S_GUARD: a={TR("Opnieuw","Restart","Od nowa"),K1}; break;
     case S_CHAN: a={scan,K1,0,wait}; break;

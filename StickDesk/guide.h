@@ -11,11 +11,11 @@ static struct { int k; bool hold,off,drain,hint; char w[48]; float p; uint32_t t
 static bool gInfo; static struct { int k; bool hold; uint32_t t; } gLit; static uint32_t gNow,gInfoT,gArrive,gTipT,gTipEnd,gTipWas,gRuleT,gLastUp; static int gLast=-1,gShown,gSet; static uint32_t gCount; static bool gMove,gDirty,gOn;   // gRuleT: vasthouden van KEY2 wordt nu uitgelegd, gShown: hoe vaak de uitleg dit bezoek al kwam, gMove: labels mogen bewegen (Beweging)
 static Cv gBase,gTmp; static uint32_t gBusyT;
 
-static const char* gKey(int k){ return k==3?TR("Aan/uit","Power","Zasilanie"):k==2?"KEY2":"KEY1"; }
 static Act gClose(){ return {TR("Sluiten","Close","Zamknij"),nullptr,800,nullptr}; }   // op de klok is er geen Terug, maar het infoscherm sluit wel zo
 static Act gOff(){ return {TR("Uit","Off","Wyłącz"),nullptr,3000,nullptr}; }   // 3000: gelijk aan PWR_HOLD_MS in hw.h
 static void gLabel(int k,bool hold,const char* w,int ms,float p=0,bool drain=false,bool off=false,bool hint=false){ gNote={k,hold,off,drain,hint,"",p,gNow,ms}; snprintf(gNote.w,sizeof gNote.w,"%s",w); gDirty=true; }
-static void gHoldTxt(char* b,size_t n,const char* w){ snprintf(b,n,TR("Lang: %s","Hold: %s","Dłużej: %s"),w); }
+static void gHoldTxt(char* b,size_t n,const char* w){ snprintf(b,n,TR("\1Lang: %s","\1Hold: %s","\1Dłużej: %s"),w); }
+static const char* gHoldNow(const char* w){ static char b[48]; snprintf(b,sizeof b,"\1%s",w); return b; }   // \1 vooraan: een label voor vasthouden, dus met de ring ervoor
 void guideInit(View (*v)(),void (*play)(int)){ gView=v; gPlay=play; }
 void guideReset(){ gDn.k=gLet.k=gNote.ms=0; gInfo=false; gInfoT=gTipT=gTipEnd=gRuleT=gLastUp=0; gLast=-1; gDirty=true; }
 static void gLearn(int i,int n){ if(gLast<0||gLast>=GUIDE_SCREENS) return; uint8_t& v=guideKept.n[gLast][i]; v=std::min<int>(G_DONE,v+n); }   // i: 0 en 1 zijn de drukken van KEY1 en KEY2, 2 is lang KEY2, op de klok de regel over beide knoppen
@@ -30,26 +30,28 @@ static void gFire(int k,bool hold){ gV=gView(); const Act a=hold?gHold:gTap;
 void guidePress(int k,uint32_t t){ gNow=t; gDirty=true;
   if(gDn.k){ if(gDn.k<3&&k<3&&k!=gDn.k&&!gDn.dead&&!gDn.done&&!gDn.both&&t-gDn.t<G_SHOW){ gDn.both=true; gNote.ms=0; gInfo=!gInfo; gInfoT=t; gLit.k=0; if(gInfo) guideKept.n[S_FACE][2]=G_DONE; if(gTipT){ gTipT=0; gTipEnd=t; } } return; }
   gV=gView(); gDn={k,t,false,false,false}; gNote.ms=0; gLet.k=0; gPlay(GS_TICK); if(gTipT){ gTipT=0; gTipEnd=t; } gRuleT=0; gHold=k==3?gOff():gV.hold[k-1]; gTap=k<3?gV.tap[k-1]:Act{}; if(gInfo&&k==1&&!gHold.word) gHold=gClose(); }   // lang KEY1 sluit het infoscherm ook waar geen Terug is, op de klok
+static struct { int k; float p; uint32_t t; } gBack;       // op het infoscherm te vroeg losgelaten: de ring loopt terug
 static bool gCan(){ return gHold.word&&!gHold.no; }
 bool guideRelease(int k,uint32_t t){ gNow=t; if(gDn.k!=k) return false; const uint32_t ms=t-gDn.t; const auto q=gDn; gDn.k=0; gDirty=true; if(q.dead||q.both) return false; gLet={k,t}; if(!q.done||(int32_t)(gArrive-q.t)<0) gLastUp=t; if(q.done) return false;
   if(gHold.word&&gHold.no&&ms>=G_SHOW) return false;
-  if(gCan()&&ms>=G_SHOW){ if(!gInfo||k==3) gLabel(k,true,gHold.word,150,std::min(1.f,(ms-G_SHOW)/(float)(gHold.ms-G_SHOW)),true); return false; }   // op tijd losgelaten: er gebeurt niets
+  if(gCan()&&ms>=G_SHOW){ const float p=std::min(1.f,(ms-G_SHOW)/(float)(gHold.ms-G_SHOW)); if(gInfo) gBack={k,p,t}; else gLabel(k,true,gHoldNow(gHold.word),150,p,true); return false; }   // op tijd losgelaten: er gebeurt niets
   if(k==3){ gInfo=false; return true; } gFire(k,false); return false; }
 
 // ---- Tekenen ----------------------------------------------------------------
-struct GBox { int x,y,w,h; }; enum { GH=26, GS=23 }; enum { GP_TAP, GP_HOLD, GP_OFF, GP_YES }; enum : uint8_t { GE_R=1, GE_B=2, GE_T=4, GE_L=8 };   // GE_: de rand van het beeld waar een knop zit
+struct GBox { int x,y,w,h; }; enum { GH=26, GS=23 }; enum { GP_TAP, GP_HOLD, GP_OFF }; enum : uint8_t { GE_R=1, GE_B=2, GE_T=4, GE_L=8 };   // GE_: de rand van het beeld waar een knop zit
 static float gOut(float x){ x=x<0?0:x>1?1:x; return 1-(1-x)*(1-x)*(1-x); }
 static struct { int w,h; bool tall,flip; } gS;             // flip: een halve slag gedraaid ten opzichte van rechtop met KEY1 onder, of liggend met KEY1 rechts
 static GBox gFlip(GBox b){ return gS.flip?GBox{gS.w-b.x-b.w,gS.h-b.y-b.h,b.w,b.h}:b; }
 static GBox gEdge(int k){ return gFlip(gS.tall?k==1?GBox{16,240,103,0}:k==2?GBox{135,149,0,68}:GBox{0,213,0,27}:k==1?GBox{240,16,0,103}:k==2?GBox{149,0,68,0}:GBox{196,135,44,0}); }   // waar de knop langs het beeld zit; de aan/uit-knop zit er net naast
 static uint8_t gSide(int k){ const uint8_t s=gS.tall?k==1?GE_B:k==2?GE_R:GE_L:k==1?GE_R:k==2?GE_T:GE_B; return !gS.flip?s:s==GE_B?GE_T:s==GE_T?GE_B:s==GE_R?GE_L:GE_R; }
 static Fnt& gFit(Cv& c,const char* s,int w){ return fit(c,s,w,{&F20,&F18,&F16}); }
-static int gPw(const char* s,int max=131){ return std::min(max,W(gTmp,s,gFit(gTmp,s,max-20))+20); }
+// Vasthouden, overal hetzelfde teken: de stip is je vinger, de ring eromheen loopt dicht zolang je blijft. Klaar is een volle schijf. Een vlak dat volloopt leek op laden.
+static void gRing(Cv& c,int x,int y,float p,bool done,uint32_t ink,uint32_t bg){ if(done){ c.fillSmoothCircle(x,y,8,K(c,ink)); return; } const bool go=p>0; c.fillSmoothCircle(x,y,8,K(c,mix(bg,ink,go?35:60))); if(go) c.fillArc(x,y,0,8,-90,-90+360*p,K(c,OK)); c.fillSmoothCircle(x,y,go?6:7,K(c,bg)); c.fillSmoothCircle(x,y,go?4:3,K(c,go?OK:ink)); }
+static int gPw(const char* s,int max=131){ if(*s==1) return std::min(max,W(gTmp,s+1,gFit(gTmp,s+1,max-36))+36); return std::min(max,W(gTmp,s,gFit(gTmp,s,max-20))+20); }
 static void gPill(Cv& c,GBox b,const char* s,int st,float p=0,int over=0){   // over: de randen waar het label buiten beeld doorloopt
-  int X=b.x,Y=b.y,W_=b.w,H_=b.h; if(over&GE_R) W_+=12; if(over&GE_B) H_+=12; if(over&GE_T){ Y-=12; H_+=12; } if(over&GE_L){ X-=12; W_+=12; } const int r=9; Fnt& f=gFit(c,s,b.w-14);
-  auto body=[&](uint32_t fill,uint32_t line,uint32_t ink){ c.fillSmoothRoundRect(X,Y,W_,H_,r,K(c,line)); if(fill!=line) c.fillSmoothRoundRect(X+2,Y+2,W_-4,H_-4,r-2,K(c,fill)); T(c,b.x+b.w/2,b.y+b.h/2+(&f==&F20?7:6),s,f,ink,C_); };
-  c.fillSmoothRoundRect(X-2,Y-2,W_+4,H_+4,r+2,K(c,BG)); if(st==GP_TAP){ body(FG,FG,BG); return; } if(st==GP_YES){ body(OK,OK,on(OK)); return; } if(st==GP_OFF){ body(BTN,BTN,mix(BG,FG,62)); return; }
-  body(BG,FG,FG); const int n=(int)(b.w*p+.5f); if(n>0){ c.setClipRect(b.x,b.y-1,n,b.h+2); body(mix(BG,FG,36),FG,FG); c.clearClipRect(); } }
+  int X=b.x,Y=b.y,W_=b.w,H_=b.h; if(over&GE_R) W_+=12; if(over&GE_B) H_+=12; if(over&GE_T){ Y-=12; H_+=12; } if(over&GE_L){ X-=12; W_+=12; } const bool hold=*s==1,done=hold&&st==GP_TAP; if(hold) s++;
+  const uint32_t fill=done?OK:hold?mix(BG,FG,20):st==GP_OFF?BTN:FG,ink=done?on(OK):hold?FG:st==GP_OFF?mix(BG,FG,62):BG; c.fillSmoothRoundRect(X-2,Y-2,W_+4,H_+4,11,K(c,BG)); c.fillSmoothRoundRect(X,Y,W_,H_,9,K(c,fill));
+  const int y=b.y+b.h/2; Fnt& f=gFit(c,s,b.w-(hold?34:14)); if(hold) gRing(c,b.x+14,y,p,done,ink,fill); T(c,hold?b.x+27:b.x+b.w/2,y+(&f==&F20?7:6),s,f,ink,hold?L:C_); }
 // Waar een label komt: midden op zijn knop, eerst drukken en dan vasthouden. Bij KEY1 zijn dat er vaak twee; die staan boven elkaar en zijn dan GS hoog. Houd je KEY1 rechtop echt vast, dan staat het label boven je duim uit. In het menu blijft de naam van de app vrij.
 static GBox gPlace(int k,bool hold,int w,int other,bool raised){ enum { G=4 }; const GBox e=gEdge(k); const uint8_t s=gSide(k); const bool side=s&(GE_L|GE_R); const int SW=gS.w,SH=gS.h,x0=s==GE_L?0:SW-w;
   if(k==3) return side?GBox{x0,gS.flip?1:SH-GH-1,w,GH}:GBox{gS.flip?0:SW-w,s==GE_T?0:SH-GH,w,GH};
@@ -73,17 +75,24 @@ static void gTips(Cv& c,uint32_t t){ const int wait=gSet&3?G_HOLD:0; const float
   for(int k=2;k>=1;k--){ const Act q=gV.tap[k-1]; const bool A=gSet&k&&q.word&&!q.no,B=k==1&&*w; if(A) gShow(c,k,false,q.word,GP_TAP,0,a,B?gPw(w):0);
     if(B){ const int s=(int)t-wait-500; const float p=s<0?0:s<h.ms?s/(float)h.ms:std::max(0.f,1-(s-h.ms-120)/150.f); gShow(c,1,true,w,GP_HOLD,std::min(1.f,p),b,A?gPw(q.word):0); } }
   if(gSet&4&&b>0){ const char* s=gBoth(true); const int w=gS.tall?127:150; const GBox r=gFlip({4,gS.tall?4:105,w,GH}); keep(gTmp,c); gPill(gTmp,r,s,GP_OFF); if(gTmp.getBuffer()) T(gTmp,r.x+r.w/2,r.y+20,s,gFit(gTmp,s,r.w-14),FG,C_); gFade(c,r,(gMove?b:1)*gMul); } }
-// Het infoscherm: bij elke knop zijn naam en dezelfde labels voor drukken en vasthouden, zo dicht mogelijk bij de echte knop, met een streep precies ernaast.
-static void gInfoDraw(Cv& c){ const bool tall=gS.tall,flip=gS.flip; c.fillScreen(K(c,BG)); const uint32_t soft=mix(BG,FG,68); const char* ho=TR("lang","hold","dłużej");
-  if(tall){ const int y=flip?216:0; R(c,0,y,135,24,BTN); T(c,67,y+17,gBoth(false),F16,FG,C_); } else T(c,flip?9:231,flip?96:49,gBoth(false),F16,soft,flip?L:R_);
-  for(int k=1;k<=3;k++){ const Act a=k==3?Act{TR("Slaap","Sleep","Uśpij")}:gV.tap[k-1],h=k==3?gOff():k==1&&!gV.hold[0].word?gClose():gV.hold[k-1]; const bool held=gDn.k==k&&!gDn.done&&!gDn.both&&!gDn.dead,lit=gLit.k==k&&gNow-gLit.t<650,why=a.no&&lit&&!gLit.hold; const uint32_t ms=gNow-gDn.t,ink=held||lit?FG:soft,bar=held||lit?OK:FG;
-    const uint8_t s=gSide(k); GBox e=gEdge(k); if(s&(GE_L|GE_R)){ e.w=4; e.x=s==GE_L?0:gS.w-4; } else { e.h=4; e.y=s==GE_T?0:gS.h-4; } R(c,e.x,e.y,e.w,e.h,bar);   // de streep ligt precies naast de echte knop
-    const char* w=why?a.no:a.word; int xa,xb,py; const int wa=w?gPw(w,why?121:tall?61:78):0,wb=h.word&&!why?gPw(h.word,tall?59:72):0;
-    if(!tall){ const int cap=W(c,gKey(k),F16)+6,hw=wb?W(c,ho,F16)+10:0,all=cap+wa+hw+wb,x=flip?9:231-all; py=k==1?54:(k==2)==flip?101:8; xa=x+cap; xb=xa+wa+hw; T(c,x,py+19,gKey(k),F16,ink); if(wb) T(c,xb-4-W(c,ho,F16),py+19,ho,F16,ink); }   // liggend past alles op een regel, tegen de kant van de knoppen
-    else { static const uint8_t Y[2][3]={{208,149,86},{22,79,142}}; py=Y[flip][k-1]; const int cap=W(c,gKey(k),F16),first=std::max(wa,wb?cap+6:cap),all=first+(wb?4+wb:0); xa=k==1?(135-all)/2:s==GE_L?9:126-all; xb=xa+first+4;
-      T(c,xa+2,py-5,gKey(k),F16,ink); if(wb) T(c,xb+2,py-5,ho,F16,ink); if(k==3){ R(c,s==GE_L?0:133,flip?27:py+12,2,flip?py-13:201-py,bar); R(c,s==GE_L?0:126,py+12,9,2,bar); } }   // de aan/uit-knop zit in de hoek onder KEY1: een dunne lijn loopt van zijn woorden naar de knop
-    if(w) gPill(c,{xa,py,wa,GH},w,a.no?GP_OFF:(held&&ms<G_SHOW)||(lit&&!gLit.hold)?GP_YES:GP_TAP);
-    if(wb){ const float p=held&&!h.no&&ms>=G_SHOW?std::min(1.f,(ms-G_SHOW)/(float)(h.ms-G_SHOW)):0; gPill(c,{xb,py,wb,GH},h.word,h.no?GP_OFF:lit&&gLit.hold?GP_YES:GP_HOLD,p); } } }
+// Het infoscherm: StickDesk zelf, gedraaid zoals je hem vasthoudt, met bij elke knop groot wat een druk doet en eronder wat vasthouden doet. Zonder lijst: de woorden staan bij de knop.
+struct GKey { Act a,h; const char* w; bool lit,on,done; float p; };       // w: het woord of waarom het niet kan, lit: de knop licht op, on: gedrukt, done: lang genoeg vastgehouden, p: hoe ver de ring dicht is
+static GKey gKey(int k){ GKey q; q.a=k==3?Act{TR("Slaap","Sleep","Uśpij")}:gV.tap[k-1]; q.h=k==3?gOff():k==1&&!gV.hold[0].word?gClose():gV.hold[k-1]; const bool held=gDn.k==k&&!gDn.done&&!gDn.both&&!gDn.dead,lit=gLit.k==k&&gNow-gLit.t<650; const uint32_t ms=gNow-gDn.t;
+  q.done=lit&&gLit.hold; const bool why=q.a.no&&lit&&!gLit.hold; q.w=why?q.a.no:q.a.word; if(why) q.h.word=nullptr; q.p=held&&q.h.word&&!q.h.no&&ms>=G_SHOW?std::min(1.f,(ms-G_SHOW)/(float)(q.h.ms-G_SHOW)):0; if(!held&&gBack.k==k&&gNow-gBack.t<150) q.p=gBack.p*(1-gOut((gNow-gBack.t)/150.f));
+  q.lit=held||lit; q.on=!q.a.no&&((held&&q.p<=0)||(lit&&!gLit.hold)); return q; }
+static void gWord(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t ink,bool plate,Al a){ const int w=W(c,s,f),l=a==L?x:a==R_?x-w:x-w/2,h=&f==&F16?17:&f==&F18?19:21; if(plate) c.fillSmoothRoundRect(l-5,y-h+4,w+10,h,6,K(c,OK)); T(c,l,y,s,f,plate?on(OK):ink); }   // y: de grondlijn
+static GBox gPart(int i,int ox,int oy){ static const GBox P[2][5]={{{0,0,37,75},{4,5,29,46},{6,55,25,15},{37,37,4,17},{-4,57,4,13}},{{0,0,40,80},{4,5,32,53},{6,61,28,15},{40,40,4,19},{-4,61,4,14}}};   // kast, scherm, KEY1, KEY2 en aan/uit, rechtop met KEY1 onder
+  const bool tall=gS.tall; const GBox r=P[tall][i]; const int bw=P[tall][0].w,bh=P[tall][0].h; GBox b=tall?r:GBox{r.y,bw-r.x-r.w,r.h,r.w}; if(gS.flip){ b.x=(tall?bw:bh)-b.x-b.w; b.y=(tall?bh:bw)-b.y-b.h; } b.x+=ox; b.y+=oy; return b; }
+static void gInfoDraw(Cv& c){ const bool tall=gS.tall,flip=gS.flip; const uint32_t soft=mix(BG,FG,68); const char* ho=TR("lang","hold","dłużej"); const GKey q[3]={gKey(1),gKey(2),gKey(3)}; c.fillScreen(K(c,BG));
+  const int ox=tall?flip?85:10:flip?145:30,oy=tall?flip?129:31:49; for(int i=0;i<5;i++){ const GBox b=gPart(i,ox,oy); c.fillSmoothRoundRect(b.x,b.y,b.w,b.h,i==0?8:i==1?4:i==2?6:2,K(c,i==0?mix(BG,FG,30):i==1?BG:q[i-2].lit?OK:FG)); }
+  auto tap=[&](int k,int x,int y,Al a,int mw){ const GKey& r=q[k-1]; if(!r.w) return; const char* sp=strrchr(r.w,' '); if(sp&&W(c,r.w,F16)>mw-6){ char b[32]; snprintf(b,sizeof b,"%.*s",(int)(sp-r.w),r.w); gWord(c,x,y-9,b,F18,soft,false,a); gWord(c,x,y+9,sp+1,F18,soft,false,a); return; }   // past het niet, dan over twee regels
+    gWord(c,x,y,r.w,tall||k==1?gFit(c,r.w,mw):fit(c,r.w,mw,{&F18,&F16}),r.a.no?soft:FG,r.on,a); };
+  auto hold=[&](int k,int x,int y,Al a,bool two=false){ const GKey& r=q[k-1]; const char* s=r.h.word; if(!s) return; const int wo=W(c,ho,F16),ws=W(c,s,F16),all=21+(two?std::max(wo,ws):wo+5+ws); int l=a==L?x:a==R_?x-all:x-all/2; gRing(c,l+8,y-5,r.p,r.done,r.done?OK:r.h.no?soft:FG,BG); l+=21; T(c,l,y,ho,F16,soft); gWord(c,two?l:l+wo+5,two?y+17:y,s,F16,r.h.no?soft:FG,r.done,L); };   // two: naast het apparaat past het alleen op twee regels
+  const Al a=flip?R_:L; const bool h2=q[1].h.word;
+  if(tall){ const int x=flip?121:14,x2=flip?76:59,y1=flip?95:140,y3=flip?44:201; tap(2,x2,flip?h2?153:165:h2?72:86,a,74); hold(2,x2,flip?171:90,a,true); tap(1,x,y1,a,110); hold(1,x,y1+19,a); tap(3,x,y3,a,110); hold(3,x,y3+19,a);
+    R(c,ox+19,flip?117:112,2,12,q[0].lit?OK:soft); const uint32_t l=q[2].lit?OK:soft; R(c,flip?126:7,flip?y3-7:108,2,flip?139-y3:y3-113,l); R(c,flip?123:7,y3-7,5,2,l);   // een lijn van KEY1 en van de aan/uit-knop naar hun woorden
+    const int y=flip?218:0; R(c,0,y,135,22,BTN); T(c,67,y+16,gBoth(false),F16,FG,C_); }
+  else { const GBox b2=gPart(3,ox,oy),b3=gPart(4,ox,oy); const int m2=b2.x+b2.w/2,m3=b3.x+b3.w/2,up=17,lo=108,y2=flip?lo:up,y3=flip?up:lo,x=flip?137:113; tap(2,m2,y2+(h2?0:flip?4:12),C_,100); hold(2,m2,y2+18,C_); tap(3,m3,y3,C_,100); hold(3,m3,y3+18,C_); tap(1,x,64,a,100); hold(1,x,83,a); T(c,flip?3:237,14,gBoth(false),F16,soft,flip?L:R_); } }
 
 // Houdt de tijd bij. true: er is iets te tekenen, ook als het scherm eronder stilstaat. rest: er beweegt niets en het scherm is van deze stand af klaar.
 bool guideTick(Screen s,uint32_t t,bool rest,bool quiet){ gNow=t; gV=gView(); if((int)s!=gLast){ if(gLast>=0&&gDn.k&&!gDn.done) gDn.dead=true; gLast=s; gArrive=t; gTipT=gTipEnd=gTipWas=gRuleT=0; gShown=0; }
@@ -94,9 +103,9 @@ bool guideTick(Screen s,uint32_t t,bool rest,bool quiet){ gNow=t; gV=gView(); if
   if(gTipT&&(!ok||gV.live)){ gTipT=0; gTipEnd=t; } if(gTipT){ const int n=(t-gCount)/100; if(n){ gCount+=n*100; for(int i=0;i<3;i++) if(gSet>>i&1) gLearn(i,n); } }
   if(gTipT&&t-gTipT>G_LEN){ gTipT=0; gTipEnd=t; } if(gNote.ms&&t-gNote.t>=(uint32_t)gNote.ms){ gNote.ms=0; gDirty=true; }
   if(gDn.k==2&&!gDn.dead&&!gDn.done&&!gDn.both&&!gInfo&&!gHold.word&&gV.hold[0].word&&t-gDn.t>=800){ gDn.done=true; gPlay(GS_NO); gWayBack(); }   // wie hier uit gewoonte KEY2 vasthoudt: teruggaan zit op KEY1
-  if(gDn.k&&gDn.k<3&&!gDn.dead&&!gDn.done&&!gDn.both&&gCan()&&t-gDn.t>=gHold.ms){ gDn.done=true; if(!gInfo) gLabel(gDn.k,true,gHold.word,200,1); gFire(gDn.k,true); }
+  if(gDn.k&&gDn.k<3&&!gDn.dead&&!gDn.done&&!gDn.both&&gCan()&&t-gDn.t>=gHold.ms){ gDn.done=true; if(!gInfo) gLabel(gDn.k,true,gHoldNow(gHold.word),200,1); gFire(gDn.k,true); }
   { const Act h=gV.hold[1]; const bool can=teach&&!gTipT&&h.word&&!h.no&&(all||q.n[s][2]<G_DONE); if(can&&!gRuleT&&here&&t-gLastUp>1000&&t-gArrive>1000) gRuleT=t; if(!can) gRuleT=0; if(gRuleT&&t-gRuleT>3000){ gLearn(2,G_DONE); gRuleT=0; gLastUp=gArrive; } }   // de eerste keer dat vasthouden van KEY2 iets kan, in zijn eentje
-  const bool now=gDn.k||gTipT||gRuleT||gNote.ms||(gTipEnd&&t-gTipEnd<160)||(gLet.k&&t-gLet.t<160)||(gInfoT&&t-gInfoT<240)||(gInfo&&gLit.k&&t-gLit.t<700); const bool was=gOn; gOn=now||gInfo; const bool idle=gTipT&&t-gTipT>G_HOLD+500+1500&&!gDn.k&&!gDirty; if(now&&idle&&t-gBusyT<200) return false; if(now) gBusyT=t; const bool r=now||gDirty||was!=gOn; gDirty=false; return r; }   // een uitleg die stilstaat hoeft niet elke lus opnieuw
+  const bool now=gDn.k||gTipT||gRuleT||gNote.ms||(gTipEnd&&t-gTipEnd<160)||(gLet.k&&t-gLet.t<160)||(gInfoT&&t-gInfoT<240)||(gInfo&&((gLit.k&&t-gLit.t<700)||(gBack.k&&t-gBack.t<200))); const bool was=gOn; gOn=now||gInfo; const bool idle=gTipT&&t-gTipT>G_HOLD+500+1500&&!gDn.k&&!gDirty; if(now&&idle&&t-gBusyT<200) return false; if(now) gBusyT=t; const bool r=now||gDirty||was!=gOn; gDirty=false; return r; }   // een uitleg die stilstaat hoeft niet elke lus opnieuw
 static bool gReady(Cv& c){ gS={(int)c.width(),(int)c.height(),c.height()>c.width(),false}; for(Cv* m:{&gBase,&gTmp}) if(!m->getBuffer()||m->width()!=c.width()){ m->deleteSprite(); m->setColorDepth(16); m->setPsram(true); if(!m->createSprite(c.width(),c.height())) return false; } return true; }
 static bool gDrawn; void guideClean(Cv& c){ if(gDrawn&&gBase.getBuffer()) memcpy(c.getBuffer(),gBase.getBuffer(),c.width()*c.height()*2); gDrawn=false; }   // het scherm zonder labels terug, voordat uiShow() daar de beweging uit begint; na het draaien staan de punten nog in de oude maten, en dat hoort zo
 void guideDraw(Cv& c,const Ui& u,bool move){ const uint32_t t=gNow; gMove=move; if(!gOn||!gReady(c)) return; gS.flip=u.rot==1||u.rot==2; keep(gBase,c); gDrawn=true;
@@ -105,5 +114,5 @@ void guideDraw(Cv& c,const Ui& u,bool move){ const uint32_t t=gNow; gMove=move; 
   const uint32_t dt=t-gDn.t; const bool down=gDn.k&&!gDn.dead&&!gDn.both&&!gDn.done; auto other=[&](int k,bool hold){ if(k==3) return 0; const Act& o=hold?gV.tap[k-1]:gV.hold[k-1]; return o.word?gPw(o.word):0; };
   if(!gInfo){ if(down) gMark(c,gDn.k,move?.7f+.3f*gOut(dt/80.f):1,1); else if(gLet.k&&t-gLet.t<120) gMark(c,gLet.k,1,move?1-(t-gLet.t)/120.f:1); }
   if(gInfo||(gInfoT&&t-gInfoT<180)){ if(gInfo&&(!move||t-gInfoT>=180)) gInfoDraw(c); else if(move){ gInfoDraw(gTmp); const float p=ease((t-gInfoT)/180.f); blend(c,c,gTmp,{0,0,gS.w,gS.h,0},gInfo?p:1-p); } }
-  if(down&&dt>=G_SHOW&&gHold.word&&(!gInfo||gDn.k==3)){ const float a=gOut((dt-G_SHOW)/180.f); if(gHold.no) gShow(c,gDn.k,true,gHold.no,GP_OFF,0,a,0,true,true); else gShow(c,gDn.k,true,gHold.word,GP_HOLD,std::min(1.f,(dt-G_SHOW)/(float)(gHold.ms-G_SHOW)),a,other(gDn.k,true),true,true); }
+  if(down&&dt>=G_SHOW&&gHold.word&&!gInfo){ const float a=gOut((dt-G_SHOW)/180.f); if(gHold.no) gShow(c,gDn.k,true,gHold.no,GP_OFF,0,a,0,true,true); else gShow(c,gDn.k,true,gHoldNow(gHold.word),GP_HOLD,std::min(1.f,(dt-G_SHOW)/(float)(gHold.ms-G_SHOW)),a,other(gDn.k,true),true,true); }
   else if(gNote.ms){ const float q=std::min(1.f,(t-gNote.t)/(float)gNote.ms),in=gOut((t-gNote.t+16)/150.f); if(gNote.hint) gShow(c,gNote.k,true,gNote.w,GP_HOLD,0,std::min(in,1-ramp(.9f,1,q))); else if(gNote.hold) gShow(c,gNote.k,true,gNote.w,gNote.drain?GP_HOLD:GP_TAP,gNote.drain?gNote.p*(1-gOut(q)):1,1-ramp(.5f,1,q),other(gNote.k,true),true); else gShow(c,gNote.k,false,gNote.w,gNote.off?GP_OFF:GP_TAP,0,std::min(in,1-ramp(.92f,1,q))); } }
