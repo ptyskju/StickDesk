@@ -226,7 +226,7 @@ static const Fld FLD[]={
   {"face",&PairCfg::face,FACE_COUNT,FLD_FACE,G_FACES,false},
   {"trackers",&PairCfg::trackers,2,SET_TRACK,G_APPS,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,G_APPS,false}, {"fahr",&PairCfg::fahr,2,SET_TEMP,G_APPS,false}, {"wind",&PairCfg::wind,WU_COUNT,SET_WIND,G_APPS,false}, {"wx",&PairCfg::wxEvery,WX_EVERY,FLD_WX,G_APPS,false},
   {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,G_ALARM,true}, {"sound",&PairCfg::sound,3,SET_SOUND,G_ALARM,false},
-  {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,G_KEYS,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,G_KEYS,false}, {"click",&PairCfg::click,2,SET_CLICK,G_KEYS,true}, {"tips",&PairCfg::tips,TIPS_COUNT,SET_TIPS,G_KEYS,false},
+  {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,G_KEYS,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,G_KEYS,false}, {"click",&PairCfg::click,2,SET_CLICK,G_KEYS,true}, {"tips",&PairCfg::tips,2,SET_TIPS,G_KEYS,true},
   {"light",&PairCfg::light,4,SET_LIGHT,G_SCREEN,false}, {"off",&PairCfg::off,3,SET_OFF,G_SCREEN,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,G_SCREEN,false}, {"night",&PairCfg::night,2,SET_NIGHT,G_SCREEN,true}, {"auto",&PairCfg::autoRot,2,SET_AUTO,G_SCREEN,true}, {"rot",&PairCfg::rot,4,SET_ROT,G_SCREEN,false},
   {"lang",&PairCfg::lang,LANG_COUNT,SET_LANG,G_SYSTEM,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,G_SYSTEM,false}, {"sync",&PairCfg::sync,2,SET_SYNC,G_SYSTEM,true} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
@@ -258,7 +258,7 @@ static void sendSettings(){
   char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,(unsigned)pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"cnt\":["; for(int i=0;i<CNT_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.cnt.reps[i],pc.cnt.sets[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+=']'; jslots(o); o+='}';
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets
-  PairCfg c=pc; long v; int got=0; bool ok=true;
+  PairCfg c=pc; long v; int got=0; bool ok=true; c.tips=0;   // tips is een knop: 1 toont alle uitleg nog een keer
   for(auto& f:FLD) if(web->hasArg(f.key)){ got++; if(num(f.key,0,fldN(f)-1,v)) c.*f.f=v; else ok=false; }
   if(c.hold&&MENU_MISSING>>(c.hold-1)&1) ok=false;          // die app zit niet in deze versie
   if(web->hasArg("rot")&&pc.autoRot&&c.autoRot) ok=false;               // dan bepaalt de sensor de stand

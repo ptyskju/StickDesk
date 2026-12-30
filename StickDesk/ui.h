@@ -143,7 +143,7 @@ int uiHold(Cv& c, Screen s, const Ui& u, float p);       // de lijn die volloopt
 // Knoppenset guide, zie guide.h. Per scherm staat er een lijst van wat elke knop doet; labels, infoscherm en actie lezen allemaal dezelfde.
 struct Act { const char* word; void (*run)(); int ms; const char* no; };   // word: nullptr = niets. ms: zo lang vasthouden, bij een druk 0. no: waarom het nu niet kan
 struct View { Act tap[2], hold[2]; };                    // [0] KEY1, [1] KEY2
-enum { TIPS_ONCE, TIPS_ALWAYS, TIPS_OFF, TIPS_COUNT }; enum { GS_TICK, GS_LAND, GS_NO };   // geluid: ingedrukt, vasthouden gelukt, kan niet
+enum { TIPS_ONCE, TIPS_ALWAYS, TIPS_OFF, TIPS_COUNT }; enum { GS_TICK, GS_LAND, GS_NO, GS_COUNT };   // geluid: ingedrukt, vasthouden gelukt, kan niet
 struct GuideSaved { uint8_t ver, click, tips, back; uint32_t seen, seenHold; }; extern GuideSaved guideKept;   // bewaard: knopgeluid, uitleg, of lang KEY2 al eens gebruikt is, en een bit per scherm waarvan de uitleg gezien is
 void guideInit(View (*view)(), void (*play)(int sound));
 void guidePress(int k, uint32_t t);                      // 1 = KEY1, 2 = KEY2, 3 = aan/uit-knop

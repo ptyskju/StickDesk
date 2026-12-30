@@ -94,8 +94,8 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **Lang KEY1** (anderhalve seconde) zet Timer, Stopwatch, Pomodoro en Teller terug naar het begin. Bij Trackers negeert het de tag, en bij Google TV koppelt het opnieuw als verbinden te lang duurt.
 - **KEY1 en KEY2 samen** toont alles wat de knoppen op dit scherm doen. Probeer ze daar gerust: ze lichten op en doen niets. Sluiten: lang KEY2, of weer beide knoppen.
 - **Aan/uit-knop:** zet het scherm uit, of weer aan. Houd hem 3 seconden vast om StickDesk uit te zetten.
-- **Labels** naast de knoppen laten zien wat ze doen, de eerste keer dat je een scherm opent. Ze verdwijnen als je iets indrukt, of na 7 seconden. Een label met een rand is voor lang drukken: het loopt leeg zolang je vasthoudt, en is het leeg, dan gebeurt het. Laat je eerder los, dan gebeurt er niets. Kan iets niet, dan zegt een grijs label waarom.
-- Bij **Instellingen**: **Knoppenuitleg** kan *eenmalig*, *altijd* of *uit* zijn; kies je weer *eenmalig*, dan verschijnt elk label nog een keer. **Knopgeluid** zet de korte tikjes uit.
+- **Labels** naast de knoppen laten zien wat ze doen, de eerste keer dat je een scherm opent. Ze verdwijnen als je iets indrukt, of na 7 seconden (op de klok na ongeveer 20). Een label met een rand is voor lang drukken: het loopt leeg zolang je vasthoudt, en is het leeg, dan gebeurt het. Laat je eerder los, dan gebeurt er niets. Kan iets niet, dan zegt een grijs label waarom.
+- Bij **Instellingen**: druk op KEY1 bij **Knoppenuitleg** om die te resetten: StickDesk gaat terug naar de klok en elk label verschijnt nog een keer. **Knopgeluid** zet de korte tikjes uit.
 
 **`classic`** werkt zoals StickWatch 1.1.0. De aan/uit-knop herstart dan StickDesk, dubbel drukken zet hem uit en 2 seconden vasthouden start de downloadstand.
 

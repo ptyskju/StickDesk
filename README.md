@@ -184,11 +184,11 @@ Explains itself. **KEY1 does it, KEY2 goes to the next one.** That is the same o
 - **KEY1 and KEY2 together:** a screen with everything the buttons do right here. Try the buttons there: they light up and do nothing. Hold KEY2 or press both again to close it.
 - **Power button:** turns the screen off, or on again. Hold it for 3 seconds to turn StickDesk off.
 
-**Labels** next to the buttons show what each one does the first time you open a screen. They disappear as soon as you press something, or after 7 seconds. A label with an outline is for holding: it runs empty while you hold, and the action happens when it is empty. Let go earlier and nothing happens. If something isn't possible, a grey label says why.
+**Labels** next to the buttons show what each one does the first time you open a screen. They disappear as soon as you press something, or after 7 seconds; on the clock after about 20, because a line of text there tells you about pressing both keys. A label with an outline is for holding: it runs empty while you hold, and the action happens when it is empty. Let go earlier and nothing happens. If something isn't possible, a grey label says why.
 
 A press counts when you let go. Hold for longer than 0.4 seconds and it is no longer a press.
 
-Under **Settings** (or on the settings page): **Button tips** can be *once*, *always* or *off*; choosing *once* again shows every label one more time. **Key sounds** turns the short ticks off. They also stay quiet with **Sound** off, and in Sound level, Memo and Learn, where they would get in the way.
+Under **Settings** (or on the settings page): press KEY1 on **Button tips** to reset them: StickDesk goes back to the clock and shows every label one more time. **Key sounds** turns the short ticks off. They also stay quiet with **Sound** off, and in Sound level, Memo and Learn, where they would get in the way.
 
 | Where | KEY1 | KEY2 | Hold KEY1 |
 |---|---|---|---|

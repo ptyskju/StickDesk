@@ -94,8 +94,8 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **Przytrzymanie KEY1** (półtorej sekundy) zeruje Minutnik, Stoper, Pomodoro i Licznik. W Trackerach pomija znaleziony tracker, a w Google TV paruje ponownie, gdy łączenie trwa zbyt długo.
 - **KEY1 i KEY2 razem** pokazują wszystko, co przyciski robią na tym ekranie. Możesz je tam wypróbować: podświetlają się i nic nie robią. Aby zamknąć, przytrzymaj KEY2 albo znów naciśnij oba.
 - **Przycisk zasilania:** wyłącza lub włącza ekran. Przytrzymaj go 3 sekundy, aby wyłączyć StickDesk.
-- **Etykiety** przy przyciskach pokazują, co robią, gdy pierwszy raz otwierasz dany ekran. Znikają po naciśnięciu przycisku albo po 7 sekundach. Etykieta z obwódką dotyczy przytrzymania: opróżnia się, gdy trzymasz przycisk, i gdy jest pusta, akcja się wykonuje. Jeśli puścisz wcześniej, nic się nie stanie. Gdy czegoś nie da się zrobić, szara etykieta mówi dlaczego.
-- W **Ustawieniach**: **Podpowiedzi** mogą być *raz*, *zawsze* lub *wył.*; ponowny wybór *raz* pokaże każdą etykietę jeszcze raz. **Dźwięk klawiszy** wyłącza krótkie kliknięcia.
+- **Etykiety** przy przyciskach pokazują, co robią, gdy pierwszy raz otwierasz dany ekran. Znikają po naciśnięciu przycisku albo po 7 sekundach (na zegarze po około 20). Etykieta z obwódką dotyczy przytrzymania: opróżnia się, gdy trzymasz przycisk, i gdy jest pusta, akcja się wykonuje. Jeśli puścisz wcześniej, nic się nie stanie. Gdy czegoś nie da się zrobić, szara etykieta mówi dlaczego.
+- W **Ustawieniach**: naciśnij KEY1 na **Podpowiedzi**, aby je zresetować: StickDesk wróci do zegara i pokaże każdą etykietę jeszcze raz. **Dźwięk klawiszy** wyłącza krótkie kliknięcia.
 
 **`classic`** działa jak StickWatch 1.1.0. Przycisk zasilania restartuje wtedy StickDesk, dwa naciśnięcia go wyłączają, a przytrzymanie przez 2 sekundy uruchamia tryb pobierania.
 
