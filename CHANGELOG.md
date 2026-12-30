@@ -4,8 +4,8 @@ Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
 ## 1.5.4 (in testing)
 Buttons that explain themselves.
-- **New button set: `guide`**, for now the default. KEY1 does it, KEY2 goes to the next one, on every screen. Hold KEY2 for a second to go back, hold KEY1 for a second and a half to reset. The power button turns the screen off, or StickDesk itself if you hold it for 3 seconds.
-- **Labels** next to the buttons show what they do the first time you open a screen. Holding has its own label, which runs empty until the action happens. What isn't possible is grey and says why.
+- **New button set: `guide`**, for now the default. KEY1 goes in, KEY2 goes to the next one, on every screen. Hold KEY1 for a second to go back, hold KEY2 for a second and a half to reset. The power button turns the screen off, or StickDesk itself if you hold it for 3 seconds.
+- **Labels** next to the buttons show what they do. They stay for 12 seconds and come back when you pause, until you know them; the menu repeats them until you have gone back twice. Holding has its own label, which runs empty until the action happens. What isn't possible is grey and says why.
 - **Press KEY1 and KEY2 together** for a screen with everything the buttons do right there. You can try them without changing anything.
 - **Key sounds:** a short tick for a press. Turn it off with **Key sounds**. **Button tips** resets the labels: back to the clock, and each one shows again. Both are in Settings and on the settings page.
 - **After updating, every StickDesk switches to `guide` once.** Change it back under Settings, Buttons; your choice then stays. `classic` and `launcher` work as before.

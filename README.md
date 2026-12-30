@@ -161,9 +161,9 @@ The hotspot has to use 2.4 GHz. On iPhone 12 and newer, turn on **Maximize Compa
 
 KEY1 is the big front button. Hold the StickS3 upright with KEY1 below the screen: KEY2 is then on the right side and the power button on the left.
 
-There are three button sets: `guide` (the default), `launcher` and `classic`. Choose one on StickDesk under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In `classic`, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut. In `guide` and `launcher` it goes back one screen.
+There are three button sets: `guide` (the default), `launcher` and `classic`. Choose one on StickDesk under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In `classic`, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut. In `launcher` it goes back one screen; in `guide`, **hold KEY1** does that.
 
-**Shortcut** (`classic` only)**:** **hold KEY2** can open an app of your choice from any screen. Do it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut. In `guide` and `launcher`, holding KEY2 goes back, so the shortcut is greyed out there; your choice is kept for `classic`.
+**Shortcut** (`classic` only)**:** **hold KEY2** can open an app of your choice from any screen. Do it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut. `guide` and `launcher` use the buttons for something else, so the shortcut is greyed out there; your choice is kept for `classic`.
 
 **Dots** show that you can step through something: every press moves the active dot one place. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `guide` and `launcher` also in the Wi-Fi details, where you can step through the networks.
 
@@ -175,22 +175,22 @@ There are three button sets: `guide` (the default), `launcher` and `classic`. Ch
 
 ### guide
 
-Explains itself. **KEY1 does it, KEY2 goes to the next one.** That is the same on every screen.
+Explains itself. **KEY1 goes in, hold it to come out. KEY2 goes to the next one.** That is the same on every screen.
 
 - **Press KEY1:** what the screen is for: open, change, send, start or stop.
 - **Press KEY2:** the next clock face, menu item, setting or option. For a few apps an extra: Lap, Play, Undo.
-- **Hold KEY2** for a second: back one screen.
-- **Hold KEY1** for a second and a half: back to zero in Timer, Stopwatch, Pomodoro and Counter. In Trackers it ignores the tag, and in Google TV it pairs again if connecting takes too long.
-- **KEY1 and KEY2 together:** a screen with everything the buttons do right here. Try the buttons there: they light up and do nothing. Hold KEY2 or press both again to close it.
+- **Hold KEY1** for a second: back one screen.
+- **Hold KEY2** for a second and a half: back to zero in Timer, Stopwatch, Pomodoro and Counter. In Trackers it ignores the tag, and in Google TV it pairs again if connecting takes too long.
+- **KEY1 and KEY2 together:** a screen with everything the buttons do right here. Try the buttons there: they light up and do nothing. Hold KEY1 or press both again to close it.
 - **Power button:** turns the screen off, or on again. Hold it for 3 seconds to turn StickDesk off.
 
-**Labels** next to the buttons show what each one does the first time you open a screen. They disappear as soon as you press something, or after 7 seconds; on the clock after about 20, because a line of text there tells you about pressing both keys. A label with an outline is for holding: it runs empty while you hold, and the action happens when it is empty. Let go earlier and nothing happens. If something isn't possible, a grey label says why.
+**Labels** next to the buttons show what each one does. They stay for 12 seconds, or until you press something. Wait 3 seconds after a press and they come back, up to three times per visit, but never over a running timer, stopwatch, Pomodoro or recording. Each label goes away for good once you have used that button twice on that screen, or have seen the label for 8 seconds. **Hold: Back** stays until you have gone back twice, and until then the menu shows all its labels every time. A label with an outline is for holding: it runs empty while you hold, and the action happens when it is empty. Let go earlier and nothing happens. If something isn't possible, a grey label says why.
 
-A press counts when you let go. Hold for longer than 0.4 seconds and it is no longer a press.
+A press counts when you let go. If the button also does something when you hold it, holding for longer than 0.4 seconds is no longer a press. Hold KEY2 where that does nothing, and StickDesk points you to KEY1 for going back.
 
 Under **Settings** (or on the settings page): press KEY1 on **Button tips** to reset them: StickDesk goes back to the clock and shows every label one more time. **Key sounds** turns the short ticks off. They also stay quiet with **Sound** off, and in Sound level, Memo and Learn, where they would get in the way.
 
-| Where | KEY1 | KEY2 | Hold KEY1 |
+| Where | KEY1 | KEY2 | Hold KEY2 |
 |---|---|---|---|
 | Clock | menu | next clock face | |
 | Menu | open | next | |
@@ -339,7 +339,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 
 - **KEY1** (`launcher`: **hold KEY1**) starts and stops. After a stop it continues where it was.
 - **Hold KEY1** (`launcher`: press **KEY1** or **KEY2** while it is stopped, `guide`: press **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
-- **KEY2** (`guide` and `launcher`: **hold KEY2**) goes back to the menu.
+- **KEY2** (`guide`: **hold KEY1**, `launcher`: **hold KEY2**) goes back to the menu.
 - The break starts by itself when the work time is up. After the break StickDesk waits until you start it again. The ring around the time fills clockwise from the top: first the work, then the break in its own colour.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Apps**, Pomodoro: 1 to 99 minutes each.
 - StickDesk sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
@@ -349,10 +349,10 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 ![Counter: 7 of 10 reps in set 1 of 3](docs/img/counter.png)
 
 - **KEY1** adds one, in every button set.
-- **Hold KEY1** for a second (`guide`: a second and a half) to go back to zero. At zero, hold it (`guide`: press **KEY2**) for the next option: the plain counter (**+1**) or one of three presets, such as **10×3**: 10 reps in 3 sets.
+- **Hold KEY1** for a second (`guide`: **hold KEY2** for a second and a half) to go back to zero. At zero, hold it (`guide`: press **KEY2**) for the next option: the plain counter (**+1**) or one of three presets, such as **10×3**: 10 reps in 3 sets.
 - With a preset, StickDesk beeps once when a set is full and shows which set is next. Just press KEY1 for the first rep. After the last set it beeps three times; the next press starts again at 1. With **Sound** off it stays quiet.
 - The ring has a part for every set. With the plain counter it has ten parts. Every next ten fills it again in another shade of the same colour; there are three shades, in turn.
-- **KEY2** goes back to the menu. In `guide` and `launcher`, **KEY2** takes back a press, also after going back to zero (in `guide` for 3 seconds), and **hold KEY2** goes back.
+- **KEY2** goes back to the menu. In `guide` and `launcher`, **KEY2** takes back a press, also after going back to zero (in `guide` for 3 seconds). To go back, **hold KEY1** in `guide` and **hold KEY2** in `launcher`.
 - Change the presets on the [settings page](#settings-in-your-browser), under **Apps**, Counter: 1 to 99 reps and 1 to 10 sets. If you do that halfway, you finish with the old numbers first.
 - The screen stays on for 2 minutes after a press. When StickDesk wakes up, it shows Counter again with the same count, also after an alarm. Pressing KEY1 to wake it counts too. The count also survives a restart and turning off.
 
