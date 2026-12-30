@@ -2,7 +2,7 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
-## 1.6.0 (in testing)
+## 1.5.3 (in testing)
 Something to count on.
 - **New app: Counter**, after Pomodoro in the menu. KEY1 adds one. Or count reps in sets, such as 10 reps in 3 sets: StickDesk beeps once when a set is full and shows which set is next, and beeps three times at the end. The ring has a part for every set. The plain counter fills ten parts, and every next ten goes over them in another of three shades.
 - **Hold KEY1** for a second to go back to zero. At zero, hold KEY1 to choose the plain counter or one of three presets. In `launcher`, **KEY2** takes back a press, also after going back to zero.
