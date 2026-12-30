@@ -178,7 +178,7 @@ There are three button sets: `guide` (the default), `launcher` and `classic`. Ch
 Explains itself. **KEY1 goes in, hold it to come out. KEY2 goes to the next one.** That is the same on every screen.
 
 - **Press KEY1:** what the screen is for: open, change, send, start or stop.
-- **Press KEY2:** the next clock face, menu item, setting or option. For a few apps an extra: Lap, Play, Undo.
+- **Press KEY2:** the next clock face, menu item, setting or option. For a few apps an extra: Lap, Play, −1.
 - **Hold KEY1** for 0.8 seconds: back one screen.
 - **Hold KEY2** for 1.2 seconds: back to zero in Timer, Stopwatch, Pomodoro and Counter. In Trackers it ignores the tag, and in Google TV it pairs again if connecting takes too long.
 - **KEY1 and KEY2 together:** a screen with everything the buttons do right here. Try the buttons there: they light up and do nothing. Hold KEY1 or press both again to close it.
@@ -205,7 +205,7 @@ Under **Settings** (or on the settings page): press KEY1 on **Button tips** to r
 | Stopwatch | start / stop | lap | back to zero, when stopped |
 | Timer | start / pause | other time, when stopped | back to the full time, when stopped |
 | Pomodoro | start / stop | next preset, when stopped | start over, when stopped |
-| Counter | +1 | take one back; at zero: next option | back to zero (KEY2 undoes it for 3 seconds) |
+| Counter | +1 | take one back; at zero: next option | back to zero |
 | Dice | roll | one die, two dice, coin, 1 to 100 | |
 | Trackers | scan, or find the tag | | ignore this tag |
 | Wi-Fi guard, Channels | start again | | |
@@ -352,7 +352,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - **Hold KEY1** for a second (`guide`: **hold KEY2** for 1.2 seconds) to go back to zero. At zero, hold it (`guide`: press **KEY2**) for the next option: the plain counter (**+1**) or one of three presets, such as **10×3**: 10 reps in 3 sets.
 - With a preset, StickDesk beeps once when a set is full and shows which set is next. Just press KEY1 for the first rep. After the last set it beeps three times; the next press starts again at 1. With **Sound** off it stays quiet.
 - The ring has a part for every set. With the plain counter it has ten parts. Every next ten fills it again in another shade of the same colour; there are three shades, in turn.
-- **KEY2** goes back to the menu. In `guide` and `launcher`, **KEY2** takes back a press, also after going back to zero (in `guide` for 3 seconds). To go back, **hold KEY1** in `guide` and **hold KEY2** in `launcher`.
+- **KEY2** goes back to the menu. In `guide` and `launcher`, **KEY2** takes back a press, in `launcher` also after going back to zero. To go back, **hold KEY1** in `guide` and **hold KEY2** in `launcher`.
 - Change the presets on the [settings page](#settings-in-your-browser), under **Apps**, Counter: 1 to 99 reps and 1 to 10 sets. If you do that halfway, you finish with the old numbers first.
 - The screen stays on for 2 minutes after a press. When StickDesk wakes up, it shows Counter again with the same count, also after an alarm. Pressing KEY1 to wake it counts too. The count also survives a restart and turning off.
 

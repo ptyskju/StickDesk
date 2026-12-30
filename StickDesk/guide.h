@@ -7,7 +7,7 @@ GuideSaved guideKept; static View (*gView)(); static void (*gPlay)(int);
 enum { G_SHOW=400, G_HOLD=900, G_LEN=12000, G_WAIT=600, G_AGAIN=3000, G_MAX=3, G_BACK=2 };   // korter dan G_SHOW is een druk, daarna zie je wat vasthouden doet. Een uitleg duurt G_LEN, met het label voor vasthouden na G_HOLD. Een druk haalt hem weg; na G_AGAIN zonder druk komt hij terug, hoogstens G_MAX keer per bezoek
 enum { G_DONE=GUIDE_DONE, G_USE=40 };   // een label is geleerd na 8 s in beeld (elke 100 ms telt voor 1) of twee keer gebruiken; Terug pas na G_BACK keer teruggaan
 static struct { int k; uint32_t t; bool dead,done,both; } gDn; static struct { int k; uint32_t t; } gLet; static Act gTap,gHold; static View gV; static const char* gBoth(bool open);   // gDn: de knop die nu omlaag is, gLet: de laatste die losgelaten is; gTap en gHold: wat hij deed toen hij omlaag ging, want dat stond op het scherm
-static struct { int k; bool hold,off,drain,hint; char w[48]; float p; uint32_t t; int ms; } gNote;   // een label dat even blijft staan: Herstel, waarom iets niet kan, of vasthouden dat wegloopt
+static struct { int k; bool hold,off,drain,hint; char w[48]; float p; uint32_t t; int ms; } gNote;   // een label dat even blijft staan: waarom iets niet kan, of vasthouden dat wegloopt
 static bool gInfo; static struct { int k; bool hold; uint32_t t; } gLit; static uint32_t gNow,gInfoT,gArrive,gTipT,gTipEnd,gTipWas,gRuleT,gLastUp; static int gLast=-1,gShown,gSet; static uint32_t gCount; static bool gMove,gDirty,gOn;   // gRuleT: vasthouden van KEY2 wordt nu uitgelegd, gShown: hoe vaak de uitleg dit bezoek al kwam, gMove: labels mogen bewegen (Beweging)
 static Cv gBase,gTmp; static uint32_t gBusyT;
 
@@ -16,8 +16,6 @@ static Act gClose(){ return {TR("Sluiten","Close","Zamknij"),nullptr,800,nullptr
 static Act gOff(){ return {TR("Uit","Off","Wyłącz"),nullptr,3000,nullptr}; }   // 3000: gelijk aan PWR_HOLD_MS in hw.h
 static void gLabel(int k,bool hold,const char* w,int ms,float p=0,bool drain=false,bool off=false,bool hint=false){ gNote={k,hold,off,drain,hint,"",p,gNow,ms}; snprintf(gNote.w,sizeof gNote.w,"%s",w); gDirty=true; }
 static void gHoldTxt(char* b,size_t n,const char* w){ snprintf(b,n,TR("Lang: %s","Hold: %s","Dłużej: %s"),w); }
-void guideUndo(const char* w,int ms){ gLabel(2,false,w,ms); }
-bool guideUndoOn(){ return gNote.ms&&gNote.k==2&&!gNote.hold&&!gNote.off&&gNow-gNote.t<(uint32_t)gNote.ms; }
 void guideInit(View (*v)(),void (*play)(int)){ gView=v; gPlay=play; }
 void guideReset(){ gDn.k=gLet.k=gNote.ms=0; gInfo=false; gInfoT=gTipT=gTipEnd=gRuleT=gLastUp=0; gLast=-1; gDirty=true; }
 static void gLearn(int i,int n){ if(gLast<0||gLast>=GUIDE_SCREENS) return; uint8_t& v=guideKept.n[gLast][i]; v=std::min<int>(G_DONE,v+n); }   // i: 0 en 1 zijn de drukken van KEY1 en KEY2, 2 is lang KEY2, op de klok de regel over beide knoppen

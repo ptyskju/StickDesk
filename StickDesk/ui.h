@@ -150,6 +150,5 @@ void guidePress(int k, uint32_t t);                      // 1 = KEY1, 2 = KEY2, 
 bool guideRelease(int k, uint32_t t);                    // true: de aan/uit-knop is kort ingedrukt
 bool guideTick(Screen s, uint32_t t, bool rest, bool quiet);   // elke lus; true: er is iets te tekenen. rest: het scherm staat stil, quiet: hier geen uitleg
 void guideClean(Cv& c); void guideDraw(Cv& c, const Ui& u, bool move);   // de labels weghalen voor uiShow(), en erna weer erop
-void guideUndo(const char* w, int ms); bool guideUndoOn();   // label dat aanbiedt iets terug te draaien
 void guideReset(); bool guideInfo(), guideBusy(), guideDown();   // alles weg; infoscherm open; er loopt iets waar het scherm voor aan moet blijven; knop ingedrukt
 size_t bmpSize(int w, int h); void bmpWrite(uint8_t* out, const uint8_t* px, int w, int h);   // px: de punten van een Cv van 16 bits, als bmp voor de instellingenpagina
