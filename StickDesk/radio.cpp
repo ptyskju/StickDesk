@@ -258,7 +258,7 @@ static void sendSettings(){
   char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,(unsigned)pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"cnt\":["; for(int i=0;i<CNT_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.cnt.reps[i],pc.cnt.sets[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+=']'; jslots(o); o+='}';
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets
-  PairCfg c=pc; long v; int got=0; bool ok=true; c.tips=0;   // tips is een knop: 1 toont alle uitleg nog een keer
+  PairCfg c=pc; long v; int got=0; bool ok=true;
   for(auto& f:FLD) if(web->hasArg(f.key)){ got++; if(num(f.key,0,fldN(f)-1,v)) c.*f.f=v; else ok=false; }
   if(c.hold&&MENU_MISSING>>(c.hold-1)&1) ok=false;          // die app zit niet in deze versie
   if(web->hasArg("rot")&&pc.autoRot&&c.autoRot) ok=false;               // dan bepaalt de sensor de stand

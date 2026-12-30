@@ -12,16 +12,16 @@ static bool gInfo; static struct { int k; bool hold; uint32_t t; } gLit; static 
 static Cv gBase,gTmp; static uint32_t gBusyT;
 
 static Act gClose(){ return {TR("Sluiten","Close","Zamknij"),nullptr,gV.watch?500:800,nullptr}; }   // op de klok is er geen Terug, maar het infoscherm sluit wel zo
-static int gExit(){ return gV.watch?2:1; }                // de knop die, lang ingedrukt, het infoscherm sluit: die van Terug
+static int gExit(){ return gV.back==2?2:1; }               // de knop die, lang ingedrukt, het infoscherm sluit: die van Terug
 static uint32_t gSee(int k){ return gV.watch&&k<3?150:G_SHOW; }   // classic en launcher houden maar 0,5 s vast, dus daar begint de ring eerder
-static uint8_t& gLv(int k){ enum { OWN=GUIDE_SCREENS-1 }; return k==2?guideKept.n[OWN][gLast==S_FACE?1:2]:gLast==S_FACE?guideKept.n[OWN][0]:guideKept.n[gLast][2]; }   // watch: hoe ver vasthouden geleerd is. Lang KEY2 doet overal hetzelfde, behalve op de klok
+static uint8_t& gLv(int k){ enum { OWN=GUIDE_SCREENS-1 }; if(gLast==S_FACE) return guideKept.n[OWN][k-1]; if(k==gV.back) return guideKept.n[OWN][2]; return k==2&&gV.hold[1].ms<=500?guideKept.n[OWN-1][0]:guideKept.n[gLast][2]; }   // watch: hoe ver vasthouden geleerd is. Terug is overal hetzelfde, net als lang KEY2 bij classic, behalve waar dat iets wist (en langer duurt)
 static void gLabel(int k,bool hold,const char* w,int ms,float p=0,bool drain=false,bool off=false,bool hint=false){ gNote={k,hold,off,drain,hint,"",p,gNow,ms}; snprintf(gNote.w,sizeof gNote.w,"%s",w); gDirty=true; }
 static void gHoldTxt(char* b,size_t n,const char* w){ snprintf(b,n,TR("\1Lang: %s","\1Hold: %s","\1Dłużej: %s"),w); }
 static const char* gHoldNow(const char* w){ static char b[48]; snprintf(b,sizeof b,"\1%s",w); return b; }   // \1 vooraan: een label voor vasthouden, dus met de ring ervoor
 void guideInit(View (*v)(),void (*play)(int)){ gView=v; gPlay=play; }
 void guideReset(){ gDn.k=gLet.k=gNote.ms=0; gInfo=false; gInfoT=gTipT=gTipEnd=gRuleT=gLastUp=0; gLast=-1; gDirty=true; }
 static void gLearn(int i,int n){ if(gLast<0||gLast>=GUIDE_SCREENS) return; uint8_t& v=guideKept.n[gLast][i]; v=std::min<int>(G_DONE,v+n); }
-static void gLearnHold(int k,int n){ if(gLast<0||gLast>=GUIDE_SCREENS-1) return; uint8_t& v=gLv(k); v=std::min<int>(G_DONE,v+n); }   // i: 0 en 1 zijn de drukken van KEY1 en KEY2, 2 is lang KEY2, op de klok de regel over beide knoppen
+static void gLearnHold(int k,int n){ if(gLast<0||gLast>=GUIDE_SCREENS-2) return; uint8_t& v=gLv(k); v=std::min<int>(G_DONE,v+n); }   // i: 0 en 1 zijn de drukken van KEY1 en KEY2, 2 is lang KEY2, op de klok de regel over beide knoppen
 bool guideInfo(){ return gInfo; }
 bool guideDown(){ return gDn.k; }
 bool guideBusy(){ return gDn.k||gTipT||gRuleT||gNote.ms; }   // dan niet dimmen of slapen
@@ -38,7 +38,7 @@ static bool gCan(){ return gHold.word&&gHold.ms&&!gHold.no; }
 static void gHeld(int k){ gDn.done=true; if(!gInfo) gLabel(k,true,gHoldNow(gHold.word),200,1); }
 void guideHeld(int k,uint32_t t){ gNow=t; if(gDn.k!=k||gDn.dead||gDn.done||gDn.both) return; if(!gCan()){ gDn.done=true; return; } gHeld(k); gPlay(GS_LAND); gLearnHold(k,G_DONE); }
 bool guideRelease(int k,uint32_t t){ gNow=t; if(gDn.k!=k) return false; const uint32_t ms=t-gDn.t; const auto q=gDn; gDn.k=0; gDirty=true; if(q.dead||q.both) return false; gLet={k,t}; if(!q.done||(int32_t)(gArrive-q.t)<0) gLastUp=t; if(q.done) return false;
-  if(gV.watch&&(k<3||ms<G_SHOW)){ if(gInfo) gFire(k,false); else if(k<3) gLearn(k-1,G_USE); return false; }   // tot het laatste moment is het een gewone druk, en die doet de knop zelf
+  if(gV.watch&&(k<3||ms<G_SHOW)){ if(gInfo) gFire(k,false); else if(k<3&&gTap.no){ gPlay(GS_NO); gLabel(k,false,gTap.no,1200,0,false,true); } else if(k<3&&gTap.word) gLearn(k-1,G_USE); else if(k<3&&gV.back==1){ gPlay(GS_NO); gWayBack(); } return false; }   // tot het laatste moment is het een gewone druk, en die doet de knop zelf
   if(gHold.word&&gHold.no&&ms>=G_SHOW) return false;
   if(gCan()&&ms>=G_SHOW){ const float p=std::min(1.f,(ms-G_SHOW)/(float)(gHold.ms-G_SHOW)); if(gInfo) gBack={k,p,t}; else gLabel(k,true,gHoldNow(gHold.word),150,p,true); return false; }   // op tijd losgelaten: er gebeurt niets
   if(k==3){ gInfo=false; return true; } gFire(k,false); return false; }
@@ -114,14 +114,14 @@ static void gInfoDraw(Cv& c){ const bool tall=gS.tall,flip=gS.flip; const uint32
 // Houdt de tijd bij. true: er is iets te tekenen, ook als het scherm eronder stilstaat. rest: er beweegt niets en het scherm is van deze stand af klaar.
 bool guideTick(Screen s,uint32_t t,bool rest,bool quiet){ gNow=t; gV=gView(); if((int)s!=gLast){ if(gLast>=0&&gDn.k&&!gDn.done) gDn.dead=true; gLast=s; gArrive=t; gTipT=gTipEnd=gTipWas=gRuleT=0; gShown=0; }
   auto& q=guideKept; const bool any=gV.tap[0].word||gV.tap[1].word||gV.hold[0].word||gV.hold[1].word,ok=any&&!quiet&&!gInfo; if(quiet&&gInfo){ gInfo=false; gInfoT=0; }
-  const bool all=q.tips==1,here=(int32_t)(gLastUp-gArrive)>0,teach=ok&&q.tips!=2&&!gV.live&&!gDn.k&&!gNote.ms;   // here: op dit scherm is al gedrukt
-  if(teach&&rest&&!gTipT&&!gRuleT&&(here?gShown<=G_MAX&&t-gLastUp>G_AGAIN&&(!gTipEnd||(int32_t)(gLastUp-gTipEnd)>=0):!gShown&&t-gArrive>G_WAIT)){ const bool full=all||(s==S_MENU&&!gV.watch&&q.back<G_BACK);   // het menu herhaalt alles, tot teruggaan bekend is
-    gSet=0; for(int i=0;i<2;i++) if(gV.tap[i].word&&!gV.tap[i].no&&(full||q.n[s][i]<G_DONE)) gSet|=1<<i; if(s==S_FACE&&(all||q.n[s][2]<G_DONE)) gSet|=4; if(gV.watch){ for(int k=1;k<=2;k++) if(gV.hold[k-1].word&&(all||gLv(k)<G_DONE)) gSet|=k*8; } else if(gV.hold[0].word&&(all||q.back<G_BACK)) gSet|=8; if(gSet){ gTipT=gCount=t; gShown++; } else if(!gShown) gShown=1; }
+  const bool here=(int32_t)(gLastUp-gArrive)>0,teach=ok&&q.tips!=TIPS_OFF&&!gV.live&&!gDn.k&&!gNote.ms;   // here: op dit scherm is al gedrukt
+  if(teach&&rest&&!gTipT&&!gRuleT&&(here?gShown<=G_MAX&&t-gLastUp>G_AGAIN&&(!gTipEnd||(int32_t)(gLastUp-gTipEnd)>=0):!gShown&&t-gArrive>G_WAIT)){ const bool full=(s==S_MENU&&!gV.watch&&q.back<G_BACK);   // het menu herhaalt alles, tot teruggaan bekend is
+    gSet=0; for(int i=0;i<2;i++) if(gV.tap[i].word&&!gV.tap[i].no&&(full||q.n[s][i]<G_DONE)) gSet|=1<<i; if(s==S_FACE&&q.n[s][2]<G_DONE) gSet|=4; if(gV.watch){ for(int k=1;k<=2;k++) if(gV.hold[k-1].word&&!gV.hold[k-1].no&&gLv(k)<G_DONE) gSet|=k*8; } else if(gV.hold[0].word&&q.back<G_BACK) gSet|=8; if(gSet){ gTipT=gCount=t; gShown++; } else if(!gShown) gShown=1; }
   if(gTipT&&(!ok||gV.live)){ gTipT=0; gTipEnd=t; } if(gTipT){ const int n=(t-gCount)/100; if(n){ gCount+=n*100; const bool second=gV.watch&&gSecond(t-gTipT); for(int i=0;i<3;i++) if(gSet>>i&1&&(!gV.watch||second==(i==2))) gLearn(i,gV.watch?n*2:n); if(second) for(int k=1;k<=2;k++) if(gSet&k*8) gLearnHold(k,n*2); } }   // bij watch is elke helft maar half zo lang te zien
   if(gTipT&&t-gTipT>G_LEN){ gTipT=0; gTipEnd=t; } if(gNote.ms&&t-gNote.t>=(uint32_t)gNote.ms){ gNote.ms=0; gDirty=true; }
   if(!gV.watch&&gDn.k==2&&!gDn.dead&&!gDn.done&&!gDn.both&&!gInfo&&!gHold.word&&gV.hold[0].word&&t-gDn.t>=800){ gDn.done=true; gPlay(GS_NO); gWayBack(); }   // wie hier uit gewoonte KEY2 vasthoudt: teruggaan zit op KEY1
   if(gDn.k&&gDn.k<3&&!gDn.dead&&!gDn.done&&!gDn.both&&(gInfo||!gV.watch)&&gCan()&&t-gDn.t>=gHold.ms){ const int k=gDn.k; gHeld(k); gFire(k,true); }
-  { const Act h=gV.hold[1]; const bool can=teach&&!gV.watch&&!gTipT&&h.word&&!h.no&&(all||q.n[s][2]<G_DONE); if(can&&!gRuleT&&here&&t-gLastUp>1000&&t-gArrive>1000) gRuleT=t; if(!can) gRuleT=0; if(gRuleT&&t-gRuleT>3000){ gLearn(2,G_DONE); gRuleT=0; gLastUp=gArrive; } }   // de eerste keer dat vasthouden van KEY2 iets kan, in zijn eentje
+  { const Act h=gV.hold[1]; const bool can=teach&&!gV.watch&&!gTipT&&h.word&&!h.no&&q.n[s][2]<G_DONE; if(can&&!gRuleT&&here&&t-gLastUp>1000&&t-gArrive>1000) gRuleT=t; if(!can) gRuleT=0; if(gRuleT&&t-gRuleT>3000){ gLearn(2,G_DONE); gRuleT=0; gLastUp=gArrive; } }   // de eerste keer dat vasthouden van KEY2 iets kan, in zijn eentje
   const bool now=gDn.k||gTipT||gRuleT||gNote.ms||(gTipEnd&&t-gTipEnd<160)||(gLet.k&&t-gLet.t<160)||(gInfoT&&t-gInfoT<240)||(gInfo&&((gLit.k&&t-gLit.t<700)||(gBack.k&&t-gBack.t<200))); const bool was=gOn; gOn=now||gInfo; const bool idle=gTipT&&t-gTipT>G_HOLD+500+1500&&!gDn.k&&!gDirty&&!(gV.watch&&t-gTipT>G_HALF-300&&t-gTipT<G_HALF+1500); if(now&&idle&&t-gBusyT<200) return false; if(now) gBusyT=t; const bool r=now||gDirty||was!=gOn; gDirty=false; return r; }   // een uitleg die stilstaat hoeft niet elke lus opnieuw
 static bool gReady(Cv& c){ gS={(int)c.width(),(int)c.height(),c.height()>c.width(),false}; for(Cv* m:{&gBase,&gTmp}) if(!m->getBuffer()||m->width()!=c.width()){ m->deleteSprite(); m->setColorDepth(16); m->setPsram(true); if(!m->createSprite(c.width(),c.height())) return false; } return true; }
 static bool gDrawn; void guideClean(Cv& c){ if(gDrawn&&gBase.getBuffer()) memcpy(c.getBuffer(),gBase.getBuffer(),c.width()*c.height()*2); gDrawn=false; }   // het scherm zonder labels terug, voordat uiShow() daar de beweging uit begint; na het draaien staan de punten nog in de oude maten, en dat hoort zo

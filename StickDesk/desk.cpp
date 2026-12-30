@@ -57,11 +57,12 @@ static void cfgLoad(){ bool moved_=false; Preferences p; p.begin("watch",true); 
   if(!n){ Preferences d; d.begin("diag",true); if(d.isKey("n")) cfg.autoRot=0; d.end(); cfgSave(); } }   // Autom. draaien staat alleen aan op een nieuwe installatie; wie bijwerkt zonder ooit iets ingesteld te hebben, houdt het uit
 static void cfgApply(){ gLang=cfg.lang; gRegion=cfg.region; strlcpy(gTz,cfg.tz,sizeof gTz); setenv("TZ",cfg.tz,1); tzset(); u.h12=cfg.h12; u.fahr=cfg.fahr; u.windUnit=cfg.wind; u.hide=cfg.hide|MENU_MISSING; u.keys=cfg.keys; u.autoRot=cfg.autoRot; }
 // Wat guide onthoudt staat los van cfg, zodat een oudere versie de instellingen nog kan lezen. Een nieuwe StickDesk begint met KEYS_GUIDE, zie cfg; wie al een set had, houdt die.
-static GuideSaved guideFlash; static bool guideNews(){ if(guideKept.click!=guideFlash.click||guideKept.back!=guideFlash.back) return true; for(int i=0;i<GUIDE_SCREENS;i++) for(int j=0;j<3;j++) if((guideKept.n[i][j]>=GUIDE_DONE)!=(guideFlash.n[i][j]>=GUIDE_DONE)) return true; return false; }
+static GuideSaved guideFlash; static bool guideNews(){ if(guideKept.click!=guideFlash.click||guideKept.tips!=guideFlash.tips||guideKept.back!=guideFlash.back) return true; for(int i=0;i<GUIDE_SCREENS;i++) for(int j=0;j<3;j++) if((guideKept.n[i][j]>=GUIDE_DONE)!=(guideFlash.n[i][j]>=GUIDE_DONE)) return true; return false; }
 static void guideSave(bool all){ if(all?!memcmp(&guideKept,&guideFlash,sizeof guideKept):!guideNews()) return; guideFlash=guideKept; Preferences p; p.begin("watch",false); p.putBytes("btn",&guideKept,sizeof guideKept); p.end(); }
-static void guideLoad(){ GuideSaved g={}; Preferences p; p.begin("watch",true); const size_t n=p.getBytesLength("btn"); const bool had=n>=4&&n<=sizeof g&&p.getBytes("btn",&g,n)==n; p.end(); if(had) guideFlash=g; if(!had||g.ver!=GUIDE_VER) g={GUIDE_VER,(uint8_t)(had?g.click:1)}; guideKept=g; guideKept.click&=1; guideKept.tips=TIPS_ONCE;   // andere knoppen dan de vorige keer: alles wat geleerd was telt niet meer. Tijdens het testen is er alleen "reset"; later wordt dit aan of uit
+static void guideLoad(){ GuideSaved g={}; Preferences p; p.begin("watch",true); const size_t n=p.getBytesLength("btn"); const bool had=n>=4&&n<=sizeof g&&p.getBytes("btn",&g,n)==n; p.end(); if(had) guideFlash=g; if(!had||g.ver!=GUIDE_VER) g={GUIDE_VER,(uint8_t)(had?g.click:1),(uint8_t)(had?g.tips:TIPS_ON)}; guideKept=g; guideKept.click&=1; if(guideKept.tips!=TIPS_OFF) guideKept.tips=TIPS_ON;   // andere knoppen dan de vorige keer: alles wat geleerd was telt niet meer
   if(!had) guideSave(true); }
 static void tipsAgain(){ memset(guideKept.n,0,sizeof guideKept.n); guideKept.back=0; guideReset(); }   // alle uitleg nog een keer
+static void tipsSet(bool on){ guideKept.tips=on?TIPS_ON:TIPS_OFF; tipsAgain(); }   // weer aan: dan begint de uitleg opnieuw
 RTC_DATA_ATTR static bool redPause=false;               // zelf een thema gekozen tijdens Nachtrood: pas morgennacht weer rood
 static bool redNow(){ bool n=u.timeOk&&(u.now.tm_hour>=23||u.now.tm_hour<7); if(!n) redPause=false; return n&&cfg.nred&&!redPause; }
 // Scherm draaien. Liggend en staand zijn even groot, dus het beeld houdt altijd hetzelfde geheugen: draaien kan niet mislukken door te weinig ruimte. Het vorige beeld blijft erin staan tot er opnieuw getekend wordt; uiShow() laat het naar de nieuwe stand draaien.
@@ -190,7 +191,7 @@ static char webIp[16]; static uint32_t webT0; static enum : uint8_t { WEB_OFF, W
 static void setVals(){ const char *on=TR("aan","on","wł."),*off=TR("uit","off","wył."),*night=cfg.h12?TR("11–7 u","11pm–7am","23–7"):TR("23–7 u","23–7 h","23–7"); const char** v=u.setVal; look();
   const struct { uint8_t set,val; } opt[]={{SET_THEME,cfg.theme},{SET_FONT,cfg.font},{SET_BG,cfg.bg},{SET_MOTION,cfg.motion},{SET_LIGHT,cfg.light},{SET_OFF,cfg.off},{SET_WRIST,cfg.wrist},{SET_ROT,cfg.rot},{SET_SOUND,cfg.sound},{SET_CLOCK,cfg.h12},{SET_TEMP,cfg.fahr},{SET_WIND,cfg.wind},{SET_LANG,cfg.lang},{SET_KEYS,cfg.keys}}; for(auto& o:opt) v[o.set]=setOpt(o.set,o.val);
   v[SET_AUTO]=cfg.autoRot?on:off; v[SET_NRED]=cfg.nred?night:off; v[SET_NIGHT]=cfg.night?night:off; v[SET_ALARM]=cfg.alarmOn?on:off; v[SET_TRACK]=cfg.trackers?"15 min":off; v[SET_SYNC]=cfg.sync?TR("1× dag","daily","codziennie"):off; v[SET_TV]=tvBrand(cfg.tv); v[SET_WEB]=webSt==WEB_ON?webIp:webSt==WEB_FAIL?TR("geen wifi","no Wi-Fi","brak Wi-Fi"):off; v[SET_PAIR]="start"; static char nw[12]; sprintf(nw,TR("%u van %u","%u of %u","%u z %u"),knownCount,(unsigned)MAX_KNOWN); v[SET_NETS]=nw;
-  u.savedCount=knownCount; u.savedHot=0; for(int i=0;i<knownCount;i++){ strcpy(u.saved[i],known[i].ssid); u.savedHot|=knownHot[i]<<i; } if(u.savedSel>=knownCount) u.savedSel=0; static char pl[PLACE_LEN]; if(cfg.locSet!=LOC_OWN) strcpy(pl,TR("niet ingevuld","not set","nie podano")); else if(cfg.place[0]) strcpy(pl,cfg.place); else sprintf(pl,"%.2f, %.2f",cfg.lat,cfg.lon); v[SET_PLACE]=pl; v[SET_CLICK]=guideKept.click?on:off; v[SET_TIPS]=setOpt(SET_TIPS,guideKept.tips); v[SET_HOLD]=cfg.keys!=KEYS_CLASSIC?TR("alleen classic","classic only","tylko classic"):cfg.hold?setOpt(SET_HOLD,cfg.hold):TR("alleen via Web","only via Web","tylko przez Web");
+  u.savedCount=knownCount; u.savedHot=0; for(int i=0;i<knownCount;i++){ strcpy(u.saved[i],known[i].ssid); u.savedHot|=knownHot[i]<<i; } if(u.savedSel>=knownCount) u.savedSel=0; static char pl[PLACE_LEN]; if(cfg.locSet!=LOC_OWN) strcpy(pl,TR("niet ingevuld","not set","nie podano")); else if(cfg.place[0]) strcpy(pl,cfg.place); else sprintf(pl,"%.2f, %.2f",cfg.lat,cfg.lon); v[SET_PLACE]=pl; v[SET_CLICK]=guideKept.click?on:off; v[SET_TIPS]=guideKept.tips==TIPS_ON?on:off; v[SET_HOLD]=cfg.keys!=KEYS_CLASSIC?TR("alleen classic","classic only","tylko classic"):cfg.hold?setOpt(SET_HOLD,cfg.hold):TR("alleen via Web","only via Web","tylko przez Web");
   u.trackOn=cfg.trackers; u.tvName=tvBrand(cfg.tv); u.learned=0; for(int i=0;i<5;i++) if(learned[i].n) u.learned|=1<<i; u.alarmOn=cfg.alarmOn; u.alarmH=cfg.alarmH; u.alarmM=cfg.alarmM; u.alarmDays=cfg.alarmDays; }
 // Velden die StickDesk en de webpagina delen; alleen hier opsommen.
 #define PAIR_FIELDS(X) X(alarmOn) X(alarmH) X(alarmM) X(alarmDays) X(goal) X(lang) X(h12) X(region) X(locSet) X(lat) X(lon) X(light) X(off) X(wrist) X(rot) X(autoRot) X(sound) X(trackers) X(sync) X(night) X(tv) X(face) X(theme) X(font) X(bg) X(motion) X(nred) X(keys) X(hold) X(fahr) X(wind) X(wxEvery) X(hide) X(faceHide) X(pomo)
@@ -198,7 +199,7 @@ static PairCfg pairCfg(){ PairCfg c={};
 #define X(f) c.f=cfg.f;
   PAIR_FIELDS(X)
 #undef X
-  strlcpy(c.tz,cfg.tz,sizeof c.tz); strlcpy(c.place,cfg.place,sizeof c.place); memcpy(c.slot,u.slot,sizeof c.slot); c.cnt=u.cnt; c.click=guideKept.click; c.tips=guideKept.tips; return c; }
+  strlcpy(c.tz,cfg.tz,sizeof c.tz); strlcpy(c.place,cfg.place,sizeof c.place); memcpy(c.slot,u.slot,sizeof c.slot); c.cnt=u.cnt; c.click=guideKept.click; c.tips=guideKept.tips==TIPS_ON; return c; }
 static void radioBill(){ if(radioBusy){ account((millis()-radioT0)/1000.f,95,rt.mRadio); radioBusy=false; } }
 static void radioStart(){ radioBill(); radioT0=millis(); radioBusy=true; }
 // Een wijzerplaat zoals hij nu op StickDesk zou staan, voor de instellingenpagina. Beeld en bmp staan in het grote geheugen en blijven bewaard tot de pagina uit gaat.
@@ -346,7 +347,7 @@ static void pairApply(const PairCfg& c){                   // instellingen van d
 #undef X
   strlcpy(cfg.tz,c.tz,sizeof cfg.tz); strlcpy(cfg.place,c.place,sizeof cfg.place); u.face=cfg.face; if(rot) turn(); if(imu) rt.imuOk=false; if(keys){ keysPower(); tipsAgain(); } if(snd&&scr!=S_MEMO&&scr!=S_SOUND) beep(1800,60);   // niet door een opname heen
   if(memcmp(u.slot,c.slot,sizeof u.slot)){ memcpy(u.slot,c.slot,sizeof u.slot); slotsSave(); } if(memcmp(&u.cnt,&c.cnt,sizeof u.cnt)){ u.cnt=c.cnt; cntSetsSave(); if(scr==S_COUNT) cntUi(); }
-  guideKept.click=c.click; if(c.tips){ tipsAgain(); if(scr!=S_PAIR&&!todo&&!u.memoState) go(S_FACE); }   // c.tips: de knop Reset op de pagina
+  guideKept.click=c.click; if(c.tips!=(guideKept.tips==TIPS_ON)) tipsSet(c.tips);
   if(place){ wxDrop(); wx.at=0; wxBad=0; } if(place||every) wxNext=wx.at?wx.at+wxSecs():0;
   if(webSt==WEB_ON&&(!had||place)&&wxFace()&&(!wx.at||nowS()>=wx.at+wxSecs())) wxLoad();   // het weer net op de wijzerplaat gezet: meteen ophalen, de verbinding is er toch
   cfgApply(); imuRedo(); cfgSave(); setVals(); dirty=true; }
@@ -354,7 +355,7 @@ static void saves(bool all){ if(scr!=S_COUNT||millis()-lastTouch>2000) cntKeep()
 static void calm(){ settle(); if(webSoon) webJoin(); if(tvSoon){ tvSoon=false; irPower(true); irSendKey(cfg.tv,0); if(scr!=S_REMOTE) irPower(false); } if(imuSoon) imuRedo(); saves(false); }   // het scherm staat stil: nu alles wat even duurt; hoe ver een label geleerd is loopt steeds op, dus dat gaat pas bij het slapen mee
 static void setChange(){
   switch(u.setSel){ case SET_THEME: nextTheme(); break; case SET_FONT: cfg.font=(cfg.font+1)%fontCount(); break; case SET_BG: cfg.bg=(cfg.bg+1)%BG_COUNT; break; case SET_MOTION: cfg.motion=(cfg.motion+1)%3; break; case SET_NRED: cfg.nred^=1; redPause=false; break;
-    case SET_LIGHT: cfg.light=(cfg.light+1)%4; break; case SET_OFF: cfg.off=(cfg.off+1)%3; break; case SET_WRIST: cfg.wrist=(cfg.wrist+3)%4; rt.imuOk=false; imuSoon=true; break; case SET_AUTO: cfg.autoRot^=1; break; case SET_ROT: if(cfg.autoRot) return; cfg.rot=(cfg.rot+3)&3; turn(); rt.imuOk=false; imuSoon=true; break; case SET_SOUND: cfg.sound=(cfg.sound+1)%3; beep(1800,60); break; case SET_ALARM: cfg.alarmOn^=1; break; case SET_TRACK: cfg.trackers^=1; break; case SET_SYNC: cfg.sync^=1; break; case SET_NIGHT: cfg.night^=1; break; case SET_TV: cfg.tv=(cfg.tv+1)%TV_BRANDS; tvSoon=true; break; /* stuurt meteen aan/uit, zodat je merkt welk merk past */ case SET_CLOCK: cfg.h12^=1; break; case SET_TEMP: cfg.fahr^=1; break; case SET_WIND: cfg.wind=(cfg.wind+1)%WU_COUNT; break; case SET_PLACE: strcpy(u.msg1,TR("Plaats","Location","Położenie")); strcpy(u.msg2,TR("Invullen in de browser, via Web","Enter it in the browser, via Web","Wpisz w przeglądarce, przez Web")); go(S_MSG); return; case SET_LANG: cfg.lang=(cfg.lang+1)%LANG_COUNT; break; case SET_KEYS: cfg.keys=(cfg.keys+1)%KEYS_COUNT; keysPower(); tipsAgain(); break; case SET_CLICK: guideKept.click^=1; if(guideKept.click&&!cfg.sound) cfg.sound=1; break; case SET_TIPS: tipsAgain(); go(S_FACE); return; case SET_HOLD: if(cfg.keys!=KEYS_CLASSIC) return; strcpy(u.msg1,TR("Sneltoets: lang KEY2","Shortcut: hold KEY2","Skrót: przytrzymaj KEY2")); strcpy(u.msg2,TR("Kies de app in de browser, via Web","Choose it in the browser, via Web","Wybierz aplikację przez Web")); go(S_MSG); return; case SET_WEB: if(webSt==WEB_ON) webStop(); else { strcpy(u.msg1,"Web"); strcpy(u.msg2,TR("verbinden met wifi…","connecting to Wi-Fi…","łączenie z Wi-Fi…")); webSoon=true; } setVals(); return; case SET_PAIR: go(S_PAIR); return; case SET_NETS: u.savedSel=0; go(S_NETS); return; }
+    case SET_LIGHT: cfg.light=(cfg.light+1)%4; break; case SET_OFF: cfg.off=(cfg.off+1)%3; break; case SET_WRIST: cfg.wrist=(cfg.wrist+3)%4; rt.imuOk=false; imuSoon=true; break; case SET_AUTO: cfg.autoRot^=1; break; case SET_ROT: if(cfg.autoRot) return; cfg.rot=(cfg.rot+3)&3; turn(); rt.imuOk=false; imuSoon=true; break; case SET_SOUND: cfg.sound=(cfg.sound+1)%3; beep(1800,60); break; case SET_ALARM: cfg.alarmOn^=1; break; case SET_TRACK: cfg.trackers^=1; break; case SET_SYNC: cfg.sync^=1; break; case SET_NIGHT: cfg.night^=1; break; case SET_TV: cfg.tv=(cfg.tv+1)%TV_BRANDS; tvSoon=true; break; /* stuurt meteen aan/uit, zodat je merkt welk merk past */ case SET_CLOCK: cfg.h12^=1; break; case SET_TEMP: cfg.fahr^=1; break; case SET_WIND: cfg.wind=(cfg.wind+1)%WU_COUNT; break; case SET_PLACE: strcpy(u.msg1,TR("Plaats","Location","Położenie")); strcpy(u.msg2,TR("Invullen in de browser, via Web","Enter it in the browser, via Web","Wpisz w przeglądarce, przez Web")); go(S_MSG); return; case SET_LANG: cfg.lang=(cfg.lang+1)%LANG_COUNT; break; case SET_KEYS: cfg.keys=(cfg.keys+1)%KEYS_COUNT; keysPower(); tipsAgain(); break; case SET_CLICK: guideKept.click^=1; if(guideKept.click&&!cfg.sound) cfg.sound=1; break; case SET_TIPS: tipsSet(guideKept.tips!=TIPS_ON); break; case SET_HOLD: if(cfg.keys!=KEYS_CLASSIC) return; strcpy(u.msg1,TR("Sneltoets: lang KEY2","Shortcut: hold KEY2","Skrót: przytrzymaj KEY2")); strcpy(u.msg2,TR("Kies de app in de browser, via Web","Choose it in the browser, via Web","Wybierz aplikację przez Web")); go(S_MSG); return; case SET_WEB: if(webSt==WEB_ON) webStop(); else { strcpy(u.msg1,"Web"); strcpy(u.msg2,TR("verbinden met wifi…","connecting to Wi-Fi…","łączenie z Wi-Fi…")); webSoon=true; } setVals(); return; case SET_PAIR: go(S_PAIR); return; case SET_NETS: u.savedSel=0; go(S_NETS); return; }
   cfgApply(); cfgSoon=true; setVals(); }
 static uint32_t swNow(){ return rt.swMs+(rt.swRun?(uint32_t)(nowMs()-rt.swBase):0); }
 static void lapAdd(){ uint32_t m=swNow(); rt.laps[2]=rt.laps[1]; rt.laps[1]=rt.laps[0]; rt.laps[0]=m-rt.lapFrom; rt.lapFrom=m; if(rt.lapCount<99) rt.lapCount++; }
@@ -412,10 +413,9 @@ static void act(int k,bool lng); static View view(); static void nap();
 static void key(int k,bool lng){                         // 1 = KEY1, 2 = KEY2, 3 = aan/uit-knop
   lastTouch=millis(); dirty=true; u.rev=false; if(scr==S_CAST&&u.castState==CS_ON) castUse(); if(dark){ lightUp(); if(k==1) cntTap(); return; } if(dim){ undim(); if(k==3) return; }
   if(scr==S_ALARM){ M5.Speaker.stop(); go(alarmBack); return; } if(k==3){ if(cfg.keys==KEYS_GUIDE) nap(); return; } if(scr==S_LINK||(scr==S_PAIR&&!todo&&u.pairState==PS_OK)){ if(scr==S_PAIR) linkUp(); go(S_FACE); return; } if(scr==S_MSG&&(cfg.keys!=KEYS_CLASSIC||!(k==2&&lng))){ go(S_SETTINGS); return; }   // de aan/uit-knop maakt wakker of stopt de wekker; bij guide laat hij StickDesk anders slapen
-  if(cfg.keys==KEYS_GUIDE){ const View v=view(); const Act a=lng?v.hold[k-1]:v.tap[k-1]; if(a.word&&!a.no) a.run(); return; }   // alleen via USB; de knoppen zelf gaan via guideKeys()
-  if(cfg.keys==KEYS_LAUNCHER){ if(!launcherKey(k,lng)) return; } else if(k==2&&lng&&cfg.hold){ shortcut(); return; }   // zonder sneltoets doet lang KEY2 wat de knoppenset zegt
-  act(k,lng); }
-static void act(int k,bool lng){                         // wat een toets op dit scherm doet, in de indeling van classic
+  if(cfg.keys!=KEYS_LAUNCHER){ const View v=view(); const Act a=lng?v.hold[k-1]:v.tap[k-1]; if(a.word&&!a.no) a.run(); return; }   // bij default alleen via USB; daar gaan de knoppen zelf via guideKeys()
+  if(launcherKey(k,lng)) act(k,lng); }
+static void act(int k,bool lng){                         // alles wat een scherm kan, in de indeling van StickWatch 1.1.0. Welke toets het echt doet staat in view() en launcherKey()
   if(k==2&&lng){ if(scr==S_FACE){ cfg.font=(cfg.font+1)%fontCount(); cfgSoon=true; look(); } else go(S_FACE); return; }
   if(k==1&&(scr==S_REMOTE||scr==S_MEMO||scr==S_TRACK||scr==S_WEATHER)) settle();   // sneller gedrukt dan de beweging klaar is: deze schermen moeten daarvoor nu al beginnen
   switch(scr){
@@ -447,51 +447,49 @@ static void act(int k,bool lng){                         // wat een toets op dit
 }
 // ---- Knoppenset default (KEYS_GUIDE) --------------------------------------------------------
 // KEY1 doet het, KEY2 gaat door naar het volgende. Lang KEY2 is terug, lang KEY1 begint opnieuw, beide samen toont het infoscherm. De aan/uit-knop doet het scherm uit, vastgehouden heel StickDesk.
-// Hieronder staat per scherm wat de knoppen doen: de enige plek. De labels, het infoscherm en guide.h lezen dezelfde lijst. De acties zelf staan in act(), met de toets die in "classic" hetzelfde doet.
+// Hieronder staat per scherm wat de knoppen doen: de enige plek. De labels, het infoscherm en guide.h lezen dezelfde lijst. De acties zelf staan in act(), met de toets die het in StickWatch 1.1.0 deed.
 static bool guided(){ return cfg.keys==KEYS_GUIDE; }
 static uint32_t gDownT;                                  // guide handelt bij het loslaten; tijden tellen vanaf het indrukken
 static void swPress(bool lap){ const uint32_t late=min<uint32_t>(millis()-gDownT,2000); if(lap){ rt.swBase+=late; if(swNow()>=rt.lapFrom) lapAdd(); rt.swBase-=late; } else if(rt.swRun){ rt.swMs=swNow(); rt.swMs-=min(rt.swMs,late); rt.swRun=false; } else { rt.swBase=nowMs()-late; rt.swRun=true; } }
-static int holdMs(int k){ return k==1&&scr==S_COUNT&&rt.cnt.n?1000:500; }   // classic en launcher: zo lang vasthouden. Teller wissen vraagt meer, want een stevige klik mag de stand niet kosten
-// De woorden voor classic en launcher. Hier staat alleen wat een toets doet, het doen zelf blijft in act() en launcherKey(): deze twee volgen die regel voor regel, dus verandert daar iets, dan ook hier. nullptr = niets.
+static bool classicWipe(){ return scr==S_COUNT||(scr==S_GTV&&u.gtvState!=2&&u.gtvSlow); }   // classic: hier wist lang KEY2 iets, in plaats van de sneltoets. Bij Teller ook op nul: wie voor de zekerheid nog eens vasthoudt, mag niet op de klok belanden
+static int holdMs(int k){ return cfg.keys==KEYS_CLASSIC?scr==S_COUNT||(k==2&&classicWipe())?1000:500:k==1&&scr==S_COUNT&&rt.cnt.n?1000:500; }   // classic en launcher: zo lang vasthouden. Wissen vraagt meer, want een stevige klik mag de stand niet kosten. Bij classic geldt dat in Teller voor beide knoppen: een stevige +1 is geen Terug
+// De woorden voor launcher. Hier staat alleen wat een toets doet, het doen zelf blijft in act() en launcherKey(): deze twee volgen die regel voor regel, dus verandert daar iets, dan ook hier. nullptr = niets.
 enum { W_NEXT, W_PREV, W_BACK, W_CLOCK, W_OPEN, W_CHANGE, W_RESET, W_AGAIN, W_SEND, W_LEARN, W_CHOOSE, W_SCAN, W_REDO, W_FIND, W_IGNORE, W_PAIR, W_RECORD, W_PLAY, W_LAP, W_ROLL, W_SETUP, W_UPDATE, W_FORGET, W_KEEP, W_DETAILS, W_THEME, W_DIGITS, W_APP, W_UNDO };
 static const char* wd(int i){ static const char* const w[][3]={{"Volgende","Next","Dalej"},{"Vorige","Previous","Poprzedni"},{"Terug","Back","Wstecz"},{"Klok","Clock","Zegar"},{"Open","Open","Otwórz"},{"Wijzig","Change","Zmień"},{"Wissen","Reset","Zeruj"},{"Opnieuw","Try again","Ponów"},{"Stuur","Send","Wyślij"},{"Leer","Learn","Ucz"},{"Kies","Choose","Wybierz"},{"Zoek","Scan","Szukaj"},{"Opnieuw","Restart","Od nowa"},{"Vind","Find","Znajdź"},{"Negeer","Ignore","Pomiń"},{"Koppel","Pair","Sparuj"},{"Opnemen","Record","Nagraj"},{"Speel af","Play","Odtwórz"},{"Ronde","Lap","Okrążenie"},{"Gooi","Roll","Rzuć"},{"Instellen","Set up","Ustaw"},{"Ververs","Update","Odśwież"},{"Vergeet","Forget","Usuń"},{"Bewaar","Keep","Zostaw"},{"Details","Details","Pokaż"},{"Thema","Theme","Motyw"},{"Cijfers","Digits","Cyfry"},{"Sneltoets","Shortcut","Skrót"},{"Herstel","Undo","Cofnij"}};
   static_assert(sizeof w/sizeof *w==W_UNDO+1,"woorden"); return TR(w[i][0],w[i][1],w[i][2]); }
 static const char *wStart="Start",*wStop="Stop";
-static const char* actWord(int k,bool lng){              // act()
-  if(k==2&&lng) return wd(scr==S_FACE?W_DIGITS:W_CLOCK);
-  const char* const back=wd(W_BACK); const bool two=k==2;
+static const char* actWord(bool lng){                    // act(1,lng)
   switch(scr){
-    case S_FACE: return two?wd(W_NEXT):lng?wd(W_THEME):"Menu";
-    case S_MENU: return wd(two?W_NEXT:W_OPEN);
-    case S_WIFI: return two?back:!u.netCount?nullptr:wd(lng?W_DETAILS:W_NEXT);
-    case S_CHAN: return two?back:wd(W_SCAN);
-    case S_GUARD: return two?back:wd(W_REDO);
-    case S_GTV: return u.gtvState!=2?two?back:lng?wd(W_PAIR):nullptr:two?wd(W_NEXT):lng?back:wd(W_SEND);
-    case S_CAST: if(lng) return back; if(u.castState==CS_ON) return two?wd(W_NEXT):u.castCan>>u.castFn&1?wd(W_SEND):nullptr; if(u.castState==CS_LIST) return !two?wd(W_CHOOSE):u.castCount>1?wd(W_NEXT):nullptr; return two?back:u.castState>=CS_NOWIFI?wd(W_AGAIN):nullptr;
-    case S_BLE: return two?back:u.devCount?wd(W_NEXT):nullptr;
-    case S_TRACK: return two?back:rt.trkAlert<0?wd(W_SCAN):wd(lng?W_IGNORE:W_FIND);
-    case S_REMOTE: return two?wd(W_NEXT):lng?back:wd(u.fn==5?W_LEARN:W_SEND);
-    case S_LEARN: return two?back:wd(W_NEXT);
-    case S_MEMO: return two?back:u.memoState?wStop:!lng?wd(W_RECORD):u.memoHas?wd(W_PLAY):nullptr;
-    case S_STOPW: return two?back:!lng?rt.swRun?wStop:wStart:rt.swRun?wd(W_LAP):rt.swMs?wd(W_RESET):nullptr;
-    case S_TIMER: return two?back:lng?wd(W_NEXT):rt.timerRun?wStop:wStart;
-    case S_POMO: return two?back:lng?wd(W_NEXT):rt.pomo.run?wStop:wStart;
-    case S_DICE: return two?back:wd(lng?W_NEXT:W_ROLL);
-    case S_COUNT: return two?back:!lng?"+1":wd(rt.cnt.n?W_RESET:W_NEXT);
-    case S_WEATHER: { int at; return two?back:u.wxState==WXS_PLACE||u.wxState==WXS_PAIR?wd(W_SETUP):!lng||u.wxState!=WXS_OK?wd(W_UPDATE):uiDots(S_WEATHER,u,at)>1?wd(W_NEXT):nullptr; }
-    case S_SETTINGS: return two?wd(W_NEXT):lng?back:u.setSel==SET_PLACE||u.setSel==SET_PAIR||u.setSel==SET_NETS?wd(W_OPEN):u.setSel==SET_TIPS?TR("Reset","Reset","Resetuj"):wd(W_CHANGE);
-    case S_NETS: return two?back:!u.savedCount?nullptr:lng?wd(W_FORGET):u.savedCount>1?wd(W_NEXT):nullptr;
-    case S_FORGET: return wd(two?W_KEEP:W_FORGET);
-    default: return two?back:nullptr; } }
+    case S_FACE: return "Menu";
+    case S_MENU: return wd(W_OPEN);
+    case S_WIFI: return !u.netCount?nullptr:wd(lng?W_DETAILS:W_NEXT);
+    case S_CHAN: return wd(W_SCAN);
+    case S_GUARD: return wd(W_REDO);
+    case S_GTV: return wd(u.gtvState==2?W_SEND:W_PAIR);
+    case S_CAST: if(u.castState==CS_ON) return u.castCan>>u.castFn&1?wd(W_SEND):nullptr; if(u.castState==CS_LIST) return wd(W_CHOOSE); return u.castState>=CS_NOWIFI?wd(W_AGAIN):nullptr;
+    case S_BLE: return u.devCount?wd(W_NEXT):nullptr;
+    case S_TRACK: return rt.trkAlert<0?wd(W_SCAN):wd(lng?W_IGNORE:W_FIND);
+    case S_REMOTE: return wd(u.fn==5?W_LEARN:W_SEND);
+    case S_MEMO: return u.memoState?wStop:!lng?wd(W_RECORD):u.memoHas?wd(W_PLAY):nullptr;
+    case S_STOPW: return !lng?rt.swRun?wStop:wStart:rt.swRun?wd(W_LAP):rt.swMs?wd(W_RESET):nullptr;
+    case S_TIMER: return lng?wd(W_NEXT):rt.timerRun?wStop:wStart;
+    case S_POMO: return lng?wd(W_NEXT):rt.pomo.run?wStop:wStart;
+    case S_DICE: return wd(lng?W_NEXT:W_ROLL);
+    case S_COUNT: return !lng?"+1":wd(rt.cnt.n?W_RESET:W_NEXT);
+    case S_WEATHER: { int at; return u.wxState==WXS_PLACE||u.wxState==WXS_PAIR?wd(W_SETUP):!lng||u.wxState!=WXS_OK?wd(W_UPDATE):uiDots(S_WEATHER,u,at)>1?wd(W_NEXT):nullptr; }
+    case S_SETTINGS: return u.setSel==SET_PLACE||u.setSel==SET_PAIR||u.setSel==SET_NETS?wd(W_OPEN):wd(W_CHANGE);
+    case S_NETS: return !u.savedCount?nullptr:lng?wd(W_FORGET):u.savedCount>1?wd(W_NEXT):nullptr;
+    case S_FORGET: return wd(W_FORGET);
+    default: return nullptr; } }
 static const char* stepWord(int k,bool lng){             // launcherKey(), en daarna act()
   if(k==2&&lng) return scr==S_FACE?nullptr:wd(W_BACK);
-  const bool pick=lng; const char* const step=wd(k==2?W_PREV:W_NEXT); auto as=[&](bool l){ return actWord(1,l); };
+  const bool pick=lng; const char* const step=wd(k==2?W_PREV:W_NEXT); auto as=[&](bool l){ return actWord(l); };
   switch(scr){
     case S_FACE: case S_MENU: case S_SETTINGS: case S_REMOTE: case S_DICE: return pick?as(false):step;
     case S_WIFI: return u.netCount?pick?as(true):u.netCount>1?step:nullptr:k==1&&!u.busy?wd(W_SCAN):nullptr;
     case S_WDETAIL: return !pick&&u.netCount>1&&!u.busy?step:nullptr;
     case S_NETS: return !u.savedCount?nullptr:pick?as(true):u.savedCount>1?step:nullptr;
-    case S_FORGET: return actWord(k,false);
+    case S_FORGET: return k==1?as(false):wd(W_KEEP);
     case S_BLE: return !pick&&u.devCount?step:k==1&&!u.busy?wd(W_SCAN):nullptr;
     case S_LEARN: return pick?nullptr:step;
     case S_GTV: return u.gtvState!=2?pick&&u.gtvSlow?as(true):nullptr:pick?as(false):step;
@@ -505,12 +503,17 @@ static const char* stepWord(int k,bool lng){             // launcherKey(), en da
     case S_STOPW: return as(k==2);
     default: return k==1?as(false):nullptr; } }
 static bool live(){ return (scr==S_STOPW&&rt.swRun)||(scr==S_TIMER&&rt.timerRun)||(scr==S_POMO&&rt.pomo.run)||(scr==S_MEMO&&u.memoState); }
-static View watchView(){ View v={}; const bool la=cfg.keys==KEYS_LAUNCHER; v.watch=true; v.live=live();
-  for(int k=1;k<=2;k++){ const char *t=la?stepWord(k,false):actWord(k,false),*h=la?stepWord(k,true):actWord(k,true);
-    if(!la&&k==2&&cfg.hold) h=cfg.hold!=HOLD_CLOCK&&!inApp(APPS[cfg.hold-1])?wd(W_APP):scr!=S_FACE?wd(W_CLOCK):nullptr;   // shortcut()
-    if(t) v.tap[k-1].word=t; if(h&&(!t||strcmp(h,t))) v.hold[k-1]={h,nullptr,holdMs(k)}; }   // doet vasthouden hetzelfde als drukken, dan staat het er een keer
-  if(!la) v.tap[2].word=TR("Herstart","Restart","Restart"); v.hold[2]={TR("Uit","Off","Wyłącz"),nullptr,la&&pwrHolds()?3000:0}; return v; }   // classic: de voedingschip doet dit zelf. 3000: gelijk aan PWR_HOLD_MS in hw.h
-static View view(){ if(!guided()) return watchView(); enum { BACK_MS=800, RESET_MS=1200 }; View v={}; Act &a=v.tap[0],&b=v.tap[1],&r=v.hold[1];
+static View stepView(){ View v={}; v.watch=true; v.back=2; v.live=live();   // launcher
+  for(int k=1;k<=2;k++){ const char *t=stepWord(k,false),*h=stepWord(k,true); if(t) v.tap[k-1].word=t; if(h&&(!t||strcmp(h,t))) v.hold[k-1]={h,nullptr,holdMs(k)}; }   // doet vasthouden hetzelfde als drukken, dan staat het er een keer
+  v.hold[2]={TR("Uit","Off","Wyłącz"),nullptr,pwrHolds()?3000:0}; return v; }   // 3000: gelijk aan PWR_HOLD_MS in hw.h
+// classic: drukken doet hetzelfde als bij default, en lang KEY1 is ook daar terug. Anders zijn lang KEY2 (sneltoets of klok), de tijden en de aan/uit-knop, die de voedingschip zelf afhandelt.
+static void classicView(View& v){ v.watch=true; Act &h=v.hold[0],&r=v.hold[1];
+  if(scr==S_FACE) h={wd(W_THEME),[]{ act(1,true); }}; h.ms=holdMs(1);
+  if(scr==S_STOPW&&!rt.swRun&&rt.swMs) v.tap[1]=r; else if(scr==S_TRACK&&r.word) v.tap[1]=r;   // wat bij default onder lang KEY2 zit, past hier onder een druk
+  v.tap[1].ms=0; if(scr==S_COUNT&&!rt.cnt.n) r={wd(W_RESET),cntHold,0,TR("Al op nul","Already 0","Już zero")};
+  if(!classicWipe()){ if(cfg.hold) r={cfg.hold!=HOLD_CLOCK&&!inApp(APPS[cfg.hold-1])?wd(W_APP):scr!=S_FACE?wd(W_CLOCK):nullptr,shortcut}; else r={wd(scr==S_FACE?W_DIGITS:W_CLOCK),[]{ act(2,true); }}; } r.ms=holdMs(2);
+  v.tap[2]={TR("Herstart","Restart","Restart")}; v.hold[2]={TR("Uit","Off","Wyłącz")}; }
+static View view(){ if(cfg.keys==KEYS_LAUNCHER) return stepView(); enum { BACK_MS=800, RESET_MS=1200 }; View v={}; v.back=1; Act &a=v.tap[0],&b=v.tap[1],&r=v.hold[1];
   void (*const K1)()=[]{ act(1,false); },(*const K1L)()=[]{ act(1,true); },(*const K2)()=[]{ act(2,false); };
   const char *next=wd(W_NEXT),*start=wStart,*stop=wStop,*send=wd(W_SEND),*scan=wd(W_SCAN),*reset=wd(W_RESET),*wait=u.busy?TR("Even wachten","Wait","Czekaj"):nullptr,*stop1=TR("Eerst stoppen","Stop first","Najpierw stop"),*start1=TR("Eerst starten","Start first","Najpierw start"),*none=TR("Nog niets","Nothing yet","Nic nie ma"),*again=wd(W_AGAIN);
   if(scr!=S_FACE&&scr!=S_ALARM&&scr!=S_MSG&&scr!=S_LINK) v.hold[0]={wd(W_BACK),back,BACK_MS};
@@ -535,11 +538,11 @@ static View view(){ if(!guided()) return watchView(); enum { BACK_MS=800, RESET_
     case S_COUNT: a={"+1",K1}; if(rt.cnt.n) b={"−1",[]{ rt.cnt.was=0; cntUndo(); }}; else b={next,K1L}; if(rt.cnt.n) r={reset,cntHold,RESET_MS}; break;   // nul is hier nul: KEY2 telt terug en haalt een gewiste stand niet terug, want dat lijkt een mislukte reset
     case S_DICE: a={wd(W_ROLL),K1}; b={next,K1L}; break;
     case S_WEATHER: if(u.wxState==WXS_PLACE||u.wxState==WXS_PAIR) a={wd(W_SETUP),K1}; else { a={wd(W_UPDATE),K1,0,u.wxState!=WXS_OK&&wxRun?TR("Even wachten","Wait","Czekaj"):nullptr}; int at; if(u.wxState==WXS_OK&&uiDots(S_WEATHER,u,at)>1) b={next,K1L}; } break;
-    case S_SETTINGS: a={u.setSel==SET_PLACE||u.setSel==SET_PAIR||u.setSel==SET_NETS?wd(W_OPEN):u.setSel==SET_TIPS?TR("Reset","Reset","Resetuj"):wd(W_CHANGE),K1}; b={next,K2}; break;
+    case S_SETTINGS: a={u.setSel==SET_PLACE||u.setSel==SET_PAIR||u.setSel==SET_NETS?wd(W_OPEN):wd(W_CHANGE),K1}; b={next,K2}; break;
     case S_NETS: if(u.savedCount){ a={wd(W_FORGET),K1L}; if(u.savedCount>1) b={next,K1}; } break;
     case S_FORGET: a={wd(W_FORGET),K1}; b={wd(W_KEEP),K2}; break;
     default: break; }
-  return v; }
+  if(!guided()) classicView(v); return v; }
 static bool anyKey(){ return scr==S_ALARM||scr==S_LINK||scr==S_MSG||(scr==S_PAIR&&!todo&&u.pairState==PS_OK); }   // hier is elke knop goed, meteen bij het indrukken
 static bool guideQuiet(){ return anyKey()||scr==S_PAIR||webSoon; }
 static bool clicky(){ return cfg.sound&&guideKept.click&&u.memoState==0&&scr!=S_MEMO&&scr!=S_SOUND&&scr!=S_LEARN&&!M5.Mic.isRunning(); }   // de versterker stoort de microfoon en het leren van infrarood
@@ -561,7 +564,7 @@ static void guideKeys(int pw,uint32_t t){ static bool down=false,skip=false;   /
   if(pw==PWR_HOLD){ down=false; powerOff(); } else if(pw==PWR_CLICK){ const bool seen=down; down=false; if(seen?skip:dark||dim||anyKey()){ if(!seen) key(3,false); skip=false; } else if(!seen||guideRelease(3,t)) nap(); else touched(t); } }   // niet seen: te kort om te zien, of een oude voedingschip die alleen drukken meldt
 // classic en launcher: de knoppen gaan hierna gewoon naar key(); dit laat guide.h meekijken voor de labels, de ring en het infoscherm. false: deze druk is van het infoscherm en doet verder niets.
 static bool watchKeys(uint32_t t){ enum { TOGETHER=60 }; static bool eat=false,down=false; static int wait=0; static uint32_t at; bool any=false;   // wait: de tweede knop erbij. Pas na TOGETHER ms samen is dat om het infoscherm; van de ene knop snel op de andere rollen blijft twee gewone drukken
-  auto open=[&]{ return !dark&&!dim&&!anyKey(); }; auto press=[&](int k,uint32_t t0){ const bool was=guideInfo(); guidePress(k,t0); if(was||guideInfo()){ eat=true; touched(t); } };
+  auto open=[&]{ return !dark&&!dim&&!anyKey(); }; auto press=[&](int k,uint32_t t0){ gDownT=t0; const bool was=guideInfo(); guidePress(k,t0); if(was||guideInfo()){ eat=true; touched(t); } };
   for(int k=1;k<=2;k++){ auto& b=k==1?M5.BtnA:M5.BtnB; any|=b.isPressed(); if(b.wasReleased()){ if(wait==k) wait=0; guideRelease(k,t); } }
   for(int k=1;k<=2;k++){ auto& b=k==1?M5.BtnA:M5.BtnB; if(b.wasPressed()&&(armed||eat)&&open()){ if((k==1?M5.BtnB:M5.BtnA).isPressed()&&guideDown()){ wait=k; at=t; } else press(k,t); } }
   if(wait&&(!guideDown()||t-at>=TOGETHER)){ const int k=wait; wait=0; if(open()) press(k,at); }
@@ -657,7 +660,7 @@ void setup(){
   if(why==ESP_SLEEP_WAKEUP_EXT1&&(scr==S_FACE||scr==S_POMO)&&castLast&&nowS()-castLast<CAST_SOON&&u.bat>=CAST_BAT) castBegin(true);   // pols of knop, kort na het vorige gebruik
 }
 void loop(){
-  static uint32_t awake=0; M5.BtnA.setHoldThresh(holdMs(1)); M5.update(); uint32_t t=millis(); if(!awake) awake=t;
+  static uint32_t awake=0; M5.BtnA.setHoldThresh(holdMs(1)); M5.BtnB.setHoldThresh(holdMs(2)); M5.update(); uint32_t t=millis(); if(!awake) awake=t;
   if(dim&&(M5.BtnA.wasPressed()||M5.BtnB.wasPressed())){ undim(); armed=false; if(M5.BtnA.wasPressed()) cntTap(); } lampTick();
   const bool mine=!guided()&&watchKeys(t);
   if(!armed){ if(!M5.BtnA.isPressed()&&!M5.BtnB.isPressed()) armed=true; }           // de knop die StickDesk wekte telt niet mee
