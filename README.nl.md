@@ -75,19 +75,19 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 - Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Ook de namen van je netwerken zijn te zien, en netwerken toevoegen en vergeten kan. Bewaarde wachtwoorden zijn nooit te zien. Een wachtwoord dat je zo toevoegt, gaat zonder extra versleuteling over je wifi.
 
 ## Knoppen
-KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Er zijn drie knoppensets: `default`, `launcher` en `classic`. Een nieuwe StickDesk begint met `default`; bij het bijwerken houd je de set die je hebt. Kies er een bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In `classic` gaat **lang KEY2** vanuit elk ander scherm naar de klok, tenzij je een sneltoets kiest. Eén scherm terug ga je in `default` en `classic` met **lang KEY1**, en in `launcher` met **lang KEY2**.
+KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Er zijn drie knoppensets: `default`, `launcher` en `classic`. Een nieuwe StickDesk begint met `default`; bij het bijwerken houd je de set die je hebt. Kies er een bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In `classic` gaat **lang KEY2** vanuit elk ander scherm naar de klok. In `launcher` gaat het één scherm terug; in `default` doe je dat met **lang KEY1**.
 
-**Sneltoets** (alleen `classic`)**:** **lang KEY2** kan vanaf elk scherm een app naar keuze openen. Doe het in die app nog eens om naar de klok te gaan. Of kies **Klok**: dan ga je altijd meteen naar de klok. Je kiest dit op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook. `default` en `launcher` gebruiken de knoppen voor iets anders, dus daar is de sneltoets grijs; je keuze blijft bewaard voor `classic`.
+**Sneltoets:** **lang KEY2 op de klok** opent een app naar keuze, in elke knoppenset. Je kiest hem op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook. In `classic` komt hij in de plaats van de volgende cijferstijl, die je ook bij Instellingen kiest.
 
 **Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk verplaatst de actieve stip één plek. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `default` en `launcher` ook bij de wifi-details, waar je door de netwerken kunt bladeren.
 
 **De knoppen leggen zichzelf uit**, in elke set:
 - **Labels** naast de knoppen laten zien wat ze doen, in de kleuren van je thema. Ze blijven 12 seconden staan, of tot je iets indrukt. Bij `classic` en `launcher` zie je eerst wat een druk doet en daarna wat lang drukken doet.
 - **Een stip in een ring** betekent lang drukken. De ring loopt dicht zolang je vasthoudt, en is hij dicht, dan gebeurt het. Zie je geen ring, dan doet lang drukken met die knop daar niets bijzonders.
-- **KEY1 en KEY2 samen** toont een tekening van StickDesk, gedraaid zoals je hem vasthoudt, met alles wat de knoppen op dit scherm doen. Probeer ze daar gerust: ze lichten op en doen niets. Sluiten: weer beide knoppen, of lang KEY1 (`launcher`: lang KEY2).
+- **KEY1 en KEY2 samen** toont een tekening van StickDesk, gedraaid zoals je hem vasthoudt, met alles wat de knoppen op dit scherm doen. Probeer ze daar gerust: ze lichten op en doen niets. Sluiten: weer beide knoppen, of lang KEY1 (`launcher`: lang KEY2, `classic`: een van beide).
 - **Knoppenuitleg** bij Instellingen (of op de instellingenpagina) reset de labels: terug naar de klok, en elk label verschijnt nog een keer. Dat gebeurt ook als je een andere knoppenset kiest. **Knopgeluid** zet de korte tikjes uit.
 
-Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om Teller te wissen (in `classic` daar voor beide knoppen, zodat een stevige +1 je er niet uit gooit). Laat je eerder los, dan telt het als een gewone druk.
+Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om Teller te wissen. Laat je eerder los, dan telt het als een gewone druk.
 
 **Voordat het scherm uitgaat** op de accu, dimt het anderhalve seconde. Druk je dan op een knop, dan blijft StickDesk alleen wakker en gebeurt er verder niets.
 
@@ -101,13 +101,26 @@ Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om
 - **Aan/uit-knop:** zet het scherm uit, of weer aan. Houd hem 3 seconden vast om StickDesk uit te zetten.
 - **Labels:** druk je 3 seconden niets in, dan komen ze terug, hoogstens drie keer per bezoek en nooit over een lopende timer, stopwatch, Pomodoro of opname heen. Een label blijft weg zodra je die knop twee keer op dat scherm hebt gebruikt of het label 8 seconden hebt gezien. **Lang: Terug** blijft tot je twee keer bent teruggegaan; tot dan toont het menu elke keer al zijn labels. Laat je los voordat de ring dicht is, dan gebeurt er niets. Kan iets niet, dan zegt een grijs label waarom.
 
-**`classic`**: **lang KEY1 gaat op elk scherm terug.** Drukken werkt zoals bij `default`. De verschillen:
-- **Lang KEY1** (een halve seconde) gaat één scherm terug. Op de klok kiest het het volgende thema.
-- **Lang KEY2** gaat naar de klok, of naar je sneltoets. Op de klok kiest het zonder sneltoets de volgende cijferstijl.
-- Stopwatch: **KEY2** is een ronde als hij loopt, en wist als hij stilstaat.
-- Teller: **lang KEY1** (een seconde) gaat terug, **lang KEY2** (een seconde) zet hem op nul.
-- Trackers: **KEY2** negeert de tag. Google TV: verbinden duurt te lang? Dan koppelt **lang KEY2** (een seconde) opnieuw.
-- **Aan/uit-knop:** herstart StickDesk; dubbel drukken zet hem uit en 2 seconden vasthouden start de downloadstand, zoals bij StickWatch 1.1.0.
+**`classic`** werkt zoals StickWatch 1.1.0. **Lang KEY2** gaat vanaf elk scherm naar de klok, ook vanuit het menu. De aan/uit-knop herstart dan StickDesk, dubbel drukken zet hem uit en 2 seconden vasthouden start de downloadstand.
+
+| Waar | KEY1 | Lang KEY1 | KEY2 |
+|---|---|---|---|
+| Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: volgende cijferstijl, of je sneltoets) |
+| Menu | openen | openen | volgende |
+| Lijsten | volgende regel | details (wifi), vergeten (Bewaarde wifi) | terug |
+| Infrarood | versturen | terug | volgende functie |
+| Google TV | versturen | terug (niet verbonden: opnieuw koppelen) | volgende functie |
+| Chromecast | versturen, apparaat kiezen | terug | volgende functie, volgend apparaat |
+| Knop leren | volgende knop | volgende knop | terug |
+| Memo | opnemen / stop | afspelen | terug |
+| Weer | nu bijwerken | volgende: hoogste en laagste, gevoel, wind, regen | terug |
+| Stopwatch | start / stop | ronde / wissen | terug |
+| Timer | start / pauze | andere tijd | terug |
+| Pomodoro | start / stop | volgende keuze | terug |
+| Teller | +1 | op nul; op nul: volgende keuze | terug |
+| Dobbelen | gooien | volgende keuze | terug |
+| Trackers | zoeken | tag negeren | terug |
+| Instellingen | wijzigen | terug | volgende |
 
 **`launcher`** werkt zoals [Launcher](https://github.com/bmorcelli/Launcher) van bmorcelli op de StickS3:
 - **KEY1** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie, **KEY2** naar de vorige.
@@ -147,7 +160,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - **Vul eerst je plaats in**, op de instellingenpagina bij **Systeem**: typ een plaatsnaam, druk op **Zoek** en kies hem uit de lijst, of vul breedtegraad en lengtegraad in. Zoeken heeft internet nodig, dus open de pagina dan via je eigen wifi; je browser zoekt de naam op bij Open-Meteo. StickDesk toont je keuze bij **Instellingen, Plaats**. De schatting uit de tijdzone van je telefoon wordt niet voor het weer gebruikt.
 - De achtergrondkleur volgt de temperatuur, in acht stappen van onder −10 °C tot 30 °C en hoger. Elk thema heeft eigen kleuren; Zwart-wit blijft zwart.
 - De hond draagt een grijze trui bij 5 °C en lager, en een rode jas onder 0 °C.
-- **Meer schermen:** druk op **KEY2** (`launcher`: **KEY1** of **KEY2**) voor de hoogste en laagste temperatuur van vandaag, de gevoelstemperatuur, de wind, de kans op regen of sneeuw, en terug naar de temperatuur. Elk scherm toont grote getallen, een advies en nog een feit. De stippen in de balk laten zien waar je bent.
+- **Meer schermen:** houd **KEY1** ingedrukt (`launcher`: druk op **KEY1** of **KEY2**, `default`: druk op **KEY2**) voor de hoogste en laagste temperatuur van vandaag, de gevoelstemperatuur, de wind, de kans op regen of sneeuw, en terug naar de temperatuur. Elk scherm toont grote getallen, een advies en nog een feit. De stippen in de balk laten zien waar je bent.
 
   ![Hoogste en laagste, gevoelstemperatuur, wind en regen, liggend en staand](docs/img/weather-more.png)
 
@@ -156,7 +169,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
 - Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app (`launcher`: **lang KEY1**) werkt het weer altijd meteen bij: het weer blijft in beeld en de hond toont puntjes zolang het bezig is, daarna een vinkje of een kruisje. Op de andere weerschermen staan die onderaan.
 - Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert StickDesk het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
-- Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het in `classic` je sneltoets is.
+- Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
 - °C of °F kies je bij **Instellingen, Temperatuur**, en km/u, m/s of mph bij **Instellingen, Windsnelheid**. Het weer beweegt ook op de accu als **Beweging** alleen aan de lader mag. Het stopt onder 20% accu, of met Beweging uit.
 - Het weer komt van [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk stuurt je plaats, afgerond op ongeveer 1 km, en verder niets over jou. Net als elke website ziet het ook je IP-adres.
 
@@ -164,8 +177,8 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ![De Pomodoro-timer](docs/img/pomodoro-timeline.png)
 
 - **KEY1** (`launcher`: **lang KEY1**) start en stopt. Na een stop gaat hij verder waar hij was.
-- **KEY2** (`launcher`: **KEY1** of **KEY2**) kiest, als hij stilstaat, de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
-- **Lang KEY1** (`launcher`: **lang KEY2**) gaat terug naar het menu.
+- **Lang KEY1** (`launcher`: **KEY1** of **KEY2** als hij stilstaat, `default`: **KEY2** als hij stilstaat) kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
+- **KEY2** (`default`: **lang KEY1**, `launcher`: **lang KEY2**) gaat terug naar het menu.
 - De pauze begint vanzelf. Na de pauze wacht StickDesk tot je weer start. De ring om de tijd vult zich van bovenaf met de klok mee: eerst het werk, dan de pauze in een eigen kleur.
 - De drie keuzes wijzig je op de instellingenpagina bij **Apps**, Pomodoro: 1 tot 99 minuten.
 
@@ -173,10 +186,10 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ![Teller: 7 van 10 herhalingen in set 1 van 3](docs/img/counter.png)
 
 - **KEY1** telt er een bij, in elke knoppenset.
-- **Lang KEY2** (`launcher`: **lang KEY1**) zet de teller na een seconde op nul; bij `default` na 1,2 seconde. Staat hij op nul, dan kiest een druk op **KEY2** (`launcher`: nog eens lang KEY1) de volgende: gewoon tellen (**+1**) of een van drie voorkeuzes, zoals **10×3**: 10 herhalingen in 3 sets.
+- **Lang KEY1** (een seconde; `default`: **lang KEY2**, 1,2 seconde) zet de teller op nul. Staat hij op nul, dan kiest lang KEY1 (`default`: een druk op **KEY2**) de volgende: gewoon tellen (**+1**) of een van drie voorkeuzes, zoals **10×3**: 10 herhalingen in 3 sets.
 - Bij een voorkeuze piept StickDesk een keer als een set vol is en laat het zien welke set nu komt. Druk gewoon op KEY1 voor de eerste herhaling. Na de laatste set piept het drie keer; de volgende druk begint weer bij 1. Met **Geluid** uit blijft het stil.
 - De ring heeft een vak per set. Bij gewoon tellen zijn het tien vakken. Elk volgend tiental vult ze opnieuw in een andere tint van dezelfde kleur; er zijn drie tinten, om de beurt.
-- **KEY2** haalt een druk weg, bij `launcher` ook na het op nul zetten. Terug ga je met **lang KEY1** (`launcher`: **lang KEY2**); de stand blijft staan. Bij `classic` duurt dat hier een seconde, en **lang KEY2** wist alleen: het gaat hier nooit naar de klok of je sneltoets.
+- **KEY2** gaat terug naar het menu. Bij `default` en `launcher` haalt **KEY2** een druk weg, bij `launcher` ook na het op nul zetten. Terug ga je bij `default` met **lang KEY1** en bij `launcher` met **lang KEY2**.
 - De voorkeuzes wijzig je op de instellingenpagina bij **Apps**, Teller: 1 tot 99 herhalingen en 1 tot 10 sets. Doe je dat halverwege, dan maak je eerst de oude reeks af.
 - Het scherm blijft na een druk 2 minuten aan. Wordt StickDesk wakker, dan staat Teller er weer met dezelfde stand, ook na een wekker. De druk op KEY1 die StickDesk wekt, telt ook mee. De stand blijft bewaard na een herstart en na uitzetten.
 
@@ -184,7 +197,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ![Dobbelen, met twee stenen](docs/img/dice.png)
 
 - **KEY1** (`launcher`: **lang KEY1**) gooit. De uitslag is helder; tijdens het rollen en voor de eerste worp is hij gedimd.
-- **KEY2** (`launcher`: **KEY1** of **KEY2**) kiest de volgende: één steen, twee stenen, munt (K is kop, M is munt) of een getal van 1 tot 100.
+- **Lang KEY1** (`launcher`: **KEY1** of **KEY2**, `default`: **KEY2**) kiest de volgende: één steen, twee stenen, munt (K is kop, M is munt) of een getal van 1 tot 100.
 - StickDesk onthoudt je keuze en de laatste uitslag tot het herstart of uitgaat.
 
 ## Uiterlijk
