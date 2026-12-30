@@ -4,9 +4,15 @@
   python3 tools/pack.py           web/ -> StickDesk/pages.h, and any uncompressed font in fonts.h, fonts2.h or nixie.h
   python3 tools/pack.py --check   fails if pages.h is not what is in web/, or docs/previews/ does not have a picture for every face and app
 
-Edit the pages in web/, never pages.h. Needs only Python 3.
+Edit the pages in web/, never pages.h. Needs only Python 3. With zopfli installed (pip install zopfli) the
+result is a few percent smaller.
 """
 import gzip, pathlib, re, sys, zlib
+
+try:
+    import zopfli.gzip, zopfli.zlib   # optional: same formats, smaller
+except ImportError:
+    zopfli = None
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKETCH = ROOT / "StickDesk"
@@ -19,10 +25,17 @@ def array(name, data):
 
 
 def deflate(data):   # raw deflate: the decompressor in the ESP32-S3's ROM reads this
-    c = zlib.compressobj(9, zlib.DEFLATED, -15)
-    out = c.compress(data) + c.flush()
+    if zopfli:
+        out = zopfli.zlib.compress(data, numiterations=50)[2:-4]   # without the zlib header and checksum
+    else:
+        c = zlib.compressobj(9, zlib.DEFLATED, -15)
+        out = c.compress(data) + c.flush()
     assert zlib.decompress(out, -15) == data
     return out
+
+
+def gzipped(data):
+    return zopfli.gzip.compress(data, numiterations=50) if zopfli else gzip.compress(data, 9, mtime=0)
 
 
 def packed(name, data):
@@ -45,7 +58,7 @@ def fonts():
 
 def pages():
     out = ["// Automatisch gemaakt door tools/pack.py uit de map web. Wijzig de bestanden daar, niet hier.", "#pragma once", "#include <Arduino.h>"]
-    out += [array(name, gzip.compress((ROOT / "web" / f).read_bytes(), 9, mtime=0)) for name, f in PAGES.items()]
+    out += [array(name, gzipped((ROOT / "web" / f).read_bytes())) for name, f in PAGES.items()]
     (SKETCH / "pages.h").write_text("\n".join(out) + "\n")
 
 
