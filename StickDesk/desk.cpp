@@ -72,8 +72,10 @@ static bool hostSeen(){ return HWCDC::isPlugged(); }
 static bool usbNow(){ if(hostSeen()||usbPower()) return true; delay(5); return usbPower()||batteryMv()<2500; }   // onleesbaar = niet gaan slapen
 
 // ---- Geluid ---------------------------------------------------------------
-static void spk(){ if(!M5.Speaker.isRunning()){ M5.Mic.end(); M5.Speaker.begin(); } M5.Speaker.setVolume(cfg.sound==1?70:150); }   // ruim onder 75%
-static void beep(int f,int ms){ if(!cfg.sound) return; spk(); M5.Speaker.tone(f,ms); }
+// De versterker en de omzetter hebben na het aanzetten even nodig, en de omzetter loopt op de klok die pas met het geluid meekomt. Een korte piep viel dan weg. Daarom eerst SPK_MS stilte.
+static constexpr uint32_t SPK_MS=300; static uint32_t spkT;
+static void spk(){ if(!M5.Speaker.isRunning()){ static const int16_t hush[80]={}; M5.Mic.end(); M5.Speaker.begin(); M5.Speaker.playRaw(hush,80,8000,false,SPK_MS/10,0); spkT=millis(); } M5.Speaker.setVolume(cfg.sound==1?70:150); }   // ruim onder 75%
+static void beep(int f,int ms){ if(!cfg.sound) return; spk(); if(millis()-spkT<SPK_MS) M5.Speaker.tone(f,ms,0,false); else M5.Speaker.tone(f,ms); }   // net aan: achter de stilte aan
 
 // ---- Tijd, stappen en verbruik ----------------------------------------------
 static void account(float sec,float mA,float& part){ float m=mA*sec/3600; part+=m; rt.mTotal+=m; rt.hours+=(&part==&rt.mRadio)?0:sec/3600; }
@@ -255,11 +257,11 @@ static void cntLoad(){ auto& q=rt.cnt; Preferences p; p.begin("watch",true); if(
 static void cntUi(){ auto& q=rt.cnt; const bool own=q.n&&q.sel; u.cntN=q.n; u.cntSel=q.sel; u.cntReps=own?q.reps:q.sel?u.cnt.reps[q.sel-1]:0; u.cntSets=own?q.sets:q.sel?u.cnt.sets[q.sel-1]:0; dirty=true; }
 static void cntClick(){ auto& q=rt.cnt; const bool again=q.n&&q.sel&&q.n>=cntAll(); cntBips=0; q.was=0;
   if(!q.n||again){ const uint32_t old=again?q.n:0; if(q.sel){ q.reps=u.cnt.reps[q.sel-1]; q.sets=u.cnt.sets[q.sel-1]; } if(old==cntAll()) q.was=old; q.n=0; }   // een nieuwe reeks, met de voorkeuze zoals die nu is
-  if(q.n<cntAll()) q.n++; if(q.sel&&q.n%q.reps==0){ cntBips=q.n>=cntAll()?3:1; cntBipT=millis(); } cntUi(); }
+  if(q.n<cntAll()) q.n++; if(q.sel&&q.n%q.reps==0){ cntBips=q.n>=cntAll()?3:1; cntBipT=millis(); } else if(q.sel&&cfg.sound&&(q.n+1)%q.reps==0) spk(); cntUi(); }   // een voor het einde van de set gaat de speaker vast aan, dan komt de piep meteen
 static void cntHold(){ auto& q=rt.cnt; cntBips=0; if(q.n){ q.was=q.n; q.n=0; } else { q.was=0; q.sel=(q.sel+1)%(CNT_SETS+1); } cntUi(); }   // eerst wissen, en op nul de volgende keuze
 static void cntUndo(){ auto& q=rt.cnt; cntBips=0; if(q.n<=1&&q.was){ q.n=q.was; q.was=0; } else if(q.n) q.n--; cntUi(); }
 static void cntTap(){ if(scr==S_COUNT){ lastTouch=millis(); cntClick(); } }
-static void cntTick(uint32_t t){ if(cntBips&&(int32_t)(t-cntBipT)>=0){ beep(2200,130); cntBips--; cntBipT=t+220; } }   // een set vol: een piep; alles klaar: drie
+static void cntTick(uint32_t t){ if(cntBips&&(int32_t)(t-cntBipT)>=0){ if(cfg.sound){ spk(); if(millis()-spkT<SPK_MS) return; } beep(2200,130); cntBips--; cntBipT=t+220; } }   // een set vol: een piep; alles klaar: drie
 static void wxLoad(){ const bool on=castOn&&u.castState==CS_ON; if(!wxCan()||wxRun) return; if(castOn&&!on) castDrop(); wxBegin(on||webSt==WEB_ON); wxUi(); dirty=true; }   // op verzoek; met een Chromecast of de webpagina is er al verbinding
 static void wxAsk(){ wxLoad(); u.wxMark=wxRun?WXM_BUSY:WXM_FAIL; wxMarkT=millis(); dirty=true; }   // met KEY1: de hond laat zien hoe het gaat, ook als er al een ophaalronde liep
 // Eerst tekenen, dan werken. go() zet alleen klaar wat er te zien is. Radio, microfoon, infrarood en opslag kosten tijd en komen in settle(), zodra het nieuwe scherm stil staat. Tot dan loopt de apparatuur van het vorige scherm door.

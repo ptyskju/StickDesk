@@ -9,6 +9,7 @@ Something to count on.
 - Change the presets on the settings page, under **Apps**, Counter: 1 to 99 reps and 1 to 10 sets.
 - Counter stays on the screen for 2 minutes after a press. When StickDesk wakes up it shows Counter again with the same count, also after an alarm or a restart with the power button. Only a button takes you out of it. The press of KEY1 that wakes StickDesk counts too.
 - **Colours:** an app now always has the colour of its tile in the menu, and that colour comes from the theme. Pomodoro was the exception: its tile had a different colour, and its bar changed colour in the break. It now has the first accent colour of the theme everywhere, and so does Counter. The break keeps its own colour in the ring and the text.
+- Fixed: a short beep was lost if the speaker had just been switched on.
 - The alarm screen of Pomodoro now has the tomato and the colour of Pomodoro, instead of those of Timer.
 
 ## 1.5.2 (29 December 2026)
