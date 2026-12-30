@@ -174,7 +174,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **KEY1** dodaje jeden, w obu układach przycisków.
 - **Przytrzymanie KEY1** przez sekundę zeruje licznik. Gdy licznik stoi na zerze, przytrzymanie wybiera następną opcję: zwykły licznik (**+1**) albo jeden z trzech zestawów, na przykład **10×3**, czyli 10 powtórzeń w 3 seriach.
 - W zestawie StickDesk piszczy raz po każdej pełnej serii i pokazuje, która jest następna. Po prostu naciśnij KEY1 przy pierwszym powtórzeniu. Po ostatniej serii piszczy trzy razy, a kolejne naciśnięcie zaczyna od 1. Przy wyłączonym **Dźwięku** jest cicho.
-- Ramka ma osobny odcinek na każdą serię. Zwykły licznik ma ich dziesięć i po każdej dziesiątce zaczyna od nowa.
+- Ramka ma osobny odcinek na każdą serię. Zwykły licznik ma ich dziesięć. Każda następna dziesiątka wypełnia je od nowa innym odcieniem tego samego koloru; odcienie są trzy i idą po kolei.
 - **KEY2** wraca do menu. W `launcher` **KEY2** cofa jedno naciśnięcie, także po wyzerowaniu, a **przytrzymanie KEY2** wraca do menu.
 - Zestawy zmienisz na stronie ustawień w części **Aplikacje**, Licznik: od 1 do 99 powtórzeń i od 1 do 10 serii. Jeśli zrobisz to w trakcie, najpierw dokończysz stary zestaw.
 - Ekran świeci 2 minuty po naciśnięciu. Po wybudzeniu StickDesk znów pokazuje Licznik z tym samym stanem, także po budziku. Naciśnięcie KEY1, które go budzi, też się liczy. Stan przetrwa restart i wyłączenie.

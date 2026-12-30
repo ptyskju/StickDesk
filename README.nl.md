@@ -174,7 +174,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - **KEY1** telt er een bij, in beide knoppensets.
 - **Lang KEY1** (een seconde) zet de teller op nul. Staat hij op nul, dan kiest lang KEY1 de volgende: gewoon tellen (**+1**) of een van drie voorkeuzes, zoals **10×3**: 10 herhalingen in 3 sets.
 - Bij een voorkeuze piept StickDesk een keer als een set vol is en laat het zien welke set nu komt. Druk gewoon op KEY1 voor de eerste herhaling. Na de laatste set piept het drie keer; de volgende druk begint weer bij 1. Met **Geluid** uit blijft het stil.
-- De ring heeft een vak per set. Bij gewoon tellen zijn het tien vakken en begint hij na elke tien opnieuw.
+- De ring heeft een vak per set. Bij gewoon tellen zijn het tien vakken. Elk volgend tiental vult ze opnieuw in een andere tint van dezelfde kleur; er zijn drie tinten, om de beurt.
 - **KEY2** gaat terug naar het menu. Bij `launcher` haalt **KEY2** een druk weg, ook na het op nul zetten, en gaat **lang KEY2** terug.
 - De voorkeuzes wijzig je op de instellingenpagina bij **Apps**, Teller: 1 tot 99 herhalingen en 1 tot 10 sets. Doe je dat halverwege, dan maak je eerst de oude reeks af.
 - Het scherm blijft na een druk 2 minuten aan. Wordt StickDesk wakker, dan staat Teller er weer met dezelfde stand, ook na een wekker. De druk op KEY1 die StickDesk wekt, telt ook mee. De stand blijft bewaard na een herstart en na uitzetten.

@@ -309,7 +309,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - **KEY1** adds one, in both button sets.
 - **Hold KEY1** for a second to go back to zero. At zero, hold it for the next option: the plain counter (**+1**) or one of three presets, such as **10×3**: 10 reps in 3 sets.
 - With a preset, StickDesk beeps once when a set is full and shows which set is next. Just press KEY1 for the first rep. After the last set it beeps three times; the next press starts again at 1. With **Sound** off it stays quiet.
-- The ring has a part for every set. With the plain counter it has ten parts and starts again after every ten.
+- The ring has a part for every set. With the plain counter it has ten parts. Every next ten fills it again in another shade of the same colour; there are three shades, in turn.
 - **KEY2** goes back to the menu. In `launcher`, **KEY2** takes back a press, also after going back to zero, and **hold KEY2** goes back.
 - Change the presets on the [settings page](#settings-in-your-browser), under **Apps**, Counter: 1 to 99 reps and 1 to 10 sets. If you do that halfway, you finish with the old numbers first.
 - The screen stays on for 2 minutes after a press. When StickDesk wakes up, it shows Counter again with the same count, also after an alarm. Pressing KEY1 to wake it counts too. The count also survives a restart and turning off.
