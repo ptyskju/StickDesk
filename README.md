@@ -179,8 +179,8 @@ Explains itself. **KEY1 goes in, hold it to come out. KEY2 goes to the next one.
 
 - **Press KEY1:** what the screen is for: open, change, send, start or stop.
 - **Press KEY2:** the next clock face, menu item, setting or option. For a few apps an extra: Lap, Play, Undo.
-- **Hold KEY1** for a second: back one screen.
-- **Hold KEY2** for a second and a half: back to zero in Timer, Stopwatch, Pomodoro and Counter. In Trackers it ignores the tag, and in Google TV it pairs again if connecting takes too long.
+- **Hold KEY1** for 0.8 seconds: back one screen.
+- **Hold KEY2** for 1.2 seconds: back to zero in Timer, Stopwatch, Pomodoro and Counter. In Trackers it ignores the tag, and in Google TV it pairs again if connecting takes too long.
 - **KEY1 and KEY2 together:** a screen with everything the buttons do right here. Try the buttons there: they light up and do nothing. Hold KEY1 or press both again to close it.
 - **Power button:** turns the screen off, or on again. Hold it for 3 seconds to turn StickDesk off.
 
@@ -281,16 +281,16 @@ While StickDesk is awake:
 
 In `guide` and `launcher`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a **double press** turns StickDesk off, and holding does nothing.
 
-In `guide`, a press puts StickDesk to sleep on battery. On USB power, or while it has to stay awake for the settings page, Wi-Fi guard or a Chromecast, only the screen turns off.
+In `guide`, a press puts StickDesk to sleep on battery, and another press wakes it. On USB power, or while it has to stay awake for the settings page, Wi-Fi guard or a Chromecast, only the screen turns off.
 
-While StickDesk is asleep or off, all sets are the same, except for holding:
+While StickDesk is asleep or off:
 
 | StickDesk is | Press | Hold, `classic` | Hold, `guide` and `launcher` |
 |---|---|---|---|
-| Asleep (screen off) | restarts StickDesk, a running Pomodoro and Counter continue, in `guide` also Timer and Stopwatch | 2 seconds: download mode | nothing |
+| Asleep (screen off) | `guide`: wakes StickDesk. `classic` and `launcher`: restarts StickDesk, a running Pomodoro and Counter continue | 2 seconds: download mode | nothing |
 | Off | on | 2 seconds: download mode | nothing |
 
-In `guide` and `launcher`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). To wake StickDesk, use KEY1 or KEY2: that is faster than a restart.
+In `guide` and `launcher`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). In `classic` and `launcher`, wake StickDesk with KEY1 or KEY2: that is faster than a restart.
 
 ## Chromecast
 
@@ -349,7 +349,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 ![Counter: 7 of 10 reps in set 1 of 3](docs/img/counter.png)
 
 - **KEY1** adds one, in every button set.
-- **Hold KEY1** for a second (`guide`: **hold KEY2** for a second and a half) to go back to zero. At zero, hold it (`guide`: press **KEY2**) for the next option: the plain counter (**+1**) or one of three presets, such as **10×3**: 10 reps in 3 sets.
+- **Hold KEY1** for a second (`guide`: **hold KEY2** for 1.2 seconds) to go back to zero. At zero, hold it (`guide`: press **KEY2**) for the next option: the plain counter (**+1**) or one of three presets, such as **10×3**: 10 reps in 3 sets.
 - With a preset, StickDesk beeps once when a set is full and shows which set is next. Just press KEY1 for the first rep. After the last set it beeps three times; the next press starts again at 1. With **Sound** off it stays quiet.
 - The ring has a part for every set. With the plain counter it has ten parts. Every next ten fills it again in another shade of the same colour; there are three shades, in turn.
 - **KEY2** goes back to the menu. In `guide` and `launcher`, **KEY2** takes back a press, also after going back to zero (in `guide` for 3 seconds). To go back, **hold KEY1** in `guide` and **hold KEY2** in `launcher`.

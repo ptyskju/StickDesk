@@ -13,6 +13,7 @@ void     pm1Setup();                       // bewegingssignaal doorgeven aan GPI
 void     pm1ClearIrq();
 void     pm1BeforeSleep();                 // scherm- en geluidsvoeding uit, voedingschip laten slapen
 void     pwrAwake(bool own);               // wakker: aan/uit-knop zelf afhandelen, of (own=false) het fabrieksgedrag houden
+void     pwrWakes(bool wrist);              // na pwrAsleep() en pm1Setup(): een druk op de aan/uit-knop wekt StickDesk in plaats van hem te herstarten; wrist: de polsbeweging mag ook wekken
 void     pwrAsleep(bool own);              // klik = herstart, dubbelklik = uit, 2 s = downloadstand; own: die laatste op slot
 enum { PWR_NONE, PWR_CLICK, PWR_HOLD };
 enum { PWR_HOLD_MS = 3000 };              // zo lang vasthouden = uit; staat ook in web/settings.html en de README's

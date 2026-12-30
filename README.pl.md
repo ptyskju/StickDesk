@@ -90,8 +90,8 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 **`guide`** sam się objaśnia. **KEY1 wchodzi, przytrzymany wychodzi. KEY2 przechodzi dalej.** Tak jest na każdym ekranie:
 - **KEY1** robi to, do czego służy ekran: otwiera, zmienia, wysyła, uruchamia lub zatrzymuje.
 - **KEY2** przechodzi do następnej tarczy, pozycji menu, ustawienia lub opcji. W kilku aplikacjach to dodatek: okrążenie, odtwarzanie, cofnięcie.
-- **Przytrzymanie KEY1** (1 sekunda) cofa o jeden ekran.
-- **Przytrzymanie KEY2** (półtorej sekundy) zeruje Minutnik, Stoper, Pomodoro i Licznik. W Trackerach pomija znaleziony tracker, a w Google TV paruje ponownie, gdy łączenie trwa zbyt długo.
+- **Przytrzymanie KEY1** (0,8 sekundy) cofa o jeden ekran.
+- **Przytrzymanie KEY2** (1,2 sekundy) zeruje Minutnik, Stoper, Pomodoro i Licznik. W Trackerach pomija znaleziony tracker, a w Google TV paruje ponownie, gdy łączenie trwa zbyt długo.
 - **KEY1 i KEY2 razem** pokazują wszystko, co przyciski robią na tym ekranie. Możesz je tam wypróbować: podświetlają się i nic nie robią. Aby zamknąć, przytrzymaj KEY1 albo znów naciśnij oba.
 - **Przycisk zasilania:** wyłącza lub włącza ekran. Przytrzymaj go 3 sekundy, aby wyłączyć StickDesk.
 - **Etykiety** przy przyciskach pokazują, co robią. Zostają przez 12 sekund albo do naciśnięcia przycisku. Jeśli potem przez 3 sekundy nic nie naciśniesz, wracają, najwyżej trzy razy na jedną wizytę i nigdy nad działającym minutnikiem, stoperem, Pomodoro ani nagraniem. Etykieta znika na stałe, gdy użyjesz tego przycisku dwa razy na tym ekranie albo widzisz ją łącznie przez 8 sekund. **Dłużej: Wstecz** zostaje, aż cofniesz się dwa razy; do tego czasu menu za każdym razem pokazuje wszystkie etykiety. Etykieta z obwódką dotyczy przytrzymania: opróżnia się, gdy trzymasz przycisk, i gdy jest pusta, akcja się wykonuje. Jeśli puścisz wcześniej, nic się nie stanie. Gdy czegoś nie da się zrobić, szara etykieta mówi dlaczego.
@@ -129,7 +129,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 
 Ten układ zastępuje `desk`, w którym przycisk zasilania cofał o jeden ekran. Jeśli używasz `desk`, po aktualizacji będziesz mieć `launcher`.
 
-**Przycisk zasilania w `guide` i `launcher`:** przytrzymanie nigdy nie uruchamia trybu pobierania, także gdy StickDesk śpi lub jest wyłączony; instalator w przeglądarce robi to sam przez USB. Gdy StickDesk śpi (ekran wyłączony), naciśnięcie tego przycisku we wszystkich układach go restartuje; trwające Pomodoro działa dalej, w `guide` także Minutnik i Stoper. Szybciej wybudzisz go przyciskiem KEY1 lub KEY2. Jeśli układ zasilania ma oprogramowanie starsze niż 6 (na dole strony ustawień, `PM1 hardware.firmware`), StickDesk wyłącza nie przytrzymanie, lecz **dwukrotne naciśnięcie**.
+**Przycisk zasilania w `guide` i `launcher`:** przytrzymanie nigdy nie uruchamia trybu pobierania, także gdy StickDesk śpi lub jest wyłączony; instalator w przeglądarce robi to sam przez USB. Gdy StickDesk śpi (ekran wyłączony), naciśnięcie tego przycisku w `guide` go wybudza; w `classic` i `launcher` restartuje, a trwające Pomodoro działa dalej. Tam szybciej wybudzisz go przyciskiem KEY1 lub KEY2. Jeśli układ zasilania ma oprogramowanie starsze niż 6 (na dole strony ustawień, `PM1 hardware.firmware`), StickDesk wyłącza nie przytrzymanie, lecz **dwukrotne naciśnięcie**.
 
 ## Chromecast
 ![Ekran Chromecast](docs/img/chromecast.png)
@@ -182,7 +182,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 ![Licznik: 7 z 10 powtórzeń w serii 1 z 3](docs/img/counter.png)
 
 - **KEY1** dodaje jeden, w każdym układzie przycisków.
-- **Przytrzymanie KEY1** przez sekundę (`guide`: **KEY2** przez półtorej sekundy) zeruje licznik. Gdy licznik stoi na zerze, przytrzymanie (`guide`: naciśnięcie **KEY2**) wybiera następną opcję: zwykły licznik (**+1**) albo jeden z trzech zestawów, na przykład **10×3**, czyli 10 powtórzeń w 3 seriach.
+- **Przytrzymanie KEY1** przez sekundę (`guide`: **KEY2** przez 1,2 sekundy) zeruje licznik. Gdy licznik stoi na zerze, przytrzymanie (`guide`: naciśnięcie **KEY2**) wybiera następną opcję: zwykły licznik (**+1**) albo jeden z trzech zestawów, na przykład **10×3**, czyli 10 powtórzeń w 3 seriach.
 - W zestawie StickDesk piszczy raz po każdej pełnej serii i pokazuje, która jest następna. Po prostu naciśnij KEY1 przy pierwszym powtórzeniu. Po ostatniej serii piszczy trzy razy, a kolejne naciśnięcie zaczyna od 1. Przy wyłączonym **Dźwięku** jest cicho.
 - Ramka ma osobny odcinek na każdą serię. Zwykły licznik ma ich dziesięć. Każda następna dziesiątka wypełnia je od nowa innym odcieniem tego samego koloru; odcienie są trzy i idą po kolei.
 - **KEY2** wraca do menu. W `guide` i `launcher` **KEY2** cofa jedno naciśnięcie, także po wyzerowaniu (w `guide` przez 3 sekundy). Do menu wracasz w `guide`, przytrzymując **KEY1**, a w `launcher`, przytrzymując **KEY2**.

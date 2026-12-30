@@ -151,8 +151,8 @@ static void deepSleep(){ cntWatch(); if(displayOn) runSave(false);
   uint32_t t0=millis(); while(((!digitalRead(PIN_KEY1)&&!rt.cnt.show)||!digitalRead(PIN_KEY2))&&millis()-t0<3000) delay(10);   // bij Teller niet op KEY1 wachten: die druk wekt meteen weer, en telt
   uint32_t t=nowS(),w=t-t%3600+3601; if(rt.timerRun&&rt.timerEnd<w) w=rt.timerEnd; if(rt.pomo.run&&rt.pomo.end<w) w=rt.pomo.end; int64_t a=nextAlarm(); if(a&&a<w) w=a; if(cfg.trackers&&!nightNow()){ if(rt.trkNext<t) rt.trkNext=t+900; if(rt.trkNext<w) w=rt.trkNext; } if(wxAuto()) w=min(w,max(wxNext,t+30));
   int64_t us=((int64_t)w*1000-nowMs())*1000; us-=(int64_t)(us*(rt.ppm/1e6f)); if(us<1000000) us=1000000;
-  uint64_t mask=1ULL<<PIN_KEY1|1ULL<<PIN_KEY2; pwrAsleep(cfg.keys!=KEYS_CLASSIC); pm1Setup(); pm1BeforeSleep(); pinMode(PIN_IRQ,INPUT_PULLUP); delay(2); slIrq=digitalRead(PIN_IRQ); slTries=0; for(int i=0;i<6&&!digitalRead(PIN_IRQ);i++){ slTries++; pm1Wake(); pm1BeforeSleep(); delay(15); }   // een net gemaakte polsbeweging mag het wekken niet blokkeren
-  if(cfg.wrist&&!nightNow()&&digitalRead(PIN_IRQ)) mask|=1ULL<<PIN_IRQ;
+  uint64_t mask=1ULL<<PIN_KEY1|1ULL<<PIN_KEY2; pwrAsleep(cfg.keys!=KEYS_CLASSIC); pm1Setup(); const bool wr=cfg.wrist&&!nightNow(),pk=cfg.keys==KEYS_GUIDE; if(pk) pwrWakes(wr); pm1BeforeSleep(); pinMode(PIN_IRQ,INPUT_PULLUP); delay(2); slIrq=digitalRead(PIN_IRQ); slTries=0; for(int i=0;i<6&&!digitalRead(PIN_IRQ);i++){ slTries++; pm1Wake(); pm1BeforeSleep(); delay(15); }   // een net gemaakte polsbeweging mag het wekken niet blokkeren
+  if((wr||pk)&&digitalRead(PIN_IRQ)) mask|=1ULL<<PIN_IRQ; else if(pk) pwrAsleep(true);   // de lijn blijft hangen: dan maar wekken met een herstart, anders doet de aan/uit-knop niets
   slArmed=mask>>PIN_IRQ&1;
   if(rt.steps>stSaved+100) stepsSave();             // zo kost een herstart hooguit 100 stappen
   rt.cntLate=cntHit; if(cntHit) us=1000;             // meteen weer wakker, en tellen
@@ -451,7 +451,7 @@ static void act(int k,bool lng){                         // wat een toets op dit
 static bool guided(){ return cfg.keys==KEYS_GUIDE; }
 static uint32_t gDownT;                                  // guide handelt bij het loslaten; tijden tellen vanaf het indrukken
 static void swPress(bool lap){ const uint32_t late=min<uint32_t>(millis()-gDownT,2000); if(lap){ rt.swBase+=late; if(swNow()>=rt.lapFrom) lapAdd(); rt.swBase-=late; } else if(rt.swRun){ rt.swMs=swNow(); rt.swMs-=min(rt.swMs,late); rt.swRun=false; } else { rt.swBase=nowMs()-late; rt.swRun=true; } }
-static View view(){ enum { BACK_MS=1000, RESET_MS=1500 }; View v={}; Act &a=v.tap[0],&b=v.tap[1],&r=v.hold[1];
+static View view(){ enum { BACK_MS=800, RESET_MS=1200 }; View v={}; Act &a=v.tap[0],&b=v.tap[1],&r=v.hold[1];
   void (*const K1)()=[]{ act(1,false); },(*const K1L)()=[]{ act(1,true); },(*const K2)()=[]{ act(2,false); };
   const char *next=TR("Volgende","Next","Dalej"),*start="Start",*stop="Stop",*send=TR("Stuur","Send","Wyślij"),*scan=TR("Zoek","Scan","Szukaj"),*reset=TR("Wissen","Reset","Zeruj"),*undo=TR("Herstel","Undo","Cofnij"),*wait=u.busy?TR("Even wachten","Wait","Czekaj"):nullptr,*stop1=TR("Eerst stoppen","Stop first","Najpierw stop"),*start1=TR("Eerst starten","Start first","Najpierw start"),*none=TR("Nog niets","Nothing yet","Nic nie ma"),*again=TR("Opnieuw","Try again","Ponów");
   if(scr!=S_FACE&&scr!=S_ALARM&&scr!=S_MSG&&scr!=S_LINK) v.hold[0]={TR("Terug","Back","Wstecz"),back,BACK_MS};
@@ -494,7 +494,10 @@ static void nap(){ guideReset(); if(u.memoState) memoStop();
   if(fadeOut()){ leave(); rt.pomoShow=scr==S_POMO; scr=S_FACE; deepSleep(); } }
 static void touched(uint32_t t){ lastTouch=t; dirty=true; u.rev=false; if(scr==S_CAST&&u.castState==CS_ON) castUse(); }
 static void guideKeys(int pw,uint32_t t){ static bool down=false,skip=false;   // skip: de druk die het scherm aandeed of de wekker stopte, doet verder niets
-  if(armed) for(int k=1;k<=2;k++){ auto& b=k==1?M5.BtnA:M5.BtnB; if(b.wasPressed()){ if(dark||anyKey()){ key(k,false); armed=false; return; } touched(t); if(!guideDown()) gDownT=t; guidePress(k,t); } if(b.wasReleased()&&guideDown()){ touched(t); guideRelease(k,t); } }
+  // Los is pas los als de knop even los blijft, na lang vasthouden wat langer. M5Unified slaat die controle over als een lus langer dan 10 ms duurt, en dan telt een trillend contact als twee drukken.
+  static struct { bool on; uint32_t t0,up; } q[2]; if(!armed) q[0]={},q[1]={};
+  else for(int k=1;k<=2;k++){ auto& s=q[k-1]; if((k==1?M5.BtnA:M5.BtnB).isPressed()){ s.up=0; if(s.on) continue; s={true,t,0}; if(dark||anyKey()){ key(k,false); armed=false; return; } touched(t); if(!guideDown()) gDownT=t; guidePress(k,t); }
+    else if(s.on){ if(!s.up) s.up=t?t:1; if(t-s.up<(s.up-s.t0>=400?80u:30u)) continue; s.on=false; if(guideDown()){ touched(t); guideRelease(k,s.up); } } }
   if(pwrHeld()&&!down){ down=true; skip=dark||dim||anyKey(); if(skip) key(3,false); else { touched(t); guidePress(3,t); } }
   if(pw==PWR_HOLD){ down=false; powerOff(); } else if(pw==PWR_CLICK){ const bool seen=down; down=false; if(seen?skip:dark||dim||anyKey()){ if(!seen) key(3,false); skip=false; } else if(!seen||guideRelease(3,t)) nap(); else touched(t); } }   // niet seen: te kort om te zien, of een oude voedingschip die alleen drukken meldt
 // Doet vasthouden hier iets anders dan kort drukken? Alleen dan loopt de lijn vol. Het antwoord is hoe ver, 0 = geen lijn.

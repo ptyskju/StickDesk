@@ -90,8 +90,8 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 **`guide`** legt zichzelf uit. **Met KEY1 ga je erin, met lang KEY1 er weer uit. KEY2 gaat naar het volgende.** Dat is op elk scherm zo:
 - **KEY1** doet waar het scherm voor is: openen, wijzigen, versturen, starten of stoppen.
 - **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij een paar apps is het een extra: ronde, afspelen, herstellen.
-- **Lang KEY1** (1 seconde) gaat één scherm terug.
-- **Lang KEY2** (anderhalve seconde) zet Timer, Stopwatch, Pomodoro en Teller terug naar het begin. Bij Trackers negeert het de tag, en bij Google TV koppelt het opnieuw als verbinden te lang duurt.
+- **Lang KEY1** (0,8 seconde) gaat één scherm terug.
+- **Lang KEY2** (1,2 seconde) zet Timer, Stopwatch, Pomodoro en Teller terug naar het begin. Bij Trackers negeert het de tag, en bij Google TV koppelt het opnieuw als verbinden te lang duurt.
 - **KEY1 en KEY2 samen** toont alles wat de knoppen op dit scherm doen. Probeer ze daar gerust: ze lichten op en doen niets. Sluiten: lang KEY1, of weer beide knoppen.
 - **Aan/uit-knop:** zet het scherm uit, of weer aan. Houd hem 3 seconden vast om StickDesk uit te zetten.
 - **Labels** naast de knoppen laten zien wat ze doen. Ze blijven 12 seconden staan, of tot je iets indrukt. Druk je daarna 3 seconden niets in, dan komen ze terug, hoogstens drie keer per bezoek en nooit over een lopende timer, stopwatch, Pomodoro of opname heen. Een label blijft weg zodra je die knop twee keer op dat scherm hebt gebruikt of het label 8 seconden hebt gezien. **Lang: Terug** blijft tot je twee keer bent teruggegaan; tot dan toont het menu elke keer al zijn labels. Een label met een rand is voor lang drukken: het loopt leeg zolang je vasthoudt, en is het leeg, dan gebeurt het. Laat je eerder los, dan gebeurt er niets. Kan iets niet, dan zegt een grijs label waarom.
@@ -129,7 +129,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 
 Deze set vervangt `desk`, waar de aan/uit-knop een scherm terugging. Gebruikte je `desk`, dan heb je na het bijwerken `launcher`.
 
-**Aan/uit-knop bij `guide` en `launcher`:** vasthouden start nooit de downloadstand, ook niet als StickDesk slaapt of uit staat; de webflasher regelt dat zelf via USB. Slaapt StickDesk (scherm uit), dan herstart een druk op deze knop in alle sets StickDesk; een lopende Pomodoro gaat door, bij `guide` ook Timer en Stopwatch. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** StickDesk uit.
+**Aan/uit-knop bij `guide` en `launcher`:** vasthouden start nooit de downloadstand, ook niet als StickDesk slaapt of uit staat; de webflasher regelt dat zelf via USB. Slaapt StickDesk (scherm uit), dan wekt een druk op deze knop hem bij `guide`; bij `classic` en `launcher` herstart StickDesk en gaat een lopende Pomodoro door. Daar gaat wekken sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** StickDesk uit.
 
 ## Chromecast
 ![Het scherm Chromecast](docs/img/chromecast.png)
@@ -182,7 +182,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ![Teller: 7 van 10 herhalingen in set 1 van 3](docs/img/counter.png)
 
 - **KEY1** telt er een bij, in elke knoppenset.
-- **Lang KEY1** (een seconde; `guide`: **lang KEY2**, anderhalve seconde) zet de teller op nul. Staat hij op nul, dan kiest lang KEY1 (`guide`: een druk op **KEY2**) de volgende: gewoon tellen (**+1**) of een van drie voorkeuzes, zoals **10×3**: 10 herhalingen in 3 sets.
+- **Lang KEY1** (een seconde; `guide`: **lang KEY2**, 1,2 seconde) zet de teller op nul. Staat hij op nul, dan kiest lang KEY1 (`guide`: een druk op **KEY2**) de volgende: gewoon tellen (**+1**) of een van drie voorkeuzes, zoals **10×3**: 10 herhalingen in 3 sets.
 - Bij een voorkeuze piept StickDesk een keer als een set vol is en laat het zien welke set nu komt. Druk gewoon op KEY1 voor de eerste herhaling. Na de laatste set piept het drie keer; de volgende druk begint weer bij 1. Met **Geluid** uit blijft het stil.
 - De ring heeft een vak per set. Bij gewoon tellen zijn het tien vakken. Elk volgend tiental vult ze opnieuw in een andere tint van dezelfde kleur; er zijn drie tinten, om de beurt.
 - **KEY2** gaat terug naar het menu. Bij `guide` en `launcher` haalt **KEY2** een druk weg, ook na het op nul zetten (bij `guide` 3 seconden lang). Terug ga je bij `guide` met **lang KEY1** en bij `launcher` met **lang KEY2**.
