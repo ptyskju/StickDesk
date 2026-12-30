@@ -4,7 +4,7 @@ In no particular order. *Notes say what the code already has.*
 
 - [ ] **OTA updates** over Wi-Fi. *The `default_8MB` partition scheme already has two app slots.*
 - [ ] **Choose sounds** for alarm, timer and Pomodoro. *The alarm beep is hard-coded in `desk.cpp`.*
-- [ ] **Click sounds** on actions, with an off switch. *There is a `beep()` helper and a Sound setting.*
+- [ ] **Click sounds in `classic` and `launcher`** too. *`guide` has them, with an off switch.*
 - [ ] **Snooze** for the alarm.
 - [ ] **Torch**, with an SOS mode (screen at full brightness).
 - [ ] **Level and inclinometer**, using the built-in BMI270.
@@ -31,7 +31,8 @@ From installing StickDesk with [Launcher](README.md#install-with-launcher).
 
 **Fix**
 - [ ] **Power button can stay locked after a crash or USB reset** with the button set `launcher`. *`pwrAwake()` in `hw.cpp` turns off the restart press in the power chip (register 0x49), and the chip remembers that. Only sleeping or turning off normally restores it.*
-- [ ] **Raise the version number** before releasing the new buttons. *`DESK_VERSION` in `ui.h` and `docs/manifest.json` still say 1.5.1, so old and new downloads have the same file name.*
+- [ ] **Decide on the default button set.** *1.5.4 makes `guide` the default and switches every device to it once, for testing (`guideLoad()` in `desk.cpp`). Before release: keep that, or only for new installs?*
+- [ ] **Try `guide` on the StickS3.** *Does a thumb on KEY1 cover the Reset label, are the ticks pleasant and loud enough, is 1 second right for Back, and what does the speaker cost on battery?*
 - [ ] **Say "No storage" in Memo** when the `spiffs` partition is missing. *`memoRec()` in `desk.cpp` only beeps now. Needs all three languages.*
 - [ ] **Link the install page to the Launcher steps in the README.** *The answer about the .bin file in `docs/index.html` only mentions an SD card, which the StickS3 doesn't have built in.*
 

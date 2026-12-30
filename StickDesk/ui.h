@@ -13,7 +13,7 @@ enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als T
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define DESK_NAME "StickDesk"
-#define DESK_VERSION "1.5.3"
+#define DESK_VERSION "1.5.4"
 #define AP_ADDR "192.0.2.1"                                // de pagina op het eigen netwerk van StickDesk, zie AP_IP in radio.cpp
 // Welke tv-bediening meegaat. Standaard allebei; zet er een op 0 om hem weg te laten.
 #ifndef DESK_GTV
@@ -27,18 +27,18 @@ extern uint8_t gLang;
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT, S_LINK, S_NETS, S_FORGET, S_COUNT };   // S_LINK: verbonden, met het adres; S_NETS: de opgeslagen netwerken
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 19, SET_COUNT = 26, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
+enum { MENU_COUNT = 19, SET_COUNT = 28, SET_TILES = 4 };   // het laatste menu-item is Instellingen en is nooit te verbergen
 // Op StickDesk staan er SET_TILES bij elkaar op een pagina, dus elke regel hier is een pagina; alleen de laatste hoeft niet vol.
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
        SET_LIGHT, SET_OFF, SET_AUTO, SET_ROT,            // scherm
        SET_WRIST, SET_NRED, SET_NIGHT, SET_SOUND,        // wekken, nacht en geluid
        SET_ALARM, SET_CLOCK, SET_SYNC, SET_LANG,         // tijd en taal
        SET_TRACK, SET_TV, SET_TEMP, SET_WIND,            // apps
-       SET_PLACE, SET_KEYS, SET_HOLD, SET_WEB,           // plaats, knoppen en browser
-       SET_PAIR, SET_NETS };                             // verbinden
+       SET_KEYS, SET_HOLD, SET_CLICK, SET_TIPS,          // knoppen
+       SET_PLACE, SET_WEB, SET_PAIR, SET_NETS };         // plaats, browser en verbinden
 static_assert(SET_NETS == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
-enum { KEYS_CLASSIC, KEYS_LAUNCHER, KEYS_COUNT };   // knoppensets: classic zoals StickWatch 1.1.0, of launcher zoals bmorcelli/Launcher, zie launcherKey(). Launcher staat op de plek van de vroegere set desk
+enum { KEYS_CLASSIC, KEYS_LAUNCHER, KEYS_GUIDE, KEYS_COUNT };   // knoppensets: classic zoals StickWatch 1.1.0, launcher zoals bmorcelli/Launcher, zie launcherKey(), of guide, die zichzelf uitlegt, zie guide.h. Launcher staat op de plek van de vroegere set desk
 enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2, alleen bij classic): geen, een menu-item + 1, of de klok
 enum { DICE_1, DICE_2, DICE_COIN, DICE_100, DICE_MODES };
 enum { POMO_SETS = 3, POMO_MAX = 99 };
@@ -140,4 +140,16 @@ void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);               // het scherm in rust
 bool uiShow(Cv& c, Screen s, Ui& u, uint32_t t, bool on);  // hetzelfde, met de beweging erheen; true: nog onderweg, dus meteen weer aanroepen. on=false: niets beweegt
 int uiHold(Cv& c, Screen s, const Ui& u, float p);       // de lijn die volloopt terwijl je een knop vasthoudt; geeft terug vanaf welke rij hij staat
+// Knoppenset guide, zie guide.h. Per scherm staat er een lijst van wat elke knop doet; labels, infoscherm en actie lezen allemaal dezelfde.
+struct Act { const char* word; void (*run)(); int ms; const char* no; };   // word: nullptr = niets. ms: zo lang vasthouden, bij een druk 0. no: waarom het nu niet kan
+struct View { Act tap[2], hold[2]; };                    // [0] KEY1, [1] KEY2
+enum { TIPS_ONCE, TIPS_ALWAYS, TIPS_OFF, TIPS_COUNT }; enum { GS_TICK, GS_LAND, GS_NO };   // geluid: ingedrukt, vasthouden gelukt, kan niet
+struct GuideSaved { uint8_t ver, click, tips, back; uint32_t seen, seenHold; }; extern GuideSaved guideKept;   // bewaard: knopgeluid, uitleg, of lang KEY2 al eens gebruikt is, en een bit per scherm waarvan de uitleg gezien is
+void guideInit(View (*view)(), void (*play)(int sound));
+void guidePress(int k, uint32_t t);                      // 1 = KEY1, 2 = KEY2, 3 = aan/uit-knop
+bool guideRelease(int k, uint32_t t);                    // true: de aan/uit-knop is kort ingedrukt
+bool guideTick(Screen s, uint32_t t, bool rest, bool quiet);   // elke lus; true: er is iets te tekenen. rest: het scherm staat stil, quiet: hier geen uitleg
+void guideClean(Cv& c); void guideDraw(Cv& c, const Ui& u, bool move);   // de labels weghalen voor uiShow(), en erna weer erop
+void guideUndo(const char* w, int ms); bool guideUndoOn();   // label dat aanbiedt iets terug te draaien
+void guideReset(); bool guideInfo(), guideBusy(), guideDown();   // alles weg; infoscherm open; er loopt iets waar het scherm voor aan moet blijven; knop ingedrukt
 size_t bmpSize(int w, int h); void bmpWrite(uint8_t* out, const uint8_t* px, int w, int h);   // px: de punten van een Cv van 16 bits, als bmp voor de instellingenpagina
