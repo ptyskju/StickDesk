@@ -4,7 +4,6 @@ In no particular order. *Notes say what the code already has.*
 
 - [ ] **OTA updates** over Wi-Fi. *The `default_8MB` partition scheme already has two app slots.*
 - [ ] **Choose sounds** for alarm, timer and Pomodoro. *The alarm beep is hard-coded in `desk.cpp`.*
-- [ ] **Click sounds in `classic` and `launcher`** too. *`guide` has them, with an off switch.*
 - [ ] **Snooze** for the alarm.
 - [ ] **Torch**, with an SOS mode (screen at full brightness).
 - [ ] **Level and inclinometer**, using the built-in BMI270.
@@ -31,10 +30,9 @@ From installing StickDesk with [Launcher](README.md#install-with-launcher).
 
 **Fix**
 - [ ] **Power button can stay locked after a crash or USB reset** with the button set `launcher`. *`pwrAwake()` in `hw.cpp` turns off the restart press in the power chip (register 0x49), and the chip remembers that. Only sleeping or turning off normally restores it.*
-- [ ] **Decide on the default button set.** *1.5.4 makes `guide` the default and switches every device to it once, for testing (`guideLoad()` in `desk.cpp`). Before release: keep that, or only for new installs?*
 - [ ] **Button tips: on and off** instead of reset. *Reset is for testing. `TIPS_ALWAYS` and `TIPS_OFF` still work in `guide.h`; the setting no longer offers them.*
-- [ ] **Check on the StickS3: does a press of Power wake it from sleep in `guide`?** *`pwrWakes()` in `hw.cpp` lets the power chip signal a click instead of restarting. Check chip firmware 6 and older, that the press that turns the screen off doesn't wake it again, and what it draws while asleep.*
-- [ ] **Try `guide` with people who don't know StickDesk.** *Do they get out of an app within 10 seconds without help? Do they hold KEY1 on a remote to repeat Volume and leave by accident? Does the thumb cover "Hold: Back"? Do labels come back at the right moment (`G_AGAIN`, `G_LEN` and `G_DONE` in `guide.h`)? And what does the speaker cost on battery?*
+- [ ] **Check on the StickS3: does a press of Power wake it from sleep in `default`?** *`pwrWakes()` in `hw.cpp` lets the power chip signal a click instead of restarting. Check chip firmware 6 and older, that the press that turns the screen off doesn't wake it again, and what it draws while asleep.*
+- [ ] **Try `default` with people who don't know StickDesk.** *Do they get out of an app within 10 seconds without help? Do they hold KEY1 on a remote to repeat Volume and leave by accident? Does the thumb cover "Hold: Back"? Do labels come back at the right moment (`G_AGAIN`, `G_LEN` and `G_DONE` in `guide.h`)? And what does the speaker cost on battery?*
 - [ ] **Say "No storage" in Memo** when the `spiffs` partition is missing. *`memoRec()` in `desk.cpp` only beeps now. Needs all three languages.*
 - [ ] **Link the install page to the Launcher steps in the README.** *The answer about the .bin file in `docs/index.html` only mentions an SD card, which the StickS3 doesn't have built in.*
 

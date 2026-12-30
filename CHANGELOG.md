@@ -4,13 +4,13 @@ Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
 ## 1.5.4 (in testing)
 Buttons that explain themselves.
-- **New button set: `guide`**, for now the default. KEY1 goes in, KEY2 goes to the next one, on every screen. Hold KEY1 to go back, hold KEY2 to reset. The power button turns the screen off and on, or StickDesk itself if you hold it for 3 seconds.
-- **Labels** next to the buttons show what they do. They stay for 12 seconds and come back when you pause, until you know them; the menu repeats them until you have gone back twice. Holding has its own sign: a dot in a ring that closes while you hold. What isn't possible is grey and says why.
+- **New button set: `default`.** A new StickDesk starts with it; after updating you keep the set you have. KEY1 goes in, KEY2 goes to the next one, on every screen. Hold KEY1 to go back, hold KEY2 to reset. The power button turns the screen off and on, or StickDesk itself if you hold it for 3 seconds.
+- **Labels, in every button set.** They sit next to the buttons, in the colours of your theme, and show what each one does. They stay for 12 seconds and come back when you pause, until you know them; the menu repeats them until you have gone back twice. Holding has its own sign: a dot in a ring that closes while you hold. What isn't possible is grey and says why.
 - **Press KEY1 and KEY2 together** for a picture of StickDesk with everything the buttons do right there, each next to its button. It turns the way you hold it. You can try them without changing anything.
 - **Key sounds:** a short tick for a press. Turn it off with **Key sounds**. **Button tips** resets the labels: back to the clock, and each one shows again. Both are in Settings and on the settings page.
-- **After updating, every StickDesk switches to `guide` once.** Change it back under Settings, Buttons; your choice then stays. `classic` and `launcher` work as before.
-- In `guide`, a press of the power button wakes StickDesk from sleep instead of restarting it.
-- Fixed in `guide`: one press could count as two when the button bounced, for example after holding it.
+- **`classic` and `launcher` keep their buttons.** New there: the labels, the picture and the key sounds. The ring replaces the thin line at the bottom.
+- In `default`, a press of the power button wakes StickDesk from sleep instead of restarting it.
+- Fixed in `default`: one press could count as two when the button bounced, for example after holding it.
 - Fixed: the settings page showed the hint for Counter when the connection had closed, instead of how to turn the page on again.
 
 ## 1.5.3 (in testing)

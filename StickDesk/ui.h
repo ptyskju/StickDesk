@@ -38,7 +38,7 @@ enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
        SET_PLACE, SET_WEB, SET_PAIR, SET_NETS };         // plaats, browser en verbinden
 static_assert(SET_NETS == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
-enum { KEYS_CLASSIC, KEYS_LAUNCHER, KEYS_GUIDE, KEYS_COUNT };   // knoppensets: classic zoals StickWatch 1.1.0, launcher zoals bmorcelli/Launcher, zie launcherKey(), of guide, die zichzelf uitlegt, zie guide.h. Launcher staat op de plek van de vroegere set desk
+enum { KEYS_CLASSIC, KEYS_LAUNCHER, KEYS_GUIDE, KEYS_COUNT };   // knoppensets: classic zoals StickWatch 1.1.0, launcher zoals bmorcelli/Launcher, zie launcherKey(), of default (KEYS_GUIDE), voor een nieuwe StickDesk. Launcher staat op de plek van de vroegere set desk
 enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2, alleen bij classic): geen, een menu-item + 1, of de klok
 enum { DICE_1, DICE_2, DICE_COIN, DICE_100, DICE_MODES };
 enum { POMO_SETS = 3, POMO_MAX = 99 };
@@ -139,10 +139,9 @@ int uiAnimated(const Ui& u, bool tall);                  // beweegt er iets op d
 void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);               // het scherm in rust
 bool uiShow(Cv& c, Screen s, Ui& u, uint32_t t, bool on);  // hetzelfde, met de beweging erheen; true: nog onderweg, dus meteen weer aanroepen. on=false: niets beweegt
-int uiHold(Cv& c, Screen s, const Ui& u, float p);       // de lijn die volloopt terwijl je een knop vasthoudt; geeft terug vanaf welke rij hij staat
 // Knoppenset guide, zie guide.h. Per scherm staat er een lijst van wat elke knop doet; labels, infoscherm en actie lezen allemaal dezelfde.
 struct Act { const char* word; void (*run)(); int ms; const char* no; };   // word: nullptr = niets. ms: zo lang vasthouden, bij een druk 0. no: waarom het nu niet kan
-struct View { Act tap[2], hold[2]; bool live; };         // [0] KEY1, [1] KEY2. live: er loopt hier iets waar je naar kijkt, dan geen uitleg eroverheen
+struct View { Act tap[3], hold[3]; bool live, watch; };  // [0] KEY1, [1] KEY2, [2] aan/uit; daar is ms 0 bij hold: twee keer drukken. live: er loopt hier iets waar je naar kijkt, dan geen uitleg eroverheen. watch: classic en launcher, de knoppen doen zelf hun werk en guide.h legt alleen uit
 enum { TIPS_ONCE, TIPS_ALWAYS, TIPS_OFF, TIPS_COUNT }; enum { GS_TICK, GS_LAND, GS_NO, GS_COUNT };   // geluid: ingedrukt, vasthouden gelukt, kan niet
 enum { GUIDE_VER=2, GUIDE_SCREENS=32, GUIDE_DONE=80 }; struct GuideSaved { uint8_t ver, click, tips, back, n[GUIDE_SCREENS][3]; }; extern GuideSaved guideKept;   // bewaard: knopgeluid, uitleg, hoe vaak je al terugging, en per scherm hoe ver elk label geleerd is; zie gLearn() in guide.h
 void guideInit(View (*view)(), void (*play)(int sound));
@@ -150,5 +149,6 @@ void guidePress(int k, uint32_t t);                      // 1 = KEY1, 2 = KEY2, 
 bool guideRelease(int k, uint32_t t);                    // true: de aan/uit-knop is kort ingedrukt
 bool guideTick(Screen s, uint32_t t, bool rest, bool quiet);   // elke lus; true: er is iets te tekenen. rest: het scherm staat stil, quiet: hier geen uitleg
 void guideClean(Cv& c); void guideDraw(Cv& c, const Ui& u, bool move);   // de labels weghalen voor uiShow(), en erna weer erop
+void guideHeld(int k, uint32_t t);                     // alleen bij watch: vasthouden is gelukt, vlak voor de knop zijn werk doet
 void guideReset(); bool guideInfo(), guideBusy(), guideDown();   // alles weg; infoscherm open; er loopt iets waar het scherm voor aan moet blijven; knop ingedrukt
 size_t bmpSize(int w, int h); void bmpWrite(uint8_t* out, const uint8_t* px, int w, int h);   // px: de punten van een Cv van 16 bits, als bmp voor de instellingenpagina

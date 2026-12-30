@@ -131,14 +131,8 @@ static void begin(Cv& c,Ui& u,uint8_t kind,bool fwd,const Seen& n,uint32_t t){ s
   mv.x0=mv.x; mv.y0=mv.y; mv.kind=kind; mv.ms=ms; mv.from=seen_.s; mv.to=n.s; roll=0; }
 static Spot valueBox(Cv& c,const Ui& u){ const bool tall=c.height()>c.width(); Spot b; int p; choice(S_SETTINGS,u,tall,u.setSel,b,p); const int top=tall?23:W(c,SET_NAMES[u.setSel],F16)>b.w-14?33:27; return {b.x+6,b.y+top,b.w-12,b.h-top-3}; }
 
-// Lang drukken telt pas na een halve seconde. Een lijn onderaan loopt intussen vol, zodat je ziet dat vasthouden iets doet. Wat eronder zat wordt bewaard en gaat terug zodra het scherm opnieuw getekend wordt.
-static struct { uint16_t px[3*240]; uint32_t ink; int w; bool on; } line_;
-static void lineOff(Cv& c){ if(line_.on&&line_.w==c.width()) memcpy(pix(c)+(c.height()-3)*line_.w,line_.px,line_.w*6); line_.on=false; }
-int uiHold(Cv& c,Screen s,const Ui& u,float p){ const int w=c.width(),y=c.height()-3,x=c.height()>w||!(s==S_MENU||railed(s,u))?0:36;
-  if(!line_.on){ line_.on=true; line_.w=w; memcpy(line_.px,pix(c)+y*w,w*6); int q[3]={}; for(int i=x;i<w;i++){ const uint16_t v=__builtin_bswap16(line_.px[i]); q[0]+=v>>11<<3; q[1]+=(v>>5&63)<<2; q[2]+=(v&31)<<3; } for(int& i:q) i/=w-x; line_.ink=on(q[0]<<16|q[1]<<8|q[2]); }   // kleur naar het gemiddelde eronder: die springt niet als daar tekst staat
-  R(c,x,y,(int)((w-x)*p+.5f),3,line_.ink); return y; }
 // Tekent scherm s. true: er beweegt nog iets, dus meteen weer aanroepen. on=false: niets beweegt.
-bool uiShow(Cv& c,Screen s,Ui& u,uint32_t t,bool on){ enum { GLIDE=280 }; static uint32_t dotT,last; static int dotAt; lineOff(c); const Seen n=seenNow(c,s,u); on=on&&mvReady(c); u.glide=0;
+bool uiShow(Cv& c,Screen s,Ui& u,uint32_t t,bool on){ enum { GLIDE=280 }; static uint32_t dotT,last; static int dotAt; const Seen n=seenNow(c,s,u); on=on&&mvReady(c); u.glide=0;
   int at; const int nd=uiDots(s,u,at); if(on&&s==seen_.s&&s!=S_MENU&&at!=dotAt&&nd>1){ dotT=t; u.dotFrom=dotAt; } if(nd<2||s!=seen_.s||t-dotT>=GLIDE) dotT=0; dotAt=at;   // de actieve stip is onderweg, zie dots()
   if(on&&seen_.w&&seen_.rot!=n.rot){ memcpy(pix(*mvA),pix(c),c.width()*c.height()*2); uiDraw(c,s,u); keep(*mvB,c); const int d=(n.rot-seen_.rot)&3; mv.kind=MV_TURN; mv.fwd=true; mv.t0=t-30; mv.ms=d==2?320:240; mv.from=mv.to=s; turn_=d==3?-1:d; turnW=seen_.w; roll=0; dotT=0; }   // op het doek staat nog het oude beeld, in de oude maten
   else if(!on||seen_.w!=n.w){ mv.kind=MV_NONE; roll=0; dotT=0; } else { const float was=roll; bool fwd; const uint8_t kind=change(c,seen_,n,u,fwd); if(kind) begin(c,u,kind,fwd,n,t); else if(s!=mv.to||(roll!=was&&mv.kind!=MV_FOLD)) mv.kind=MV_NONE; if(roll!=was) last=t-16; }
