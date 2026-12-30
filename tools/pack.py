@@ -7,7 +7,7 @@
 Edit the pages in web/, never pages.h. Needs only Python 3. With zopfli installed (pip install zopfli) the
 result is a few percent smaller.
 """
-import gzip, pathlib, re, sys, zlib
+import gzip, pathlib, re, struct, sys, zlib
 
 try:
     import zopfli.gzip, zopfli.zlib   # optional: same formats, smaller
@@ -34,6 +34,12 @@ def deflate(data):   # raw deflate: the decompressor in the ESP32-S3's ROM reads
     return out
 
 
+def smooth16(data):
+    """Rounds the edges of the letters in a VLW font to 16 shades. The screen barely shows the difference; it packs much smaller."""
+    start = 24 + 28 * struct.unpack(">I", data[:4])[0]   # the pictures of all letters follow the header and the table
+    return data[:start] + bytes((v + 8) // 17 * 17 for v in data[start:])
+
+
 def gzipped(data):
     return zopfli.gzip.compress(data, numiterations=50) if zopfli else gzip.compress(data, 9, mtime=0)
 
@@ -46,7 +52,7 @@ def fonts():
     for file in ("fonts.h", "fonts2.h"):
         text = (SKETCH / file).read_text()
         new = re.sub(r"static const uint8_t (\w+)_data\[\] PROGMEM = \{(.*?)\};",
-                     lambda m: packed(m[1], bytes(map(int, re.findall(r"\d+", m[2])))), text, flags=re.S)
+                     lambda m: packed(m[1], smooth16(bytes(map(int, re.findall(r"\d+", m[2]))))), text, flags=re.S)
         if new != text:
             (SKETCH / file).write_text(new)
     text = (SKETCH / "nixie.h").read_text()   # RGB565 pictures, little endian

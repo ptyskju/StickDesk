@@ -8,7 +8,7 @@ Letters a font already has are left alone, so running it twice changes nothing. 
 """
 import pathlib, re, struct, sys, zlib
 import freetype
-from pack import SKETCH, packed
+from pack import SKETCH, packed, smooth16
 
 FONTS = {"F16": ("SemiBold", 16), "F18": ("SemiBold", 18), "F20": ("Bold", 20), "F25": ("ExtraBold", 25), "M36": ("ExtraBold", 36)}   # how the fonts in fonts.h were made
 POLISH = "ĄĆĘŁŃÓŚŹŻąćęłńóśźż"
@@ -46,7 +46,7 @@ def main():
         old = zlib.decompress(bytes(map(int, re.findall(r"\d+", m[1]))), -15)
         new = add(old, face, letters)
         if new != old:
-            text = text[:m.start()] + packed(name, new) + text[m.end():]
+            text = text[:m.start()] + packed(name, smooth16(new)) + text[m.end():]
         print(f"{name}: {len(old)} -> {len(new)} bytes unpacked")
     file.write_text(text)
 
