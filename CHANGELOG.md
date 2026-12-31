@@ -12,6 +12,7 @@ Buttons that explain themselves.
 - **Otherwise `classic` and `launcher` keep their buttons.** New there: the labels, the picture and the key sounds. The ring replaces the thin line at the bottom.
 - In `default`, a press of the power button wakes StickDesk from sleep instead of restarting it.
 - Fixed in `default`: one press could count as two when the button bounced, for example after holding it.
+- Fixed: the buttons could stop working for up to ten seconds when leaving or opening Chromecast while it was still connecting, or while the weather was being fetched. Chromecast now goes on connecting in the background for up to a minute, so it is ready when you come back.
 - Fixed in `default`: a press soon after holding a button could be lost, and the ones after it too.
 - Fixed: the settings page showed the hint for Counter when the connection had closed, instead of how to turn the page on again.
 

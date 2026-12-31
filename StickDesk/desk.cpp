@@ -103,17 +103,18 @@ static void drift(){                                     // de slaapklok loopt n
 }
 // ---- Weer ------------------------------------------------------------------
 // Ververst op de achtergrond, net als Trackers, en op het scherm zelf. Nachtrust zet dat stil; KEY1 op het scherm werkt altijd. Een verborgen app ververst niet, tenzij de sneltoets hem opent of de wijzerplaat het weer toont.
-RTC_DATA_ATTR static Wx wx; RTC_DATA_ATTR static uint32_t wxNext; RTC_DATA_ATTR static uint8_t wxBad; static uint32_t wxT0, wxMarkT; static bool wxRun, wxShare;   // wxBad: mislukte pogingen op rij
+RTC_DATA_ATTR static Wx wx; RTC_DATA_ATTR static uint32_t wxNext; RTC_DATA_ATTR static uint8_t wxBad; static uint32_t wxT0, wxMarkT; static bool wxRun, wxShare, wxEnd;   // wxBad: mislukte pogingen op rij
 static bool wxCan(){ return cfg.locSet==LOC_OWN&&knownCount; }
 static bool wxFace(){ for(int i=0;i<SLOTS;i++){ const Zone& z=cfg.rot&1?SLOT[cfg.face][i].tall:SLOT[cfg.face][i].land; if(z.w&&pieceWx(u.slot[cfg.face][i])) return true; } return false; }   // staat het weer op de gekozen wijzerplaat?
 static bool wxAuto(){ return cfg.wxEvery&&wxCan()&&(!(cfg.hide>>MENU_WEATHER&1)||cfg.hold==MENU_WEATHER+1||wxFace())&&!nightNow(); }
 static uint32_t wxSecs(){ static const uint8_t m[WX_EVERY]={15,15,30,60,180}; return m[cfg.wxEvery]*60u; }   // de eerste stand haalt alleen op bij het openen
 static void wxDone(bool ok){ uint32_t s=wxSecs(); if(ok) wxBad=0; else { if(wxBad<4) wxBad++; s=min(s<<(wxBad-1),max<uint32_t>(s,7200)); } wxNext=nowS()+s; }   // onderweg, zonder bekend netwerk, steeds minder vaak proberen: hooguit elke twee uur
 static void wxAlong(){ if(!wxAuto()||nowS()<wxNext) return; uint32_t m=millis(); static Wx n; bool ok=wxFetch(cfg.lat,cfg.lon,n); if(ok) wx=n; wxDone(ok); account((millis()-m)/1000.f,100,rt.mRadio); }   // wifi staat toch al aan
-static void wxDrop(){ if(!wxRun) return; wxStop(); wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); wxNext=nowS()+60; }   // iets anders heeft de radio nodig
+static void wxDrop(){ if(!wxRun) return; wxStop(); wxRun=wxEnd=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); wxNext=nowS()+60; }   // iets anders heeft de radio nodig
+static bool wxGone(){ if(!wxRun) return true; wxEnd=true; if(!wxHalt()) return false; wxDrop(); return true; }   // ophouden zonder te wachten, zie castGone()
 static void wxBegin(bool share){ if(wxRun||!wxCan()) return; wxRun=true; wxShare=share; wxT0=millis(); wxStart(cfg.lat,cfg.lon,share,!rt.lastSync); }
 static void castDrop(); static bool webOn();
-static bool wxTick(){ if(!wxRun) return false; uint8_t r=wxPoll(wx); if(r==WXR_BUSY) return false; wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); if(wxClock) rt.lastSync=nowMs();
+static bool wxTick(){ if(!wxRun) return false; if(wxEnd){ wxGone(); return false; } uint8_t r=wxPoll(wx); if(r==WXR_BUSY) return false; wxRun=false; if(!wxShare) account((millis()-wxT0)/1000.f,100,rt.mRadio); if(wxClock) rt.lastSync=nowMs();
   if(r==WXR_DEAD&&wxShare&&u.wxMark==WXM_BUSY&&!webOn()&&knownCount>1){ castDrop(); wxBegin(false); return false; }   // de tv zit op een netwerk zonder internet: wie om het weer vraagt, krijgt het via een ander
   if(r!=WXR_OK&&wxShare) wxNext=nowS()+600; else wxDone(r==WXR_OK); if(u.wxMark==WXM_BUSY){ u.wxMark=r==WXR_OK?WXM_OK:WXM_FAIL; wxMarkT=millis(); } return true; }
 static bool wxUi(){ u.wxBusy=wxRun; bool ok=cfg.locSet==LOC_OWN&&wxView(wx,nowS(),max<uint32_t>(wxSecs()*2,3600)+600,u.wx); u.wxState=ok?WXS_OK:cfg.locSet!=LOC_OWN?WXS_PLACE:!knownCount?WXS_PAIR:wxRun?WXS_WAIT:WXS_FAIL; return ok; }
@@ -223,16 +224,18 @@ static void lightUp(){ if(!dark) return; dark=napping=false; guideReset(); dirty
 // Na gebruik blijft de verbinding nog CAST_KEEP staan, ook met het scherm uit of op een ander scherm. Tot CAST_SOON na het laatste gebruik verbindt StickDesk bij het
 // wekken alvast. Beide tellen pas vanaf een gelukte verbinding op het scherm Chromecast; alvast verbinden telt niet mee.
 static constexpr uint32_t CAST_KEEP=600000, CAST_SOON=3600; static constexpr uint8_t CAST_BAT=15;   // ms, s, en onder deze lading geen van beide
-RTC_DATA_ATTR static uint32_t castLast; static uint32_t castT0, castUntil; static bool castOn, castPre, castLow;   // castPre: alvast verbonden, nog niet gebruikt
+RTC_DATA_ATTR static uint32_t castLast; static uint32_t castT0, castUntil; static bool castOn, castPre, castLow, castEnd;   // castPre: alvast verbonden, nog niet gebruikt; castEnd: hij is aan het ophouden
 static void castBill(){ if(castOn) account((millis()-castT0)/1000.f,castLow?20:95,rt.mRadio); castT0=millis(); }   // 20 mA zuinig verbonden is een schatting
-static void castDrop(){ wxDrop(); if(!castOn) return; castStop(); castBill(); castOn=castPre=castLow=false; }
+static void castDrop(){ wxDrop(); if(!castOn) return; castStop(); castBill(); castOn=castPre=castLow=castEnd=false; }
+// Ophouden kan seconden duren: zoeken naar wifi en een beveiligde verbinding opzetten zijn niet af te breken. Wachten zou de lus stilzetten, en dan doet geen knop iets. Deze vraagt het alleen, net als wxGone(); true: klaar.
+static bool castGone(){ if(!castOn) return true; castEnd=true; if(!castHalt()) return false; castDrop(); return true; }
 static void castBegin(bool pre){ castDrop(); castOn=true; castPre=pre; castT0=millis(); castUntil=castT0+60000; castStart(pre); castTick(u); }
 static void castUse(){ castPre=false; castUntil=millis()+CAST_KEEP; castLast=nowS(); }
-static bool castKeep(){ return castOn&&!castPre&&u.castState==CS_ON&&u.bat>=CAST_BAT&&(int32_t)(castUntil-millis())>0; }
+static bool castKeep(){ return castOn&&!castEnd&&!castPre&&u.castState==CS_ON&&u.bat>=CAST_BAT&&(int32_t)(castUntil-millis())>0; }
 static void castPoll(uint32_t t){
-  if(!castOn) return; const bool see=scr==S_CAST; const uint8_t old=u.castState; if(castTick(u)&&see) dirty=true; if(see&&!dark&&old!=u.castState) lastTouch=t;
+  if(!castOn) return; if(castEnd){ castGone(); return; } const bool see=scr==S_CAST; const uint8_t old=u.castState; if(castTick(u)&&see) dirty=true; if(see&&!dark&&old!=u.castState) lastTouch=t;
   if(u.castState>=CS_NOWIFI){ if(!see){ if(castPre) castLast=0; castDrop(); return; } if(castPre){ castBegin(false); return; } }   // alvast verbinden mislukt: niet blijven proberen, en op het scherm zelf nu gewoon zoeken
-  if(see&&u.castState==CS_ON&&(castPre||old!=CS_ON)) castUse(); if(!see&&(int32_t)(t-castUntil)>=0){ castDrop(); return; }
+  if(see&&u.castState==CS_ON&&(castPre||old!=CS_ON)) castUse(); if(!see&&(int32_t)(t-castUntil)>=0){ castGone(); return; }
   bool rest=dark||!see,low=rest&&u.castState==CS_ON; castRest(rest); if(low!=castLow){ castBill(); castLow=low; } }
 // ---- Pomodoro ----------------------------------------------------------------
 // Na het werk begint de pauze vanzelf; na de pauze wacht StickDesk op KEY1. Bewaard in flash, want een klik op de aan/uit-knop herstart een slapend StickDesk.
@@ -285,7 +288,8 @@ static void wxAsk(){ wxLoad(); u.wxMark=wxRun?WXM_BUSY:WXM_FAIL; wxMarkT=millis(
 // Eerst tekenen, dan werken. go() zet alleen klaar wat er te zien is. Radio, microfoon, infrarood en opslag kosten tijd en komen in settle(), zodra het nieuwe scherm stil staat. Tot dan loopt de apparatuur van het vorige scherm door.
 static Screen work=S_FACE; RTC_DATA_ATTR static bool gtvNew;   // work: voor dit scherm staat de apparatuur aan; gtvNew: er was nog geen tv gekoppeld
 static void leave(){
-  switch(work){ case S_CAST: if(!castKeep()) castDrop(); break; case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); picFree(); break; default: break; }
+  switch(work){ case S_CAST: if(castOn&&u.castState>=CS_ON&&!castKeep()) castDrop(); break;   /* nog aan het verbinden: dat loopt door tot castUntil, dan staat het klaar bij terugkomen */
+    case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); picFree(); break; default: break; }
   radioBill(); work=S_FACE; todo=false; }
 static void go(Screen s){
   if(scr==S_MEMO&&u.memoState) memoStop(); const Screen from=scr; scr=s; rt.cnt.show=s==S_COUNT||(rt.cnt.show&&s==S_ALARM); todo=dirty=true; follow=webSoon=webBack=u.busy=false; lastTouch=scrT0=millis();
@@ -296,7 +300,7 @@ static void go(Screen s){
     case S_WIFI: if(from!=S_WDETAIL){ u.sel=0; u.netCount=0; u.busy=true; } break;
     case S_CHAN: u.busy=true; u.chanBest=0; memset(u.chanLoad,0,13); memset(u.chanAps,0,13); break;
     case S_GTV: u.gtvState=gtvNew?0:1; u.gtvFlash=0; u.gtvSlow=false; break;
-    case S_CAST: u.castFlash=0; if(work!=S_CAST&&castOn&&u.castState>=CS_NOWIFI) castDrop(); if(!castOn||u.castState>=CS_NOWIFI){ u.castFn=0; u.castState=CS_WIFI; } break;
+    case S_CAST: u.castFlash=0; if(work!=S_CAST&&castOn&&u.castState>=CS_NOWIFI) castDrop(); if(!castOn||castEnd||u.castState>=CS_NOWIFI){ u.castFn=0; u.castState=CS_WIFI; } break;
     case S_WDETAIL: u.pmf=-1; u.busy=u.nets[u.sel].auth>=2; break;
     case S_GUARD: memset(u.guardHist,0,sizeof u.guardHist); u.guardRate=0; u.guardTotal=0; u.guardAlert=false; u.guardTarget[0]=0; u.guardSecs=0; u.guardCh=1; break;
     case S_BLE: u.sel=0; u.devCount=0; u.busy=true; break;
@@ -313,7 +317,10 @@ static void go(Screen s){
 }
 static Screen shown(){ return webSoon||(scr==S_PAIR&&todo)?S_MSG:scr; }   // zolang het zoeken duurt staat er een melding
 static void settle(){                                    // het vorige scherm loslaten en het nieuwe laten beginnen
-  if(!todo) return; todo=false; const Screen s=scr; if(!((work==S_WIFI||work==S_WDETAIL)&&(s==S_WDETAIL||(s==S_WIFI&&!u.busy)))) leave(); work=s;   // tussen de lijst en een netwerk blijft de scan staan
+  if(!todo) return; const Screen s=scr;
+  switch(s){ case S_WIFI: case S_WDETAIL: case S_GUARD: case S_CHAN: case S_BLE: case S_TRACK: case S_GTV: case S_PAIR: { const bool a=castGone(),b=wxGone(); if(!a||!b) return; break; }   // de radio is nog bezet: de volgende lus weer kijken
+    case S_CAST: if(castEnd&&!castGone()) return; if(!castOn&&!wxGone()) return; break; case S_WEATHER: if(wxEnd&&!wxGone()) return; if(castOn&&(castEnd||u.castState!=CS_ON)&&!castGone()) return; break; default: break; }
+  todo=false; if(!((work==S_WIFI||work==S_WDETAIL)&&(s==S_WDETAIL||(s==S_WIFI&&!u.busy)))) leave(); work=s;   // tussen de lijst en een netwerk blijft de scan staan
   switch(s){ case S_WIFI: case S_WDETAIL: case S_GUARD: case S_CHAN: case S_BLE: case S_TRACK: case S_GTV: case S_PAIR: castDrop(); [[fallthrough]]; case S_CAST: if(webSt!=WEB_OFF){ webStop(); setVals(); } break; default: break; }   // deze schermen hebben de radio zelf nodig
   switch(s){
     case S_WIFI: if(u.busy){ radioStart(); wifiScanStart(); } break;
@@ -419,7 +426,7 @@ static void key(int k,bool lng){                         // 1 = KEY1, 2 = KEY2, 
   act(k,lng); }
 static void act(int k,bool lng){                         // wat een toets op dit scherm doet, in de indeling van classic
   if(k==2&&lng){ if(scr==S_FACE){ cfg.font=(cfg.font+1)%fontCount(); cfgSoon=true; look(); } else go(S_FACE); return; }
-  if(k==1&&(scr==S_REMOTE||scr==S_MEMO||scr==S_TRACK||scr==S_WEATHER)) settle();   // sneller gedrukt dan de beweging klaar is: deze schermen moeten daarvoor nu al beginnen
+  if(k==1&&(scr==S_REMOTE||scr==S_MEMO||scr==S_TRACK||scr==S_WEATHER)){ settle(); if(todo) return; }   // sneller gedrukt dan de beweging klaar is: deze schermen moeten daarvoor nu al beginnen
   switch(scr){
     case S_FACE: if(k==1&&lng){ nextTheme(); cfgSoon=true; look(); } else if(k==1) go(S_MENU); else { cfg.face=faceStep(cfg.faceHide,cfg.face); u.face=cfg.face; cfgSoon=true; } break;
     case S_MENU: if(k==2) u.menu=menuStep(u.hide,u.menu,1); else openApp(); break;

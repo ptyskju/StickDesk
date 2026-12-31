@@ -93,5 +93,6 @@ bool castTick(Ui& u){
 bool castKey(uint8_t fn){ return running&&xQueueSend(keys,&fn,0)==pdTRUE; }
 void castRest(bool on){ rest=on; }
 void castPick(uint8_t i){ castKey(PICK|i); }
+bool castHalt(){ quit=true; wifiStop=true; return !running; }
 void castStop(){ quit=true; wifiStop=true; while(running) delay(5); wifiStop=false; radioOff(); }
 #endif

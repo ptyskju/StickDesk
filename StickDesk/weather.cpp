@@ -59,5 +59,6 @@ static bool work(){ if(clock__) wxClock=timeSync(5000,&quit); if(quit) return fa
 static void task(void*){ dead_=!(shared_?work():wifiOnline(work)); if(quit) ok_=false; running=false; vTaskDelete(nullptr); }
 void wxStart(float lat,float lon,bool shared,bool clock){ wxStop(); clock__=clock; wxClock=false; la_=lat; lo_=lon; shared_=shared; ok_=dead_=false; quit=false; wifiStop=false; fresh_=true; running=true; if(xTaskCreatePinnedToCore(task,"weer",14*1024,nullptr,1,nullptr,0)!=pdPASS) running=false; }
 uint8_t wxPoll(Wx& w){ if(running) return WXR_BUSY; if(!fresh_) return WXR_IDLE; fresh_=false; if(!shared_) radioOff(); if(!ok_) return dead_?WXR_DEAD:WXR_FAIL; w=out; return WXR_OK; }
+bool wxHalt(){ if(!fresh_) return true; quit=true; if(!shared_) wifiStop=true; return !running; }
 void wxStop(){ if(!fresh_) return; quit=true; if(!shared_) wifiStop=true; while(running) delay(5); quit=false; wifiStop=false; fresh_=false; if(!shared_) radioOff(); }
 #endif
