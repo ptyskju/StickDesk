@@ -4,9 +4,15 @@
   python3 tools/pack.py           web/ -> StickDesk/pages.h, and any uncompressed font in fonts.h, fonts2.h or nixie.h
   python3 tools/pack.py --check   fails if pages.h is not what is in web/, or docs/previews/ does not have a picture for every face and app
 
-Edit the pages in web/, never pages.h. Needs only Python 3.
+Edit the pages in web/, never pages.h. Needs only Python 3. With zopfli installed (pip install zopfli) the
+result is a few percent smaller.
 """
-import gzip, pathlib, re, sys, zlib
+import gzip, pathlib, re, struct, sys, zlib
+
+try:
+    import zopfli.gzip, zopfli.zlib   # optional: same formats, smaller
+except ImportError:
+    zopfli = None
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKETCH = ROOT / "StickDesk"
@@ -19,10 +25,23 @@ def array(name, data):
 
 
 def deflate(data):   # raw deflate: the decompressor in the ESP32-S3's ROM reads this
-    c = zlib.compressobj(9, zlib.DEFLATED, -15)
-    out = c.compress(data) + c.flush()
+    if zopfli:
+        out = zopfli.zlib.compress(data, numiterations=50)[2:-4]   # without the zlib header and checksum
+    else:
+        c = zlib.compressobj(9, zlib.DEFLATED, -15)
+        out = c.compress(data) + c.flush()
     assert zlib.decompress(out, -15) == data
     return out
+
+
+def smooth16(data):
+    """Rounds the edges of the letters in a VLW font to 16 shades. The screen barely shows the difference; it packs much smaller."""
+    start = 24 + 28 * struct.unpack(">I", data[:4])[0]   # the pictures of all letters follow the header and the table
+    return data[:start] + bytes((v + 8) // 17 * 17 for v in data[start:])
+
+
+def gzipped(data):
+    return zopfli.gzip.compress(data, numiterations=50) if zopfli else gzip.compress(data, 9, mtime=0)
 
 
 def packed(name, data):
@@ -33,7 +52,7 @@ def fonts():
     for file in ("fonts.h", "fonts2.h"):
         text = (SKETCH / file).read_text()
         new = re.sub(r"static const uint8_t (\w+)_data\[\] PROGMEM = \{(.*?)\};",
-                     lambda m: packed(m[1], bytes(map(int, re.findall(r"\d+", m[2])))), text, flags=re.S)
+                     lambda m: packed(m[1], smooth16(bytes(map(int, re.findall(r"\d+", m[2]))))), text, flags=re.S)
         if new != text:
             (SKETCH / file).write_text(new)
     text = (SKETCH / "nixie.h").read_text()   # RGB565 pictures, little endian
@@ -45,7 +64,7 @@ def fonts():
 
 def pages():
     out = ["// Automatisch gemaakt door tools/pack.py uit de map web. Wijzig de bestanden daar, niet hier.", "#pragma once", "#include <Arduino.h>"]
-    out += [array(name, gzip.compress((ROOT / "web" / f).read_bytes(), 9, mtime=0)) for name, f in PAGES.items()]
+    out += [array(name, gzipped((ROOT / "web" / f).read_bytes())) for name, f in PAGES.items()]
     (SKETCH / "pages.h").write_text("\n".join(out) + "\n")
 
 

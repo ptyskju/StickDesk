@@ -13,5 +13,6 @@ void wxStart(float lat, float lon, bool shared, bool clock);   // in een eigen t
 enum { WXR_IDLE, WXR_BUSY, WXR_OK, WXR_FAIL, WXR_DEAD };                // DEAD: mislukt, en dit netwerk heeft geen internet
 extern bool wxClock;                                         // na wxPoll: de tijd is gelijkgezet
 uint8_t wxPoll(Wx& w);                                       // de uitslag komt een keer
+bool wxHalt();                                               // vraagt de taak op te houden, zonder te wachten; true: hij is klaar. Daarna wxStop()
 void wxStop();                                               // wacht tot de taak klaar is
 #endif

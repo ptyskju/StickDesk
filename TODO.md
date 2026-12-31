@@ -4,13 +4,12 @@ In no particular order. *Notes say what the code already has.*
 
 - [ ] **OTA updates** over Wi-Fi. *The `default_8MB` partition scheme already has two app slots.*
 - [ ] **Choose sounds** for alarm, timer and Pomodoro. *The alarm beep is hard-coded in `desk.cpp`.*
-- [ ] **Click sounds** on actions, with an off switch. *There is a `beep()` helper and a Sound setting.*
 - [ ] **Snooze** for the alarm.
 - [ ] **Torch**, with an SOS mode (screen at full brightness).
 - [ ] **Level and inclinometer**, using the built-in BMI270.
 - [ ] **More languages.** *Now EN, NL, PL through `TR(nl,en,pl)`: every new language means editing every call. Move the strings to one table per language first. The web settings page (`TX`) and `tools/preview.py` (`LANGS`) need it too.*
 - [ ] **Metronome and tuner.** *Speaker and microphone are already in use.*
-- [ ] **Organise the main menu**, for example into groups. *18 entries in one flat list today.*
+- [ ] **Organise the main menu**, for example into groups. *19 entries in one flat list today.*
 - [ ] **Planes overhead** from [adsb.lol](https://api.adsb.lol/docs), around the saved location, over Wi-Fi.
 - [ ] **Option to remove steps.** *The Steps app can already be hidden. Full removal also touches watch face pieces and tracker detection, which counts steps to tell if a tag follows you.*
 - [ ] **Projector remote.** *IR sending and learning already exist.*
@@ -31,7 +30,9 @@ From installing StickDesk with [Launcher](README.md#install-with-launcher).
 
 **Fix**
 - [ ] **Power button can stay locked after a crash or USB reset** with the button set `launcher`. *`pwrAwake()` in `hw.cpp` turns off the restart press in the power chip (register 0x49), and the chip remembers that. Only sleeping or turning off normally restores it.*
-- [ ] **Raise the version number** before releasing the new buttons. *`DESK_VERSION` in `ui.h` and `docs/manifest.json` still say 1.5.1, so old and new downloads have the same file name.*
+- [ ] **Button tips: on and off** instead of reset. *Reset is for testing. `TIPS_ALWAYS` and `TIPS_OFF` still work in `guide.h`; the setting no longer offers them.*
+- [ ] **Check on the StickS3: does a press of Power wake it from sleep in `default`?** *`pwrWakes()` in `hw.cpp` lets the power chip signal a click instead of restarting. Check chip firmware 6 and older, that the press that turns the screen off doesn't wake it again, and what it draws while asleep.*
+- [ ] **Try `default` with people who don't know StickDesk.** *Do they get out of an app within 10 seconds without help? Do they hold KEY1 on a remote to repeat Volume and leave by accident? Does the thumb cover "Hold: Back"? Do labels come back at the right moment (`G_AGAIN`, `G_LEN` and `G_DONE` in `guide.h`)? And what does the speaker cost on battery?*
 - [ ] **Say "No storage" in Memo** when the `spiffs` partition is missing. *`memoRec()` in `desk.cpp` only beeps now. Needs all three languages.*
 - [ ] **Link the install page to the Launcher steps in the README.** *The answer about the .bin file in `docs/index.html` only mentions an SD card, which the StickS3 doesn't have built in.*
 

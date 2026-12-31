@@ -43,28 +43,30 @@ static void setTheme(const Theme* n){ th=n; for(int i=0;i<5;i++) pal.s[i]=th->s[
   pal.d[0]=th->one?FG:YEL; pal.d[1]=th->one?mix(BG,FG,75):CBLU; pal.d[2]=th->one?mix(BG,FG,50):MUT; }
 static float lum(uint32_t v){ float o=0; static const float f[3]={.0722f,.7152f,.2126f}; for(int k=0;k<3;k++){ float q=(v>>k*8&255)/255.f; o+=f[k]*q*q; } return o+.05f; }   // bij benadering
 static uint32_t on(uint32_t v){ float l=lum(v),a=lum(BG),b=lum(FG); auto q=[&](float x){ return x>l?x/l:l/x; }; return q(a)>=q(b)?BG:FG; }   // leesbaar op vlak v: achtergrond- of tekstkleur
-enum Ico { I_WIFI, I_SHIELD, I_BARS, I_BT, I_TAG, I_REMOTE, I_EAR, I_MIC, I_SHOE, I_SW, I_TIMER, I_BAT, I_SET, I_POWER, I_VP, I_VM, I_MUTE, I_BRON, I_LEER, I_HOME, I_BACK, I_OK, I_PLAY, I_LEFT, I_UP, I_DOWN, I_RIGHT, I_GTV, I_POMO, I_CAST, I_DICE, I_WEATHER };   // de laatste vier staan niet in het lettertype, zie tomato(), castIcon(), die() en wxIcon()
+enum Ico { I_WIFI, I_SHIELD, I_BARS, I_BT, I_TAG, I_REMOTE, I_EAR, I_MIC, I_SHOE, I_SW, I_TIMER, I_BAT, I_SET, I_POWER, I_VP, I_VM, I_MUTE, I_BRON, I_LEER, I_HOME, I_BACK, I_OK, I_PLAY, I_LEFT, I_UP, I_DOWN, I_RIGHT, I_GTV, I_POMO, I_CAST, I_DICE, I_WEATHER, I_COUNT };   // de laatste vijf staan niet in het lettertype, zie tomato(), castIcon(), die(), wxIcon() en clicker()
 
 uint8_t gLang=0;
 const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
 const char* faceName(int i){ static const char* const n[LANG_COUNT][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words","Twin console","Systems"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden","Dubbele console","Systemen"},{"Obrotomierz","Bloki","Analogowa","Nixie","Horyzont","Cyfrowa","Pierścienie","Zachód słońca","Słowa","Podwójna konsola","Systemy"}}; return n[gLang][i%FACE_COUNT]; }
-static const char* const MENU_T[LANG_COUNT][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Weather","Steps","Stopwatch","Timer","Pomodoro","Dice","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Weer","Stappen","Stopwatch","Timer","Pomodoro","Dobbelen","Batterij","Instellingen"},{"Skan Wi-Fi","Wi-Fi guard","Kanały","Skan BT","Trackery","Google TV","Chromecast","Podczerwień","Hałas","Memo","Pogoda","Kroki","Stoper","Minutnik","Pomodoro","Kości","Bateria","Ustawienia"}};
-static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Brightness","Screen off after","Auto rotate","Rotate screen","Raise to wake","Red at night","Night mode","Sound","Alarm","Clock","Time sync","Language","Trackers","TV brand","Temperature","Wind speed","Location","Buttons","Shortcut","Web","Pair Wi-Fi","Saved Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Licht","Scherm uit na","Autom. draaien","Scherm draaien","Optillen wekt","Nachtrood","Nachtrust","Geluid","Wekker","Klok","Tijdsync","Taal","Trackers","Tv-merk","Temperatuur","Windsnelheid","Plaats","Knoppen","Sneltoets","Web","Wifi koppelen","Bewaarde wifi"},{"Motyw","Cyfry","Tło","Animacja","Jasność","Wygaszanie po","Autoobrót","Obrót ekranu","Budzenie gestem","Czerwień nocą","Tryb nocny","Dźwięk","Budzik","Zegar","Synchr. czasu","Język","Trackery","Marka TV","Temperatura","Wiatr","Położenie","Przyciski","Skrót","Web","Połącz z Wi-Fi","Zapisane Wi-Fi"}};
+static const char* const MENU_T[LANG_COUNT][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Weather","Steps","Stopwatch","Timer","Pomodoro","Counter","Dice","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Weer","Stappen","Stopwatch","Timer","Pomodoro","Teller","Dobbelen","Batterij","Instellingen"},{"Skan Wi-Fi","Wi-Fi guard","Kanały","Skan BT","Trackery","Google TV","Chromecast","Podczerwień","Hałas","Memo","Pogoda","Kroki","Stoper","Minutnik","Pomodoro","Licznik","Kości","Bateria","Ustawienia"}};
+static const char* const SET_T[LANG_COUNT][SET_COUNT]={{"Theme","Digits","Background","Motion","Brightness","Screen off after","Auto rotate","Rotate screen","Raise to wake","Red at night","Night mode","Sound","Alarm","Clock","Time sync","Language","Trackers","TV brand","Temperature","Wind speed","Buttons","Shortcut","Key sounds","Button tips","Location","Web","Pair Wi-Fi","Saved Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Licht","Scherm uit na","Autom. draaien","Scherm draaien","Optillen wekt","Nachtrood","Nachtrust","Geluid","Wekker","Klok","Tijdsync","Taal","Trackers","Tv-merk","Temperatuur","Windsnelheid","Knoppen","Sneltoets","Knopgeluid","Knoppenuitleg","Plaats","Web","Wifi koppelen","Bewaarde wifi"},{"Motyw","Cyfry","Tło","Animacja","Jasność","Wygaszanie po","Autoobrót","Obrót ekranu","Budzenie gestem","Czerwień nocą","Tryb nocny","Dźwięk","Budzik","Zegar","Synchr. czasu","Język","Trackery","Marka TV","Temperatura","Wiatr","Przyciski","Skrót","Dźwięk klawiszy","Podpowiedzi","Położenie","Web","Połącz z Wi-Fi","Zapisane Wi-Fi"}};
 #define MENU_NAMES MENU_T[gLang]
 #define SET_NAMES SET_T[gLang]
 const char* menuName(int i){ return MENU_NAMES[i%MENU_COUNT]; }
 const char* setName(int i){ return SET_NAMES[i%SET_COUNT]; }
 int menuStep(uint32_t hide,int from,int dir){ int i=from; do i=(i+dir+MENU_COUNT)%MENU_COUNT; while(i!=MENU_COUNT-1&&(hide>>i&1)); return i; }
 int faceStep(uint16_t hide,int from,int dir){ for(int n=1;n<FACE_COUNT;n++){ int i=(from+n*dir+FACE_COUNT)%FACE_COUNT; if(!(hide>>i&1)) return i; } return from; }
-uint32_t themeWeb(int i,int k){ const Theme& t=THEMES[i%THEME_COUNT]; const uint32_t c[4]={t.bg,t.fg,t.a1,t.a2}; return k<4?c[k]:t.m[(k-4)%5]; }
+uint32_t themeWeb(int i,int k){ const Theme& t=THEMES[i%THEME_COUNT]; const uint32_t c[4]={t.bg,t.fg,t.a1,t.a2}; return k<4?c[k]:k<9?t.m[k-4]:t.one?t.m[3]:t.a1; }
 const char* setOpt(int set,int v){                        // de tekst bij stand v van een instelling met meer dan aan/uit
   static const char* const MOT[LANG_COUNT][3]={{"off","on","on charger"},{"uit","aan","aan de lader"},{"wył.","wł.","przy ładowaniu"}}; static const char* const LI[4]={"20%","40%","70%","100%"}; static const char* const OF[3]={"5 s","10 s","20 s"};
   static const char* const WR[LANG_COUNT][4]={{"off","normal","sensitive","extra"},{"uit","normaal","gevoelig","extra"},{"wył.","normalne","czułe","maks."}}; static const char* const SN[LANG_COUNT][3]={{"off","soft","normal"},{"uit","zacht","normaal"},{"wył.","cichy","normalny"}};
   switch(set){ case SET_THEME: return themeName(v); case SET_FONT: return fontName(v); case SET_BG: return bgName(v); case SET_MOTION: return MOT[gLang][v%3]; case SET_LIGHT: return LI[v&3]; case SET_OFF: return OF[v%3];
-    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: { static const char* const RO[4]={"0°","270°","180°","90°"};   /* de stand telt linksom, de naam rechtsom */ return RO[v&3]; } case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h","12 h"):TR("24 uur","24 h","24 h"); case SET_TEMP: return v?"°F":"°C"; case SET_WIND: return v==WU_MPH?"mph":v==WU_MS?"m/s":TR("km/u","km/h","km/h"); case SET_LANG: return v==LANG_PL?"Polski":v==LANG_NL?"Nederlands":"English"; case SET_KEYS: return v==KEYS_LAUNCHER?"launcher":"classic"; case SET_HOLD: return !v?TR("geen","none","brak"):v==HOLD_CLOCK?TR("Klok","Clock","Zegar"):MENU_MISSING>>(v-1)&1?"":menuName(v-1); default: return ""; } }
-static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,2,3,3,3,3,3,3,4,4};
-static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_CAST,I_REMOTE,I_EAR,I_MIC,I_WEATHER,I_SHOE,I_SW,I_TIMER,I_POMO,I_DICE,I_BAT,I_SET};
+    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: { static const char* const RO[4]={"0°","270°","180°","90°"};   /* de stand telt linksom, de naam rechtsom */ return RO[v&3]; } case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h","12 h"):TR("24 uur","24 h","24 h"); case SET_TEMP: return v?"°F":"°C"; case SET_WIND: return v==WU_MPH?"mph":v==WU_MS?"m/s":TR("km/u","km/h","km/h"); case SET_LANG: return v==LANG_PL?"Polski":v==LANG_NL?"Nederlands":"English"; case SET_KEYS: return v==KEYS_GUIDE?"default":v==KEYS_LAUNCHER?"launcher":"classic"; case SET_HOLD: return !v?TR("geen","none","brak"):MENU_MISSING>>(v-1)&1?"":menuName(v-1); default: return ""; } }
+enum { COL_ACC=5 };
+static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,2,3,3,3,3,COL_ACC,COL_ACC,3,4,4};   // menukleur van het thema, of COL_ACC: accentkleur 1. Gelijk aan MC in web/settings.html
+static uint32_t menuCol(int i){ const int k=MENU_COL[i]; return k<COL_ACC?th->m[k]:th->one?th->m[3]:th->a1; }   // tegel in het menu en balk van de app: altijd dezelfde kleur, want de een vouwt open tot de ander. Een thema van een kleur houdt al zijn tegels gelijk
+static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_CAST,I_REMOTE,I_EAR,I_MIC,I_WEATHER,I_SHOE,I_SW,I_TIMER,I_POMO,I_COUNT,I_DICE,I_BAT,I_SET};
 static const char* const DAY_T[LANG_COUNT][7]={{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"},{"zo","ma","di","wo","do","vr","za"},{"nd","pn","wt","śr","cz","pt","sb"}};
 #define DAY DAY_T[gLang]
 static const char* const MON_T[LANG_COUNT][12]={{"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"},{"jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"},{"sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"}};
@@ -93,6 +95,7 @@ void uiInit() {
 }
 enum Al { L, C_, R_ };
 static int wrap(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t col,int w,int lh,Al a=L,int maxL=9,bool draw=true);   // in portrait.h
+static Fnt& fit(Cv& c,const char* s,int w,std::initializer_list<Fnt*> f);   // de eerste letter waarin s past; in portrait.h
 static int T(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t col=FG,Al a=L) {
   c.setFont(f.get()); c.setTextColor(c.color888(col>>16,col>>8&255,col&255));
   c.setTextDatum(a==L?lgfx::baseline_left:a==C_?lgfx::baseline_center:lgfx::baseline_right);
@@ -128,7 +131,10 @@ static void wxIcon(Cv& c,float x,float y,float s,uint8_t code,bool night,uint32_
   if(code==WX_FOG){ for(int i=0;i<2;i++) c.drawWideLine(x+p(8+i*6),y+p(50+i*10),x+p(62-i*6),y+p(50+i*10),p(2.6f),k); return; }
   if(code==WX_STORM){ auto tri=[&](float a,float d,float e,float f,float g,float h){ c.fillTriangle((int)(x+p(a)),(int)(y+p(d)),(int)(x+p(e)),(int)(y+p(f)),(int)(x+p(g)),(int)(y+p(h)),k); }; tri(38,44,24,58,36,58); tri(46,54,33,54,30,70); return; }
   for(int i=0;i<3;i++){ const float X=19+i*16,Y=i==1?58:51; if(code==WX_SNOW) disc(X,Y+2,4,k); else c.drawWideLine(x+p(X+2),y+p(Y-3),x+p(X-3),y+p(Y+(code==WX_RAIN?9:3)),p(2.8f),k); } }
-static void I(Cv& c,int x,int y,Ico i,Fnt& f,uint32_t col){ if(i==I_WEATHER){ auto b=c.readPixelRGB(x,y); wxIcon(c,x,y,&f==&IC70?70:28,WX_PARTLY,false,col,b.r<<16|b.g<<8|b.b); return; } if(i==I_DICE){ bool big=&f==&IC70; auto b=c.readPixelRGB(x,y); die(c,x+(big?6:3),y+(big?6:3),big?58:22,5,col,b.r<<16|b.g<<8|b.b); return; } if(i==I_CAST){ castIcon(c,x,y,&f==&IC70?70:28,col); return; } if(i==I_POMO){ tomato(c,x,y,&f==&IC70?70:28,col); return; } char s[2]={(char)(65+i),0}; c.setFont(f.get()); c.setTextColor(K(c,col)); c.setTextDatum(lgfx::top_left); c.drawString(s,x,y); }
+static void clicker(Cv& c,int x,int y,bool big,uint32_t col,uint32_t hole){ auto box=[&](int X,int Y,int w,int h,int r,uint32_t v){ c.fillSmoothRoundRect(x+X,y+Y,w,h,r,K(c,v)); };   // handteller: knop voor de duim en een venster met de stand
+  if(big){ box(22,1,26,9,4,col); R(c,x+30,y+8,10,9,col); box(3,15,64,52,17,col); box(9,21,52,40,11,hole); T(c,x+35,y+53,"07",M36,col,C_); }
+  else { box(8,0,12,3,1,col); R(c,x+12,y+3,4,3,col); box(1,5,26,22,7,col); box(3,7,22,18,5,hole); T(c,x+14,y+22,"07",F18,col,C_); } }
+static void I(Cv& c,int x,int y,Ico i,Fnt& f,uint32_t col){ if(i==I_COUNT){ auto b=c.readPixelRGB(x,y); clicker(c,x,y,&f==&IC70,col,b.r<<16|b.g<<8|b.b); return; } if(i==I_WEATHER){ auto b=c.readPixelRGB(x,y); wxIcon(c,x,y,&f==&IC70?70:28,WX_PARTLY,false,col,b.r<<16|b.g<<8|b.b); return; } if(i==I_DICE){ bool big=&f==&IC70; auto b=c.readPixelRGB(x,y); die(c,x+(big?6:3),y+(big?6:3),big?58:22,5,col,b.r<<16|b.g<<8|b.b); return; } if(i==I_CAST){ castIcon(c,x,y,&f==&IC70?70:28,col); return; } if(i==I_POMO){ tomato(c,x,y,&f==&IC70?70:28,col); return; } char s[2]={(char)(65+i),0}; c.setFont(f.get()); c.setTextColor(K(c,col)); c.setTextDatum(lgfx::top_left); c.drawString(s,x,y); }
 static void bar(Cv& c,int x,int y,int w,int h,float p,uint32_t col){ if(p<0)p=0; if(p>1)p=1; R(c,x,y,w,h,LINE); R(c,x,y,(int)(w*p+.5f),h,col); }
 static void seg(Cv& c,float x0,float y0,float x1,float y1,float r,uint32_t col){ c.drawWideLine(x0,y0,x1,y1,r,K(c,col)); }
 static void thou(char* b,uint32_t v){ if(v>=1000) sprintf(b,TR("%u.%03u","%u,%03u","%u %03u"),(unsigned)(v/1000),(unsigned)(v%1000)); else sprintf(b,"%u",(unsigned)v); }
@@ -396,10 +402,10 @@ static void remote(Cv& c,const Ui& u){ rail(c,u,I_REMOTE,th->m[2]); char b[32]; 
 static const char* const GFN_T[LANG_COUNT][12]={{"Power","Volume +","Volume −","Mute","Home","Back","OK","Play/pause","Left","Up","Down","Right"},{"Aan/uit","Volume +","Volume −","Dempen","Home","Terug","OK","Start/pauze","Links","Omhoog","Omlaag","Rechts"},{"Zasilanie","Głośniej","Ciszej","Wycisz","Ekran główny","Wstecz","OK","Start/pauza","W lewo","W górę","W dół","W prawo"}};
 #define GFN GFN_T[gLang]
 static const uint8_t GTV_ICO[12]={I_POWER,I_VP,I_VM,I_MUTE,I_HOME,I_BACK,I_OK,I_PLAY,I_LEFT,I_UP,I_DOWN,I_RIGHT};
-static const char* gtvAgain(){ return TR("Lang KEY1: opnieuw koppelen","Hold KEY1: pair again","Przytrzymaj KEY1: sparuj"); }
+static const char* gtvAgain(const Ui& u){ return u.keys==KEYS_GUIDE?TR("Lang KEY2: opnieuw koppelen","Hold KEY2: pair again","Przytrzymaj KEY2: sparuj"):TR("Lang KEY1: opnieuw koppelen","Hold KEY1: pair again","Przytrzymaj KEY1: sparuj"); }
 static void gtv(Cv& c,const Ui& u){ rail(c,u,I_GTV,th->m[2]);
   if(u.gtvState==0){ T(c,45,24,TR("Google TV koppelen","Pair Google TV","Sparuj Google TV"),F20,PNK); T(c,45,48,TR("Op je tv: Instellingen","On your TV: Settings","Na TV: Ustawienia,"),F18); T(c,45,67,TR("Afstandsbedieningen en","Remotes & accessories","Piloty i akcesoria,"),F18); T(c,45,86,TR("accessoires, Koppelen.","Pair accessory.","Sparuj akcesorium."),F18); T(c,45,109,TR("Kies daar:","Then pick:","Potem wybierz:"),F18,MUT); T(c,45,130,DESK_NAME,F18,YEL); return; }
-  if(u.gtvState==1){ T(c,45,48,TR("Verbinden…","Connecting…","Łączenie…"),F25); T(c,45,74,TR("met je Google TV","to your Google TV","z Twoim Google TV"),F18,MUT); if(!u.keys||u.gtvSlow){ T(c,45,107,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT); T(c,45,126,gtvAgain(),F16,YEL); } return; }
+  if(u.gtvState==1){ T(c,45,48,TR("Verbinden…","Connecting…","Łączenie…"),F25); T(c,45,74,TR("met je Google TV","to your Google TV","z Twoim Google TV"),F18,MUT); if(!u.keys||u.gtvSlow){ T(c,45,107,TR("Lukt het niet?","Not working?","Nie działa?"),F18,MUT); T(c,45,126,gtvAgain(u),F16,YEL); } return; }
   T(c,45,21,"Google TV",F18,MUT); T(c,232,22,GFN[u.gfn%12],F20,u.gtvFlash?OK:PNK,R_);
   for(int i=0;i<12;i++){ int x=44+i%4*48,y=30+i/4*35; bool s=i==u.gfn; c.fillSmoothRoundRect(x,y,45,32,5,K(c,s?PNK:BTN)); I(c,x+10,y+4,(Ico)GTV_ICO[i],IC25,s?on(PNK):FG); } }
 #endif
@@ -428,7 +434,7 @@ static void cast(Cv& c,const Ui& u){ rail(c,u,I_CAST,th->m[2]); char b[48];
   if(u.castMedia){ char p[12],d[12]; mmss(p,u.castPos); mmss(d,u.castDur); if(u.castDur) sprintf(b,"%s / %s",p,d); else strcpy(b,p); T(c,232,67,b,F18,MUT,R_); if(u.castTitle[0]) TF(c,45,67,app,F18,MUT,180-W(c,b,F18)); if(u.castDur) bar(c,45,74,187,3,(float)u.castPos/u.castDur,PNK); }
   for(int i=0;i<CAST_FN;i++) castBtn(c,u,i,44+i*38,86,36,42,5); }
 #endif
-static uint32_t learnText(const Ui& u,const char*& a,const char*& d){ a=TR("Druk op de knop","Press the button","Naciśnij przycisk"); d=TR("Vanaf 30 cm, kort drukken","From 30 cm, short press","Z 30 cm, krótko"); uint32_t col=FG; if(u.learnState==1){a=TR("Code ontvangen","Code received","Kod odebrany");d=TR("Druk nog 1 keer","Press once more","Naciśnij jeszcze raz");col=OK;} else if(u.learnState==2){a=TR("Opgeslagen","Saved","Zapisano");d=TR("KEY1: volgende knop","KEY1: next button","KEY1: następny przycisk");col=OK;} else if(u.learnState==3){a=TR("Klopt niet, opnieuw","No match, try again","Nie pasuje, jeszcze raz");d=TR("Druk op dezelfde knop","Press the same button","Naciśnij ten sam przycisk");col=CRED;} return col; }
+static uint32_t learnText(const Ui& u,const char*& a,const char*& d){ a=TR("Druk op de knop","Press the button","Naciśnij przycisk"); d=TR("Vanaf 30 cm, kort drukken","From 30 cm, short press","Z 30 cm, krótko"); uint32_t col=FG; if(u.learnState==1){a=TR("Code ontvangen","Code received","Kod odebrany");d=TR("Druk nog 1 keer","Press once more","Naciśnij jeszcze raz");col=OK;} else if(u.learnState==2){a=TR("Opgeslagen","Saved","Zapisano");d=u.keys==KEYS_GUIDE?TR("KEY2: volgende knop","KEY2: next button","KEY2: następny przycisk"):TR("KEY1: volgende knop","KEY1: next button","KEY1: następny przycisk");col=OK;} else if(u.learnState==3){a=TR("Klopt niet, opnieuw","No match, try again","Nie pasuje, jeszcze raz");d=TR("Druk op dezelfde knop","Press the same button","Naciśnij ten sam przycisk");col=CRED;} return col; }
 static void learn(Cv& c,const Ui& u){ rail(c,u,I_LEER,th->m[2]); char b[40]; sprintf(b,TR("Leren: %s","Learn: %s","Nauka: %s"),FN[u.learnFn%5]); T(c,45,24,b,F20,PNK);
   if(u.rawLen){ uint32_t tot=0; for(int i=0;i<u.rawLen;i++) tot+=u.raw[i]; float x=45; if(!tot)tot=1; for(int i=0;i<u.rawLen;i++){ float x2=x+187.f*u.raw[i]/tot; if(!(i&1)) R(c,(int)x,44,x2-x<1?1:(int)(x2-x),30,FG); x=x2; } R(c,45,74,187,1,DIM); } else R(c,45,60,187,1,DIM);
   const char *a,*d; const uint32_t col=learnText(u,a,d);
@@ -445,7 +451,7 @@ static void steps(Cv& c,const Ui& u){ rail(c,u,I_SHOE,th->m[3]); char b[16]; tho
   int last=u.now.tm_hour,first=last>10?last-10:0; uint16_t mx=200; for(int i=0;i<11;i++) if(u.hist[first+i>23?23:first+i]>mx) mx=u.hist[first+i]; for(int i=0;i<11;i++){ int v=u.hist[first+i],h=v*42/mx; if(h<2)h=2; R(c,45+(int)(i*17.2f),114-h,14,h,v>mx*2/3?YEL:mix(BG,YEL,50)); }
   sprintf(b,TR("%d uur","%d h","%d:00"),first); T(c,45,130,b,F16,MUT); sprintf(b,TR("%d uur","%d h","%d:00"),first+10); T(c,232,130,b,F16,MUT,R_); }
 static void lap(char* b,uint32_t ms){ sprintf(b,TR("%u:%02u,%u","%u:%02u.%u","%u:%02u,%u"),(unsigned)(ms/60000),(unsigned)(ms/1000%60),(unsigned)(ms/100%10)); }
-static const char* swHint(const Ui& u){ return u.keys?(u.swRun?TR("KEY2: ronde","KEY2: lap","KEY2: okrążenie"):TR("KEY2: wissen","KEY2: reset","KEY2: wyzeruj")):u.swRun?TR("Lang KEY1: ronde","Hold KEY1: lap","Przytrzymaj KEY1:\nokrążenie"):TR("Lang KEY1: wissen","Hold KEY1: reset","Przytrzymaj KEY1:\nwyzeruj"); }
+static const char* swHint(const Ui& u){ return u.keys==KEYS_GUIDE&&!u.swRun?u.swMs?TR("Lang KEY2: wissen","Hold KEY2: reset","Przytrzymaj KEY2:\nwyzeruj"):"":u.keys?(u.swRun?TR("KEY2: ronde","KEY2: lap","KEY2: okrążenie"):TR("KEY2: wissen","KEY2: reset","KEY2: wyzeruj")):u.swRun?TR("Lang KEY1: ronde","Hold KEY1: lap","Przytrzymaj KEY1:\nokrążenie"):TR("Lang KEY1: wissen","Hold KEY1: reset","Przytrzymaj KEY1:\nwyzeruj"); }
 static void stopw(Cv& c,const Ui& u){ rail(c,u,I_SW,th->m[3]); char b[16]; uint32_t m=u.swMs/60000; sprintf(b,"%02u:%02u",(unsigned)m,(unsigned)(u.swMs/1000%60)); T(c,44,58,b,D66); sprintf(b,TR(",%u",".%u",",%u"),(unsigned)(u.swMs/100%10)); T(c,232,58,b,M36,YEL,R_);
   for(int i=0;i<3&&i<u.lapCount;i++){ sprintf(b,TR("Ronde %u","Lap %u","Okr. %u"),u.lapCount-i); T(c,45,86+i*20,b,F18,MUT); lap(b,u.laps[i]); T(c,168,86+i*20,b,F20,FG,R_); } if(!u.lapCount){ const char* k=swHint(u); const char* n=strchr(k,'\n'); if(n){ char l[32]; snprintf(l,sizeof l,"%.*s",(int)(n-k),k); T(c,45,90,l,F18,MUT); T(c,45,110,n+1,F18,MUT); } else T(c,45,90,k,F18,MUT); }
   R(c,184,76,56,48,th->m[3]); T(c,212,107,u.swRun?"Stop":"Start",F20,on(th->m[3]),C_); }
@@ -458,16 +464,35 @@ static void timer_(Cv& c,const Ui& u){ rail(c,u,I_TIMER,th->m[3]); char b[24]; s
 static void pomoTime(char* b,uint32_t s){ sprintf(b,"%02u:%02u",(unsigned)(s/60),(unsigned)(s%60)); }
 static const char* pomoState(const Ui& u){ return u.pomoRun?(u.pomoBrk?TR("Pauze","Break","Przerwa"):TR("Werken","Focus","Praca")):u.pomoLeft<u.pomoTotal?TR("Gestopt","Stopped","Pauza"):TR("Klaar","Ready","Gotowe"); }
 static bool pomoTill(char* b,const Ui& u){ if(!u.pomoRun||!u.timeOk) return false; int e=(u.now.tm_hour*60+u.now.tm_min+(int)((u.pomoLeft+u.now.tm_sec)/60))%1440; sprintf(b,TR("tot %d:%02d","till %d:%02d","do %d:%02d"),H12(u,e/60),e%60); return true; }
-// De ring: een lijst met ronde hoeken van w x h, T dik, die bovenaan in het midden begint en met de klok meegaat. Eerst het werk, dan de pauze; gevuld is wat al voorbij is.
-static void pomoRing(Cv& c,const Ui& u,int x,int y,int w,int h){ static constexpr int RO=26,T_=11,GAP=3; const float q=(RO-T_/2.f)*(float)M_PI/2,sx=w-2*RO,sy=h-2*RO,len[9]={sx/2,q,sy,q,sx,q,sy,q,sx/2},P=2*(sx+sy)+4*q; const int X=x+w,Y=y+h;
-  auto part=[&](float a,float b,uint32_t col){ float o=0; for(int i=0;i<9;o+=len[i++]){ float f=fmaxf(a-o,0),t=fminf(b-o,len[i]); if(t<=f) continue;   // a tot b langs de lijst, stuk voor stuk: recht, hoek, recht...
-      if(i&1){ static const int8_t kx[4]={1,1,0,0},ky[4]={0,1,1,0}; int k=i/2; float d=-90+k*90; c.fillArc(kx[k]?X-1-RO:x+RO,ky[k]?Y-1-RO:y+RO,RO-T_+1,RO,d+90*f/q,d+90*t/q,K(c,col)); continue; }
-      int m=(int)(f+.5f),n=(int)(t+.5f)-m; if(n<1) n=1;
-      switch(i){ case 0: R(c,x+w/2+m,y,n,T_,col); break; case 2: R(c,X-T_,y+RO+m,T_,n,col); break; case 4: R(c,X-RO-m-n,Y-T_,n,T_,col); break; case 6: R(c,x,Y-RO-m-n,T_,n,col); break; default: R(c,x+RO+m,y,n,T_,col); } } };
+// De ring: een lijst met ronde hoeken van w x h, RING dik, die bovenaan in het midden begint en met de klok meegaat. ringPart() kleurt hem van a tot b, langs de lijst gemeten.
+enum { RING=11, RING_R=26 };
+static float ringLen(int w,int h){ return 2*(w+h-4*RING_R)+4*(RING_R-RING/2.f)*(float)M_PI/2; }
+static void ringPart(Cv& c,int x,int y,int w,int h,float a,float b,uint32_t col){ static constexpr int RO=RING_R,T_=RING; const float q=(RO-T_/2.f)*(float)M_PI/2,sx=w-2*RO,sy=h-2*RO,len[9]={sx/2,q,sy,q,sx,q,sy,q,sx/2}; const int X=x+w,Y=y+h;
+  float o=0; for(int i=0;i<9;o+=len[i++]){ float f=fmaxf(a-o,0),t=fminf(b-o,len[i]); if(t<=f) continue;   // stuk voor stuk: recht, hoek, recht...
+    if(i&1){ static const int8_t kx[4]={1,1,0,0},ky[4]={0,1,1,0}; int k=i/2; float d=-90+k*90; c.fillArc(kx[k]?X-1-RO:x+RO,ky[k]?Y-1-RO:y+RO,RO-T_+1,RO,d+90*f/q,d+90*t/q,K(c,col)); continue; }
+    int m=(int)(f+.5f),n=(int)(t+.5f)-m; if(n<1) n=1;
+    switch(i){ case 0: R(c,x+w/2+m,y,n,T_,col); break; case 2: R(c,X-T_,y+RO+m,T_,n,col); break; case 4: R(c,X-RO-m-n,Y-T_,n,T_,col); break; case 6: R(c,x,Y-RO-m-n,T_,n,col); break; default: R(c,x+RO+m,y,n,T_,col); } } }
+// Eerst het werk, dan de pauze; gevuld is wat al voorbij is.
+static void pomoRing(Cv& c,const Ui& u,int x,int y,int w,int h){ static constexpr int GAP=3; const float P=ringLen(w,h); auto part=[&](float a,float b,uint32_t col){ ringPart(c,x,y,w,h,a,b,col); };
   float p=u.pomoTotal?1-(float)u.pomoLeft/u.pomoTotal:0; if(p<0) p=0; const int wk=u.pomo.work[u.pomoSel],br=u.pomo.brk[u.pomoSel]; const float s=P*fmaxf(.12f,fminf(.88f,(float)wk/(wk+br))),a0=GAP/2.f,a1=s-a0,b0=s+a0,b1=P-a0;
   part(a0,a1,mix(th->bg,th->a1,28)); part(b0,b1,mix(th->bg,th->a2,28)); if(u.pomoBrk) part(b0,b0+(b1-b0)*p,th->a2); part(a0,u.pomoBrk?a1:a0+(a1-a0)*p,th->a1); }
-static void pomodoro(Cv& c,const Ui& u){ uint32_t col=u.pomoBrk?th->a2:th->a1; char b[24]; rail(c,u,I_POMO,col); pomoRing(c,u,44,3,190,88); T(c,66,31,pomoState(u),F18,col); if(pomoTill(b,u)) T(c,212,31,b,F18,th->mut,R_); pomoTime(b,u.pomoLeft); T(c,139,75,b,D56,th->fg,C_);
-  for(int i=0;i<POMO_SETS;i++){ int x=45+i*63; bool s=i==u.pomoSel; c.fillSmoothRoundRect(x,96,61,30,6,K(c,s?col:mix(th->bg,th->fg,14))); sprintf(b,"%u/%u",u.pomo.work[i],u.pomo.brk[i]); T(c,x+30,118,b,F20,s?th->bg:th->mut,C_); } }
+static void pomodoro(Cv& c,const Ui& u){ const uint32_t top=menuCol(MENU_POMO),col=u.pomoBrk?th->a2:th->a1; char b[24]; rail(c,u,I_POMO,top); pomoRing(c,u,44,3,190,88); T(c,66,31,pomoState(u),F18,col); if(pomoTill(b,u)) T(c,212,31,b,F18,th->mut,R_); pomoTime(b,u.pomoLeft); T(c,139,75,b,D56,th->fg,C_);
+  for(int i=0;i<POMO_SETS;i++){ int x=45+i*63; bool s=i==u.pomoSel; c.fillSmoothRoundRect(x,96,61,30,6,K(c,s?top:mix(th->bg,th->fg,14))); sprintf(b,"%u/%u",u.pomo.work[i],u.pomo.brk[i]); T(c,x+30,118,b,F20,s?on(top):th->mut,C_); } }
+// Teller: gewoon doortellen, of herhalingen in sets. Alles volgt uit het aantal klikken. De ring heeft een vak per set; gewoon tellen vult tien vakken, en elk volgend tiental gaat er in een andere tint overheen, zie cntTint().
+struct CntNow { bool plain, next, done; int n, set, rep; };   // next: de set is vol en er komt er nog een. set telt vanaf 0
+static CntNow cntNow(const Ui& u){ CntNow q={!u.cntSel,false,false,(int)u.cntN,0,0}; if(q.plain) return q; const int r=u.cntReps?u.cntReps:1; if(q.n){ q.set=(q.n-1)/r; q.rep=(q.n-1)%r+1; } if(q.rep==r) (q.set+1<u.cntSets?q.next:q.done)=true; return q; }
+static uint32_t cntTint(int i){ i%=3; if(th->one) return mix(BG,th->a1,i==0?48:i==1?72:100); return i==0?mix(BG,th->a1,58):i==1?th->a1:mix(th->a1,FG,60); }   // drie tinten van accent 1: gedempt, vol, en richting de tekstkleur. Bij een thema van een kleur is het accent de tekstkleur, dus daar alleen gedempt
+static void cntRing(Cv& c,const Ui& u,const CntNow& q,int x,int y,int w,int h){ const int n=q.plain?10:u.cntSets?u.cntSets:1,ten=q.plain&&q.n?(q.n-1)%10+1:0; const float L_=ringLen(w,h)/n,gap=n==1?0:n>8?4:6; const uint32_t k=q.done?OK:th->a1;
+  if(ten) for(int i=0;i<n;i++){ const int lap=(q.n-1)/10-(i>=ten); ringPart(c,x,y,w,h,i*L_+gap/2,(i+1)*L_-gap/2,lap<0?mix(BG,k,26):cntTint(lap)); }   // voorbij ten ligt nog de tint van het vorige tiental
+  else for(int i=0;i<n;i++){ const float a=i*L_+gap/2,b=(i+1)*L_-gap/2,p=q.plain?0:i<q.set?1:i==q.set?(float)q.rep/u.cntReps:0; const bool up=q.next&&i==q.set+1; ringPart(c,x,y,w,h,a,b,up?mix(BG,th->a2,60):mix(BG,k,26)); if(p>0) ringPart(c,x,y,w,h,a,a+(b-a)*p,k); } }
+static const char* cntOpt(char* b,const Ui& u,int i){ if(!i) strcpy(b,"+1"); else sprintf(b,"%u×%u",u.cnt.reps[i-1],u.cnt.sets[i-1]); return b; }
+static void cntPill(Cv& c,const Ui& u,int i,int x,int y,int w,int h,Fnt& f){ const bool s=i==u.cntSel; const uint32_t top=menuCol(MENU_COUNTER); char b[12]; cntOpt(b,u,i); Fnt& g=fit(c,b,w-4,{&f,&F20,&F18,&F16}); c.fillSmoothRoundRect(x,y,w,h,6,K(c,s?top:mix(BG,FG,14))); T(c,x+w/2,y+h/2+(&g==&F25?9:7),b,g,s?on(top):MUT,C_); }
+static void tick_(Cv& c,float x,float y,float s,float w,uint32_t col){ seg(c,x-s*.5f,y,x-s*.12f,y+s*.38f,w,col); seg(c,x-s*.12f,y+s*.38f,x+s*.55f,y-s*.42f,w,col); }   // vinkje
+static void counter(Cv& c,const Ui& u){ rail(c,u,I_COUNT,menuCol(MENU_COUNTER)); const CntNow q=cntNow(u); char b[32]; cntRing(c,u,q,44,3,190,88);
+  if(q.next){ T(c,139,34,TR("Nu","Next","Teraz"),F20,MUT,C_); sprintf(b,TR("Set %d van %d","Set %d of %d","Seria %d z %d"),q.set+2,u.cntSets); T(c,139,70,b,fit(c,b,160,{&M36,&F25}),th->a2,C_); }
+  else if(q.done){ const char* s=TR("Klaar!","Done!","Koniec!"); const int w=W(c,s,M36),x=139-(w+38)/2; tick_(c,x+13,48,26,3.6f,OK); T(c,x+38,58,s,M36,FG); sprintf(b,"%u×%u",u.cntReps,u.cntSets); T(c,x+38+w/2,76,b,F18,MUT,C_); }   // vinkje en tekst samen in het midden
+  else { if(q.plain) strcpy(b,menuName(MENU_COUNTER)); else sprintf(b,TR("Set %d/%d","Set %d/%d","Seria %d/%d"),q.set+1,u.cntSets); T(c,66,31,b,F18,th->a1); if(!q.plain){ sprintf(b,TR("van %d","of %d","z %d"),u.cntReps); T(c,212,31,b,F18,MUT,R_); } sprintf(b,"%d",q.plain?q.n:q.rep); T(c,139,75,b,D56,FG,C_); }
+  for(int i=0;i<=CNT_SETS;i++) cntPill(c,u,i,44+i*48,96,46,30,F20); }
 // Dobbelen: steen, twee stenen, munt of 1-100. Gedimd zolang hij rolt en tot de eerste worp.
 static void letter(Cv& c,float x,float y,char ch,float k,uint32_t col){   // letter op de munt, k = hoe breed je hem ziet; in lijnen, want lettertypes zijn niet in te drukken
   static const struct { char ch; int8_t n; int8_t p[8][4]; } LT[]={{'H',3,{{-12,-18,-12,18},{12,-18,12,18},{-12,0,12,0}}},{'T',2,{{-14,-18,14,-18},{0,-18,0,18}}},{'K',3,{{-11,-18,-11,18},{12,-18,-9,3},{-4,-1,13,18}}},{'O',8,{{-6,-18,6,-18},{6,-18,14,-9},{14,-9,14,9},{14,9,6,18},{6,18,-6,18},{-6,18,-14,9},{-14,9,-14,-9},{-14,-9,-6,-18}}},{'R',6,{{-11,18,-11,-18},{-11,-18,5,-18},{5,-18,12,-9},{12,-9,5,0},{5,0,-11,0},{0,0,13,18}}},{'M',4,{{-16,18,-16,-18},{16,18,16,-18},{-16,-18,0,8},{16,-18,0,8}}}};
@@ -484,7 +509,7 @@ static void batt(Cv& c,const Ui& u){ rail(c,u,I_BAT,th->m[4]); char b[24]; batTx
   float t=u.mAhScreen+u.mAhRadio+u.mAhSleep; if(t<=0) t=1; int w1=(int)(183*u.mAhScreen/t),w2=(int)(183*u.mAhRadio/t); R(c,45,62,w1,14,pal.d[0]); R(c,47+w1,62,w2,14,pal.d[1]); R(c,49+w1+w2,62,183-w1-w2,14,pal.d[2]);
   const char* n[3]={TR("Scherm","Screen","Ekran"),"Radio",TR("Slaap","Sleep","Uśpienie")}; float v[3]={u.mAhScreen,u.mAhRadio,u.mAhSleep}; uint32_t *cl=pal.d; for(int i=0;i<3;i++){ int x=45+i*68; T(c,x,94,n[i],F18,cl[i]); sprintf(b,TR("%d,%d","%d.%d","%d,%d"),(int)v[i],(int)(v[i]*10)%10); T(c,x,112,b,F20); } T(c,45,130,TR("mAh vandaag, geschat","mAh today, estimated","mAh dzisiaj, szacunkowo"),F16,MUT); }
 static void setTile(Cv& c,int x,int y,int w,int h,const char* n,const char* v,bool sel,bool off);
-static bool setOff(const Ui& u,int i){ return (i==SET_ROT&&u.autoRot)||(i==SET_HOLD&&u.keys==KEYS_LAUNCHER); }   // niet te kiezen: Autom. draaien regelt de stand, en bij launcher is er geen sneltoets
+static bool setOff(const Ui& u,int i){ return i==SET_ROT&&u.autoRot; }   // niet te kiezen: Autom. draaien regelt de stand
 static void settings(Cv& c,const Ui& u){ rail(c,u,I_SET,th->m[4]); const int a=u.setSel/SET_TILES*SET_TILES; for(int i=0;i<SET_TILES&&a+i<SET_COUNT;i++) setTile(c,41+i%2*99,4+i/2*65,96,62,SET_NAMES[a+i],u.setVal[a+i]?u.setVal[a+i]:"",a+i==u.setSel,setOff(u,a+i)); }
 // Verbonden: het netwerk, het adres en een QR-code die de instellingenpagina opent. Zelfde beeld tijdens het koppelen en erna.
 static void linkQr(Cv& c,const Ui& u,int x,int y){ R(c,x,y,99,99,0xFFFFFF); c.qrcode(u.linkUrl,x+6,y+6,87,3); }
@@ -499,11 +524,11 @@ static void pair(Cv& c,const Ui& u){ if(u.pairState==PS_OK){ link(c,u); return; 
   else if(u.pairState==PS_TEST) wait(c,TR("Verbinden…","Connecting…","Łączenie…"),u.pairNet);
   else { T(c,45,34,TR("Niet gelukt","Didn't work","Nie udało się"),F25,CRED); TF(c,45,60,u.pairNet,F20,FG,187); T(c,45,84,pairWhy(u),F18); wrap(c,45,106,pairFix(u),F18,MUT,187,18); } }
 static const char* netKind(const Ui& u,int i){ return u.savedHot>>i&1?TR("hotspot, als laatste","hotspot, used last","hotspot, na końcu"):savedTxt(); }
-static const char* forgetHint(){ return TR("houd KEY1: vergeten","hold KEY1: forget","KEY1 dłużej: usuń"); }
+static const char* forgetHint(const Ui& u){ return u.keys==KEYS_GUIDE?TR("KEY1: vergeten","KEY1: forget","KEY1: usuń"):TR("houd KEY1: vergeten","hold KEY1: forget","KEY1 dłużej: usuń"); }
 static void nets(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[4]); if(!u.savedCount){ wait(c,TR("Geen netwerken","No networks","Brak sieci"),TR("kies Wifi koppelen","choose Pair Wi-Fi","wybierz Połącz z Wi-Fi")); return; }
-  rows(c,u.savedCount,u.savedSel,mix(BG,CBLU,22),[&](int i,int y){ TF(c,45,y+20,u.saved[i],F20,FG,187); T(c,45,y+38,i==u.savedSel?forgetHint():netKind(u,i),F18,MUT); }); }
+  rows(c,u.savedCount,u.savedSel,mix(BG,CBLU,22),[&](int i,int y){ TF(c,45,y+20,u.saved[i],F20,FG,187); T(c,45,y+38,i==u.savedSel?forgetHint(u):netKind(u,i),F18,MUT); }); }
 static void forget(Cv& c,const Ui& u){ rail(c,u,I_WIFI,CRED); T(c,45,28,TR("Netwerk vergeten?","Forget network?","Zapomnieć sieć?"),F20,CRED); TF(c,45,56,u.saved[u.savedSel%SAVED_MAX],F25,FG,187); T(c,45,98,"KEY1",F20,YEL); T(c,100,98,TR("vergeten","forget","zapomnij"),F20); T(c,45,123,"KEY2",F20,YEL); T(c,100,123,TR("bewaren","keep","zostaw"),F20); }
-static void alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; const uint32_t bg=th->m[3],ink=on(bg); c.fillScreen(K(c,bg)); hhmm(h,m,u); I(c,9,32,I_TIMER,IC70,ink); T(c,92,38,u.alarmText?u.alarmText:"",F25,ink); sprintf(b,"%s:%s",h,m); T(c,90,92,b,D66,ink); T(c,92,121,TR("Druk op een knop","Press any button","Naciśnij przycisk"),F20,ink); }
+static void alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; const uint32_t bg=menuCol(u.alarmApp),ink=on(bg); c.fillScreen(K(c,bg)); hhmm(h,m,u); I(c,9,32,(Ico)MENU_ICO[u.alarmApp],IC70,ink); T(c,92,38,u.alarmText?u.alarmText:"",F25,ink); sprintf(b,"%s:%s",h,m); T(c,90,92,b,D66,ink); T(c,92,121,TR("Druk op een knop","Press any button","Naciśnij przycisk"),F20,ink); }
 
 static void msg(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); }
 static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickDesk",M36,FG,C_); T(c,120,74,"M5Stack StickS3",F18,th->a1,C_); bar(c,30,91,180,5,u.boot,th->a1); T(c,120,120,u.msg2,F18,MUT,C_); }
@@ -517,7 +542,7 @@ static void boot(Cv& c,const Ui& u){ c.fillScreen(K(c,BG)); T(c,120,52,"StickDes
 int uiDots(Screen s,const Ui& u,int& at){ at=0; auto list=[&](int n,int sel){ at=sel; return n; };
   switch(s){ case S_MENU: { int n=0; for(int i=0;i<MENU_COUNT;i++) if(i==MENU_COUNT-1||!(u.hide>>i&1)){ if(i==u.menu) at=n; n++; } return n; }
     case S_SETTINGS: return list(SET_COUNT,u.setSel); case S_WIFI: return u.busy?0:list(u.netCount,u.sel); case S_BLE: return u.busy?0:list(u.devCount,u.sel); case S_NETS: return list(u.savedCount,u.savedSel);
-    case S_WDETAIL: return u.keys==KEYS_LAUNCHER?list(u.netCount,u.sel):0;   // alleen daar kun je hier door naar het volgende netwerk
+    case S_WDETAIL: return u.keys!=KEYS_CLASSIC?list(u.netCount,u.sel):0;   // bij classic kun je hier niet door naar het volgende netwerk
     case S_LEARN: return list(5,u.learnFn%5); case S_CAST: return u.castState==CS_LIST?list(u.castCount,u.castSel):0;
     case S_WEATHER: { const char *a,*b; if(wxNone(u,a,b)) return 0; int n=0; for(int i=0;i<WXP_COUNT;i++) if(u.wx.has>>i&1){ if(i==u.wxPage) at=n; n++; } return n; }
     default: return 0; } }
@@ -545,7 +570,7 @@ static void plain(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.widt
 #if DESK_CAST
     case S_CAST: DRAW(cast); break;
 #endif
-    case S_POMO: DRAW(pomodoro); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;
+    case S_POMO: DRAW(pomodoro); break; case S_COUNT: DRAW(counter); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;
   } }
 void uiDraw(Cv& c,Screen s,const Ui& u){ plain(c,s,u); int at; const int n=uiDots(s,u,at); dots(c,u,n,at); }
 // Een bmp met 16 bits per punt, rij 0 bovenaan. De kop zegt welke bits rood, groen en blauw zijn; rijen zijn een veelvoud van 4 bytes. Een Cv bewaart de hoge byte eerst, een bmp de lage.
@@ -556,3 +581,4 @@ void bmpWrite(uint8_t* o,const uint8_t* px,int w,int h){ memset(o,0,bmpSize(w,h)
   o[0]='B'; o[1]='M'; p32(2,bmpSize(w,h)); p32(10,BMP_HEAD); p32(14,40); p32(18,w); p32(22,(uint32_t)-h); o[26]=1; o[28]=16; o[30]=3; p32(34,bmpRow(w)*h); p32(54,0xF800); p32(58,0x07E0); p32(62,0x001F);
   for(int y=0;y<h;y++){ uint8_t* r=o+BMP_HEAD+bmpRow(w)*y; for(int x=0;x<w;x++,px+=2){ *r++=px[1]; *r++=px[0]; } } }
 #include "motion.h"
+#include "guide.h"

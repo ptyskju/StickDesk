@@ -2,6 +2,30 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
+## 1.5.4 (31 December 2026)
+Buttons that explain themselves.
+- **New button set: `default`.** A new StickDesk starts with it; after updating you keep the set you have. KEY1 goes in, KEY2 goes to the next one, on every screen. Hold KEY1 to go back, hold KEY2 to reset. The power button turns the screen off and on, or StickDesk itself if you hold it for 3 seconds.
+- **Labels, in every button set.** They sit next to the buttons, in the colours of your theme, and show what each one does. They stay for 12 seconds and come back once when you pause, until you know them. Each button set remembers that, also after an update; the menu repeats them until you have gone back twice. Holding has its own sign: a dot in a ring that closes while you hold. What isn't possible is grey and says why.
+- **Press KEY1 and KEY2 together** for a picture of StickDesk with everything the buttons do right there, each next to its button. It turns the way you hold it. You can try them without changing anything.
+- **Key sounds:** a short tick for a press. Turn it off with **Key sounds**. **Button tips** turns the labels off; turn it on again to see each one from the start. Both are in Settings and on the settings page.
+- **The shortcut is now on the clock, in every button set:** hold KEY2 there to open your app. In `classic`, hold KEY2 on any other screen always goes to the clock again, as in StickWatch, so the menu has its way out back. The choice **Clock** is gone, because it is no longer needed.
+- **Otherwise `classic` and `launcher` keep their buttons.** New there: the labels, the picture and the key sounds. The ring replaces the thin line at the bottom.
+- In `default`, a press of the power button wakes StickDesk from sleep instead of restarting it.
+- Fixed in `default`: one press could count as two when the button bounced, for example after holding it.
+- Fixed: the buttons could stop working for up to ten seconds when leaving or opening Chromecast while it was still connecting, or while the weather was being fetched. Chromecast now goes on connecting in the background for up to a minute, so it is ready when you come back.
+- Fixed in `default`: a press soon after holding a button could be lost, and the ones after it too.
+- Fixed: the settings page showed the hint for Counter when the connection had closed, instead of how to turn the page on again.
+
+## 1.5.3 (released as part of 1.5.4)
+Something to count on.
+- **New app: Counter**, after Pomodoro in the menu. KEY1 adds one. Or count reps in sets, such as 10 reps in 3 sets: StickDesk beeps once when a set is full and shows which set is next, and beeps three times at the end. The ring has a part for every set. The plain counter fills ten parts, and every next ten goes over them in another of three shades.
+- **Hold KEY1** for a second to go back to zero. At zero, hold KEY1 to choose the plain counter or one of three presets. In `launcher`, **KEY2** takes back a press, also after going back to zero.
+- Change the presets on the settings page, under **Apps**, Counter: 1 to 99 reps and 1 to 10 sets.
+- Counter stays on the screen for 2 minutes after a press. When StickDesk wakes up it shows Counter again with the same count, also after an alarm or a restart with the power button. Only a button takes you out of it. The press of KEY1 that wakes StickDesk counts too.
+- **Colours:** an app now always has the colour of its tile in the menu, and that colour comes from the theme. Pomodoro was the exception: its tile had a different colour, and its bar changed colour in the break. It now has the first accent colour of the theme everywhere, and so does Counter. The break keeps its own colour in the ring and the text.
+- Fixed: a short beep was lost if the speaker had just been switched on.
+- The alarm screen of Pomodoro now has the tomato and the colour of Pomodoro, instead of those of Timer.
+
 ## 1.5.2 (29 December 2026)
 Wi-Fi you can follow: what is saved, what is happening and where to go next.
 - **Saved networks** are visible: on StickDesk in Settings, Saved Wi-Fi, on the Wi-Fi tab in your browser, and marked in Wi-Fi scan. You can forget a network on StickDesk and in your browser.

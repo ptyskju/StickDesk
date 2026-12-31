@@ -37,7 +37,7 @@ void pm1BeforeSleep(){
 // Bij launcher staat de downloadstand via de knop altijd op slot (0x49 bit 7), ook slapend en uit. Volgens M5Stack gaat dat slot pas open als de chip helemaal zonder stroom zit.
 // Register 0x48 (knopstand) bestaat pas vanaf chipfirmware 6. Oudere chips melden alleen een klik, via 0x42, en alleen als G1 een onderbreking is.
 // Vasthouden is daar niet te zien, dus daar blijft dubbelklikken = uit.
-static bool pwrOwn, pwrDown, pwrLong, pwrSkip, pwrOld, pwrFlag; static uint32_t pwrT0; static uint8_t pwrHw, pwrSw, pwrLast; static uint16_t pwrN;
+static bool pwrOwn, pwrDown, pwrLong, pwrSkip, pwrOld, pwrFlag; static uint32_t pwrT0,pwrT1; static uint8_t pwrHw, pwrSw, pwrLast; static uint16_t pwrN;
 static bool pwrRead(uint8_t& v){ return bus.readRegister(PM1,0x48,&v,1,F1); }   // bit 0: nu ingedrukt, bit 7: ingedrukt geweest (wist zichzelf)
 bool pwrHolds(){ return !pwrOld; }
 bool pwrHeld(){ return pwrOwn&&pwrDown&&!pwrLong; }
@@ -47,14 +47,16 @@ void pwrAwake(bool own){ uint8_t v; pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); 
   wr(0x49,0xBB); wr(0x4A,pwrOld?0x00:0x01); if(pwrOld) wr(0x42,0); else pwrRead(v); pwrDown=pwrLong=pwrFlag=false; pwrSkip=!pwrOld; pwrT0=millis(); }   // de druk die StickDesk aanzette telt niet mee
 const char* pwrInfo(){ static char b[64]; snprintf(b,sizeof b,"PM1 %u.%u %s cfg %02X btn %02X n %u",pwrHw,pwrSw,pwrOld?"irq":pwrFlag?"flag":"reg",rd(0x49),pwrLast,pwrN); return b; }   // voor de voettekst van de instellingenpagina
 void pwrAsleep(bool own){ wr(0x49,own?0xAA:0x2A); wr(0x4A,0x00); }
+void pwrWakes(bool wrist){ while(pwrOwn&&pwrN&&millis()-pwrT1<450) delay(5);   // de chip meldt een klik pas 250 ms na het loslaten; die van het uitzetten mag hem niet meteen weer wekken
+  wr(0x49,0xAB); wr(0x4A,0x01); wr(0x43,wrist?0x0F:0x1F); wr(0x45,0x06); }   // geen herstart en geen dubbelklik = uit; G1 trekt PIN_IRQ laag bij een klik (0x45 bit 0) en bij de bewegingssensor (0x43 bit 4)
 int pwrPoll(){
   if(!pwrOwn) return PWR_NONE;
   static uint32_t last=0; uint32_t t=millis(); if(t-last<20) return PWR_NONE; last=t; uint8_t v;
-  if(pwrOld){ if(!bus.readRegister(PM1,0x42,&v,1,F1)||!(v&1)) return PWR_NONE; wr(0x42,0); pwrLast=v; pwrN++; return PWR_CLICK; }
+  if(pwrOld){ if(!bus.readRegister(PM1,0x42,&v,1,F1)||!(v&1)) return PWR_NONE; wr(0x42,0); pwrLast=v; pwrN++; pwrT1=t; return PWR_CLICK; }
   if(!pwrRead(v)) return PWR_NONE; if(v) pwrLast=v; bool p=(v&1)&&!pwrFlag;
   if(pwrSkip){ if(!p) pwrSkip=false; else if(t-pwrT0>10000){ pwrSkip=false; pwrFlag=true; } return PWR_NONE; }   // 10 s onafgebroken "ingedrukt" kan niet kloppen: dan alleen bit 7 gebruiken
   if(p){ if(!pwrDown){ pwrDown=true; pwrLong=false; pwrT0=t; } else if(!pwrLong&&t-pwrT0>=PWR_HOLD_MS){ pwrLong=true; return PWR_HOLD; } return PWR_NONE; }
-  bool click=pwrDown?!pwrLong:(v&0x80)!=0; pwrDown=false; pwrN+=click; return click?PWR_CLICK:PWR_NONE; }   // bit 7 vangt een korte druk tussen twee keer lezen
+  bool click=pwrDown?!pwrLong:(v&0x80)!=0; pwrDown=false; pwrN+=click; if(click) pwrT1=t; return click?PWR_CLICK:PWR_NONE; }   // bit 7 vangt een korte druk tussen twee keer lezen
 void pwrOff(){
   uint8_t v=1; for(int i=0;i<1500&&!pwrOld&&!pwrFlag;i++){ if(pwrRead(v)&&!(v&1)) break; delay(20); }   // pas uit na loslaten, anders zet dezelfde druk hem weer aan
   delay(300); pwrAsleep(true); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }

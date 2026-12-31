@@ -43,7 +43,7 @@ static void stampIco(Cv& c,const Mask* m,float x,float y,float z,uint32_t k,floa
 static int menuDot(const Ui& u,int item){ int n=0; for(int i=0;i<item;i++) if(!(u.hide>>i&1)) n++; return n; }
 static bool menuRoll(Cv& c,Ui& u,float r){               // r items voor u.menu: -1 is het vorige, 0 is er
   const bool tall=c.height()>c.width(); const int a=(int)floorf(r); const float f=r-a; auto it=[&](int j){ int i=u.menu; for(;j<0;j++) i=menuStep(u.hide,i,-1); for(;j>0;j--) i=menuStep(u.hide,i,1); return i; };
-  const int i0=it(a),i1=it(a+1); const uint32_t bg=mix(th->m[MENU_COL[i0]],th->m[MENU_COL[i1]],(int)(f*100)),k=on(bg); c.fillScreen(K(c,bg));
+  const int i0=it(a),i1=it(a+1); const uint32_t bg=mix(menuCol(i0),menuCol(i1),(int)(f*100)),k=on(bg); c.fillScreen(K(c,bg));
   for(int j=a-1;j<=a+2;j++){ Mask* m=mask(c,it(j)); if(!m) return false; const float s=j-r,e=std::min(fabsf(s),1.f),z=lerp_(1,m->small,e); const uint32_t col=mix(bg,k,(int)(100-32*e)); 
     if(!tall){ const float mid=m->mid,y=s<0?mid+(mid-30)*s:mid+(121-mid)*s; stamp(c,m->p(),MW,MW,MN,118-2*z,y-MB*z,z,col); if(fabsf(s)<1.2f) stampIco(c,m,42,32+s*112,1,k); continue; }
     auto name=[&](float y,float z,float al){ stamp(c,m->p(),MW,MW,MN,PC-(m->w/2.f+2)*z,y-MB*z,z,col,al); };   // staand zit het icoon tussen de namen in: de oude naam vervaagt en komt erboven terug
@@ -57,7 +57,7 @@ struct Seen { Screen s; int cur; uint8_t face,theme,font,lang,mode,rot; int w; c
 static Seen seenNow(Cv& c,Screen s,const Ui& u){ Seen n={s,0,u.face,u.theme,u.font,gLang,0,u.rot,(int)c.width(),""};
   switch(s){ case S_MENU: n.cur=u.menu; break; case S_SETTINGS: n.cur=u.setSel; snprintf(n.val,sizeof n.val,"%s",u.setVal[u.setSel]?u.setVal[u.setSel]:""); break; case S_WIFI: case S_BLE: case S_WDETAIL: n.cur=u.sel; n.mode=u.busy; break; case S_CHAN: n.mode=u.busy; break; case S_TRACK: n.mode=u.busy|u.trackFound<<1; break;
     case S_GUARD: n.mode=u.guardAlert; break; case S_REMOTE: n.cur=u.fn; break; case S_LEARN: n.cur=u.learnFn; break; case S_GTV: n.cur=u.gfn; n.mode=u.gtvState; break; case S_CAST: n.cur=u.castState==CS_LIST?u.castSel:u.castFn; n.mode=u.castState; break;
-    case S_POMO: n.cur=u.pomoSel; break; case S_DICE: n.cur=u.dice; break; case S_WEATHER: n.cur=u.wxPage; n.mode=u.wxState; break; case S_PAIR: n.mode=u.pairState; break; case S_NETS: n.cur=u.savedSel; n.mode=u.savedCount; break; case S_MEMO: n.mode=u.memoHas; break; default: break; } return n; }
+    case S_POMO: n.cur=u.pomoSel; break; case S_COUNT: n.cur=u.cntSel; break; case S_DICE: n.cur=u.dice; break; case S_WEATHER: n.cur=u.wxPage; n.mode=u.wxState; break; case S_PAIR: n.mode=u.pairState; break; case S_NETS: n.cur=u.savedSel; n.mode=u.savedCount; break; case S_MEMO: n.mode=u.memoHas; break; default: break; } return n; }
 static bool railed(Screen s,const Ui& u){ return s!=S_FACE&&s!=S_MENU&&s!=S_MSG&&s!=S_ALARM&&s!=S_BOOT&&!(s==S_TRACK&&u.trackFound); }   // heeft het scherm de balk met icoon en tijd?
 static int level(Screen s){ return s==S_FACE?0:s==S_MENU?1:s==S_MSG?3:s==S_ALARM?4:2; }   // de klok ligt onderop
 static bool under(Screen a,Screen b){ return (a==S_WIFI&&b==S_WDETAIL)||(a==S_REMOTE&&b==S_LEARN)||(a==S_SETTINGS&&(b==S_PAIR||b==S_MSG||b==S_NETS))||(a==S_NETS&&b==S_FORGET); }   // b hoort bij a
@@ -67,7 +67,7 @@ static bool choice(Screen s,const Ui& u,bool tall,int i,Spot& b,int& page){ page
   switch(s){ case S_SETTINGS: return tall?grid(4,1,{4,35,127,47,6},0,51):grid(4,2,{41,4,96,62,6},99,65); case S_WIFI: case S_BLE: case S_NETS: return tall?grid(5,1,{0,HD,PW,42,0},0,42):grid(3,1,{36,0,204,45,0},0,45);
     case S_REMOTE: return tall?grid(6,2,{PX,61,58,57,7},61,60):grid(6,3,{44,31,61,48,6},64,51); case S_GTV: return u.gtvState==2&&(tall?grid(12,3,{PX,61,37,42,6},41,45):grid(12,4,{44,30,45,32,5},48,35));
     case S_CAST: if(u.castState==CS_LIST) return tall?grid(5,1,{PX,62,PT,32,6},0,35):grid(3,1,{44,32,188,31,5},0,34); return u.castState==CS_ON&&castSpot(tall,i%CAST_FN,b);
-    case S_POMO: return tall?grid(3,1,{PX,147,PT,28,6},0,31):grid(3,3,{45,96,61,30,6},63,0); case S_DICE: return tall?grid(4,2,{PX,190,58,22,5},61,25):grid(4,4,{43,106,46,24,5},49,0); default: return false; } }
+    case S_POMO: return tall?grid(3,1,{PX,147,PT,28,6},0,31):grid(3,3,{45,96,61,30,6},63,0); case S_COUNT: return tall?grid(4,2,{PX,150,58,40,6},61,45):grid(4,4,{44,96,46,30,6},48,0); case S_DICE: return tall?grid(4,2,{PX,190,58,22,5},61,25):grid(4,4,{43,106,46,24,5},49,0); default: return false; } }
 
 // ---- De bewegingen zelf --------------------------------------------------------
 static Cv mvBuf[2]; static Cv *mvA=&mvBuf[0],*mvB=&mvBuf[1];   // het oude en het nieuwe beeld, in PSRAM
@@ -84,8 +84,9 @@ static void fold(Cv& c,const Ui& u,Cv& menu,Cv& app,Screen s,float p){ const boo
   if(f<1){ auto names=[&](int from,int to){ const int a=std::max(from-slide,tall?HD:36),b=std::min(to-slide,edge); if(b>a) veil(c,menu,tall?Spot{0,a,W_,b-a}:Spot{a,0,b-a,H_},tall?0:slide,tall?slide:0,back,now,f); }; if(tall){ names(HD,78); names(150,H_); } else names(114,W_); }
   const Spot ico=tall?Spot{0,0,88,std::min((int)HD,edge)}:Spot{0,0,std::min(36,edge),90},clock=tall?Spot{88,0,W_-88,std::min((int)HD,edge)}:Spot{0,90,std::min(36,edge),H_-90}; veil(c,menu,ico,0,0,edgy,tint,f); if(rail) blend(c,menu,app,clock,p); else veil(c,menu,clock,0,0,edgy,edgy,0);
   if(Mask* m=mask(c,u.menu)){ const float z=rail?lerp_(1,.4f,p):1; if(rail) stampIco(c,m,tall?lerp_(32,5,p):lerp_(42,4,p),tall?lerp_(79,1,p):lerp_(32,7,p),z,k); else stampIco(c,m,tall?32:42-slide,tall?79-slide:32,1,k,1-f); }
-  if(rail&&p>.92f) blend(c,c,app,ico,ramp(.92f,1,p)); }
-static void cover(Cv& c,Cv& low,Cv& top,float p){ const int w=c.width(),h=c.height(),y=(int)lroundf(h*(1-p)); clip_={0,0,w,y}; put(c,low,0,-(int)(p*h/4),(int)(p*19)); clip_={0,0,w,h}; put(c,top,0,y); }   // top schuift van onderen over low, dat wijkt en donker wordt
+  if(rail&&p>.985f) blend(c,c,app,ico,ramp(.985f,1,p)); }   // pas als beide iconen op elkaar liggen, anders zie je er even twee
+static void cover(Cv& c,Cv& low,Cv& top,float p,bool still){ const int w=c.width(),h=c.height(),y=(int)lroundf(h*(1-p)); if(still){ keep(c,low); clip_={0,y,w,h-y}; put(c,top,0,0); return; } clip_={0,0,w,y}; put(c,low,0,-(int)(p*h/4),(int)(p*19)); clip_={0,0,w,h}; put(c,top,0,y); }   // top schuift van onderen over low, dat wijkt en donker wordt. still: beide staan stil, alleen de rand ertussen beweegt
+static void unveil(Cv& c,Cv& a,Cv& b,float p){ const int w=c.width(),h=c.height(); keep(c,a); if(h>w){ const int x=(int)lroundf(w*(1-p)); clip_={x,0,w-x,h}; } else clip_={0,0,w,(int)lroundf(h*p)}; put(c,b,0,0); }   // de volgende wijzerplaat komt vrij vanaf de kant van KEY2; ook hier staan beide stil
 static void side(Cv& c,Cv& a,Cv& b,Spot q,int gap,bool fwd,float p){ const int n=q.w+gap,d=(int)lroundf(n*p); keep(c,b); if(gap) R(c,q.x,q.y,q.w,q.h,0); slip(c,a,q,fwd?-d:d,0); slip(c,b,q,fwd?n-d:d-n,0); }
 static void pages(Cv& c,Cv& a,Cv& b,Spot q,bool fwd,float p){ const int d=(int)lroundf(q.h*p); keep(c,b); slip(c,a,q,0,fwd?-d:d); slip(c,b,q,0,fwd?q.h-d:d-q.h); }
 // De markering glijdt van vak a naar vak b. In het oude beeld is b nog gewoon en a gekozen, in het nieuwe andersom: samen is daar alles uit te halen. Ertussen is hij effen.
@@ -130,20 +131,14 @@ static void begin(Cv& c,Ui& u,uint8_t kind,bool fwd,const Seen& n,uint32_t t){ s
   mv.x0=mv.x; mv.y0=mv.y; mv.kind=kind; mv.ms=ms; mv.from=seen_.s; mv.to=n.s; roll=0; }
 static Spot valueBox(Cv& c,const Ui& u){ const bool tall=c.height()>c.width(); Spot b; int p; choice(S_SETTINGS,u,tall,u.setSel,b,p); const int top=tall?23:W(c,SET_NAMES[u.setSel],F16)>b.w-14?33:27; return {b.x+6,b.y+top,b.w-12,b.h-top-3}; }
 
-// Lang drukken telt pas na een halve seconde. Een lijn onderaan loopt intussen vol, zodat je ziet dat vasthouden iets doet. Wat eronder zat wordt bewaard en gaat terug zodra het scherm opnieuw getekend wordt.
-static struct { uint16_t px[3*240]; uint32_t ink; int w; bool on; } line_;
-static void lineOff(Cv& c){ if(line_.on&&line_.w==c.width()) memcpy(pix(c)+(c.height()-3)*line_.w,line_.px,line_.w*6); line_.on=false; }
-int uiHold(Cv& c,Screen s,const Ui& u,float p){ const int w=c.width(),y=c.height()-3,x=c.height()>w||!(s==S_MENU||railed(s,u))?0:36;
-  if(!line_.on){ line_.on=true; line_.w=w; memcpy(line_.px,pix(c)+y*w,w*6); int q[3]={}; for(int i=x;i<w;i++){ const uint16_t v=__builtin_bswap16(line_.px[i]); q[0]+=v>>11<<3; q[1]+=(v>>5&63)<<2; q[2]+=(v&31)<<3; } for(int& i:q) i/=w-x; line_.ink=on(q[0]<<16|q[1]<<8|q[2]); }   // kleur naar het gemiddelde eronder: die springt niet als daar tekst staat
-  R(c,x,y,(int)((w-x)*p+.5f),3,line_.ink); return y; }
 // Tekent scherm s. true: er beweegt nog iets, dus meteen weer aanroepen. on=false: niets beweegt.
-bool uiShow(Cv& c,Screen s,Ui& u,uint32_t t,bool on){ enum { GLIDE=280 }; static uint32_t dotT,last; static int dotAt; lineOff(c); const Seen n=seenNow(c,s,u); on=on&&mvReady(c); u.glide=0;
+bool uiShow(Cv& c,Screen s,Ui& u,uint32_t t,bool on){ enum { GLIDE=280 }; static uint32_t dotT,last; static int dotAt; const Seen n=seenNow(c,s,u); on=on&&mvReady(c); u.glide=0;
   int at; const int nd=uiDots(s,u,at); if(on&&s==seen_.s&&s!=S_MENU&&at!=dotAt&&nd>1){ dotT=t; u.dotFrom=dotAt; } if(nd<2||s!=seen_.s||t-dotT>=GLIDE) dotT=0; dotAt=at;   // de actieve stip is onderweg, zie dots()
   if(on&&seen_.w&&seen_.rot!=n.rot){ memcpy(pix(*mvA),pix(c),c.width()*c.height()*2); uiDraw(c,s,u); keep(*mvB,c); const int d=(n.rot-seen_.rot)&3; mv.kind=MV_TURN; mv.fwd=true; mv.t0=t-30; mv.ms=d==2?320:240; mv.from=mv.to=s; turn_=d==3?-1:d; turnW=seen_.w; roll=0; dotT=0; }   // op het doek staat nog het oude beeld, in de oude maten
   else if(!on||seen_.w!=n.w){ mv.kind=MV_NONE; roll=0; dotT=0; } else { const float was=roll; bool fwd; const uint8_t kind=change(c,seen_,n,u,fwd); if(kind) begin(c,u,kind,fwd,n,t); else if(s!=mv.to||(roll!=was&&mv.kind!=MV_FOLD)) mv.kind=MV_NONE; if(roll!=was) last=t-16; }
   seen_=n; u.glide=dotT?1+(t-dotT)*99/GLIDE:0;
   if(mv.kind){ const float x=(t-mv.t0)/(float)mv.ms; if(x>=1) mv.kind=MV_NONE; else { last=t; const float p=ease(x); Cv &a=*mvA,&b=*mvB; const bool rail=railed(mv.from,u)&&railed(mv.to,u);
-    switch(mv.kind){ case MV_FOLD: fold(c,u,mv.fwd?a:b,mv.fwd?b:a,mv.fwd?mv.to:mv.from,mv.fwd?p:1-p); break; case MV_COVER: cover(c,mv.fwd?a:b,mv.fwd?b:a,mv.fwd?p:1-p); break; case MV_SIDE: side(c,a,b,rest(c,rail),s==S_FACE?8:0,mv.fwd,p); break;
+    switch(mv.kind){ case MV_FOLD: fold(c,u,mv.fwd?a:b,mv.fwd?b:a,mv.fwd?mv.to:mv.from,mv.fwd?p:1-p); break; case MV_COVER: cover(c,mv.fwd?a:b,mv.fwd?b:a,mv.fwd?p:1-p,u.keys==KEYS_GUIDE); break; case MV_SIDE: if(s==S_FACE&&u.keys==KEYS_GUIDE) unveil(c,a,b,p); else side(c,a,b,rest(c,rail),s==S_FACE?8:0,mv.fwd,p); break;
       case MV_PAGE: pages(c,a,b,rest(c,true),mv.fwd,p); break; case MV_PILL: pill(c,a,b,p); break; case MV_TURN: spin(c,a,turnW,b,turn_,p); break; case MV_ROLL: value(c,a,b,valueBox(c,u),p); break; default: blend(c,a,b,rest(c,false),p); }
     if(mv.kind==MV_PAGE||mv.kind==MV_PILL) dots(c,u,nd,at); return true; } }
   if(roll){ roll*=expf(-(float)(t-last)/62); last=t; if(fabsf(roll)<.012f) roll=0; else if(menuRoll(c,u,roll)) return true; roll=0; }

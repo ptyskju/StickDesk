@@ -12,7 +12,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 ![The eleven clock faces, upright](docs/img/faces-upright.png)
 
 - **Eleven clock faces** in nine colour themes. [You choose what each one shows](#settings-in-your-browser).
-- **Seventeen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
+- **Eighteen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
 - **Three TV remotes:** Google TV over Bluetooth, Chromecast over Wi-Fi, and infrared.
 - **Defensive Wi-Fi and Bluetooth tools:** they warn about deauth floods and about trackers that travel with you. They only listen and scan.
 - **Settings in your browser,** with previews. No account and no phone app needed.
@@ -39,13 +39,14 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
 | **Weather** | The weather now and in the next hours, plus high and low, feels-like, wind and rain, over Wi-Fi. See [Weather](#weather) |
 | **Pomodoro** | Work and break timer with three presets of your own |
+| **Counter** | Counts every press, or reps in sets with three presets of your own. See [Counter](#counter) |
 | **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
 | **Steps** | Step counter with a daily goal, also while StickDesk sleeps |
 | **Stopwatch, Timer, Alarm** | Laps, timers from 1 to 90 minutes, and an alarm for the days you choose |
 | **Battery** | The charge, and an estimate of what the screen, radio and sleep use |
 | **Upright or sideways** | Every face and app has its own layout for both. See [Upright on your desk](#upright-on-your-desk) |
 | **Raise to wake** | Three levels, and off at night if you like |
-| **Shortcut** | Hold KEY2 to open an app of your choice from any screen (button set `classic`) |
+| **Shortcut** | Hold KEY2 on the clock to open an app of your choice |
 
 ![Moving backgrounds, sideways](docs/img/motion.gif)
 
@@ -80,10 +81,10 @@ This replaces the firmware on your StickS3. You can always put the factory firmw
 
 If the StickS3 isn't found:
 
-- **With the button set `launcher`:** wake StickDesk with KEY1, or turn it on with the power button, while it is on the USB cable. It stays awake on USB. Try again.
+- **With the button set `default` or `launcher`:** wake StickDesk with KEY1, or turn it on with the power button, while it is on the USB cable. It stays awake on USB. Try again.
 - **With the button set `classic`, or other firmware:** hold the power button on the side for about 2 seconds until the green LED blinks. That works while StickDesk is off or asleep. It is then in download mode.
 
-`launcher` locks download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `classic` or install other firmware. If the firmware ever fails to start and USB doesn't find StickDesk, unplug it, let the battery run completely empty, and then hold the power button as above.
+`default` and `launcher` lock download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `classic` or install other firmware. If the firmware ever fails to start and USB doesn't find StickDesk, unplug it, let the battery run completely empty, and then hold the power button as above.
 
 If the screen stays black after installing, press the power button once. What the power button does while StickDesk is awake depends on the button set, see [Power button](#power-button).
 
@@ -123,11 +124,11 @@ No Wi-Fi around, only your phone? See [Phone hotspot](#phone-hotspot).
 
 On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.0.2.1/settings`).
 
-- Everything from the Settings menu is there, plus the clock face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the three Pomodoro presets. Changes are saved and applied right away.
+- Everything from the Settings menu is there, plus the clock face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the presets of Pomodoro and Counter. Changes are saved and applied right away.
 - **Look:** the page and all previews take the colours of the theme you choose.
 - **Clock faces:** tap a face to put it on StickDesk. StickDesk skips faces that are off when you go to the next one. Turn a face on or off in its edit screen, behind the pen, or several at once under **Turn faces on or off**. At least one stays on.
 - **Pieces:** every face except Nixie has 2 to 5 numbered spots for things like steps, battery, temperature, wind, date or alarm. Tap the pen next to a face to open its edit screen, also for a face that isn't on StickDesk right now. The picture there comes from StickDesk itself and shows the numbers; choose a piece for each from the lists below it. The pieces are grouped by where they come from: time and date, weather and sun, apps, and battery. Dials, rings and bars take only pieces with a scale. The same choice applies upright, in its own places; Systems has one extra spot there in place of the date bar. The weather pieces need [your location](#weather).
-- **Apps:** turn off functions you don't use. They disappear from the menu on StickDesk. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
+- **Apps:** turn off functions you don't use. They disappear from the menu on StickDesk. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, the presets of Pomodoro and Counter, and the background check for trackers, which keeps running when you turn off the Trackers app.
 - **Location**, at the bottom of the page: type a town and press **Search**, then pick it from the list. Or enter latitude and longitude, for example `52.1, 5.3`. The search needs internet, so open the page over your own Wi-Fi for that. Your browser looks the name up at [Open-Meteo](https://open-meteo.com/), not StickDesk. StickDesk shows the choice under **Settings, Location**; letters it doesn't have are simplified (Århus becomes Arhus), and for other scripts it shows the coordinates.
 - **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by StickDesk. Without internet, as is common on StickDesk's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same. With the screen turned upright, the previews and the picture of the buttons are upright too.
 - The page works while StickDesk shows the pairing screen. It closes 5 minutes after your last change.
@@ -160,25 +161,69 @@ The hotspot has to use 2.4 GHz. On iPhone 12 and newer, turn on **Maximize Compa
 
 KEY1 is the big front button. Hold the StickS3 upright with KEY1 below the screen: KEY2 is then on the right side and the power button on the left.
 
-There are two button sets. Choose one on StickDesk under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In `classic`, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut. In `launcher` it goes back one screen.
+There are three button sets: `default`, `launcher` and `classic`. A new StickDesk starts with `default`; updating keeps the set you have. Choose one on StickDesk under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In `classic`, **hold KEY2** goes to the clock from any other screen. In `launcher` it goes back one screen; in `default`, **hold KEY1** does that.
 
-**Shortcut** (`classic` only)**:** **hold KEY2** can open an app of your choice from any screen. Do it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut. In `launcher`, holding KEY2 goes back, so the shortcut is greyed out there; your choice is kept for `classic`.
+**Shortcut:** **hold KEY2 on the clock** to open an app of your choice, in every button set. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut. In `classic` it takes the place of the next digit style, which you can also choose in Settings.
 
-**Dots** show that you can step through something: every press moves the active dot one place. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `launcher` also in the Wi-Fi details, where KEY1 and KEY2 go to the next and previous network.
+**Dots** show that you can step through something: every press moves the active dot one place. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `default` and `launcher` also in the Wi-Fi details, where you can step through the networks.
 
-**Holding KEY1 or KEY2** fills a thin line at the bottom of the screen. It takes half a second: once the line is full, you can let go. No line means that holding that button does nothing special on that screen.
+**The buttons explain themselves**, in every set:
+- **Labels** next to the buttons show what each one does, in the colours of your theme. They stay for 12 seconds, or until you press something. In `classic` and `launcher` you see what a press does first, then what holding does.
+- **A dot in a ring** means holding. The ring closes while you hold, and the action happens when it is closed. No ring means that holding that button does nothing special on that screen.
+- **Press KEY1 and KEY2 together** for a picture of StickDesk, turned the way you hold it, with everything the buttons do right there. Try the buttons in it: they light up and do nothing. Press both again to close it, or hold KEY1 (`launcher`: hold KEY2, `classic`: either one).
+- **Button tips** in Settings (or on the settings page) turns the labels off. Turn them on again to see each one from the start. Each button set remembers what you know, also after an update. **Key sounds** turns the short ticks off.
+
+Holding takes half a second in `classic` and `launcher`, and a second to reset Counter. Let go earlier and it counts as a press.
 
 **Before the screen turns off** on battery, it dims for a second and a half. A button press at that moment only keeps StickDesk awake.
 
 ![Settings in tiles, with dots in the bar](docs/img/settings.png)
 
+### default
+
+**KEY1 goes in, hold it to come out. KEY2 goes to the next one.** That is the same on every screen.
+
+- **Press KEY1:** what the screen is for: open, change, send, start or stop.
+- **Press KEY2:** the next clock face, menu item, setting or option. For a few apps an extra: Lap, Play, −1.
+- **Hold KEY1** for 0.8 seconds: back one screen.
+- **Hold KEY2** for 1.2 seconds: back to zero in Timer, Stopwatch, Pomodoro and Counter. In Trackers it ignores the tag, and in Google TV it pairs again if connecting takes too long.
+- **Power button:** turns the screen off, or on again. Hold it for 3 seconds to turn StickDesk off.
+
+**Labels:** wait 3 seconds after a press and they come back, once per visit, but never over a running timer, stopwatch, Pomodoro or recording. Each label goes away for good once you have used that button twice on that screen, or have seen the label for 8 seconds. **Hold: Back** stays until you have gone back twice, and until then the menu shows all its labels every time. Let go before the ring is closed and nothing happens. If something isn't possible, a grey label says why.
+
+A press counts when you let go. If the button also does something when you hold it, holding for longer than 0.4 seconds is no longer a press. Hold KEY2 where that does nothing, and StickDesk points you to KEY1 for going back.
+
+Key sounds stay quiet with **Sound** off, and in Sound level, Memo and Learn, where they would get in the way.
+
+| Where | KEY1 | KEY2 | Hold KEY2 |
+|---|---|---|---|
+| Clock | menu | next clock face | your shortcut, if you chose one |
+| Menu | open | next | |
+| Settings | change | next | |
+| Wi-Fi scan | details | next network, also in the details | |
+| Saved Wi-Fi | forget (asks first) | next network | |
+| BT scan | scan again | next device | |
+| Infrared, Google TV, Chromecast | send, choose device | next button or device | Google TV not connecting: pair again |
+| Learn | | next button | |
+| Memo | record / stop | play | |
+| Weather | update now | next: high and low, feels-like, wind, rain | |
+| Stopwatch | start / stop | lap | back to zero, when stopped |
+| Timer | start / pause | other time, when stopped | back to the full time, when stopped |
+| Pomodoro | start / stop | next preset, when stopped | start over, when stopped |
+| Counter | +1 | take one back; at zero: next option | back to zero |
+| Dice | roll | one die, two dice, coin, 1 to 100 | |
+| Trackers | scan, or find the tag | | ignore this tag |
+| Wi-Fi guard, Channels | start again | | |
+
+The colour theme and digit style are in Settings.
+
 ### classic
 
-The default. The same buttons as StickWatch 1.1.0, including the power button.
+The same buttons as StickWatch 1.1.0, including the power button. **Hold KEY2** on any screen to go to the clock, also from the menu.
 
 | Where | KEY1 | Hold KEY1 | KEY2 |
 |---|---|---|---|
-| Clock | menu | next colour theme | next clock face (hold: shortcut, or next digit style without one) |
+| Clock | menu | next colour theme | next clock face (hold: next digit style, or your shortcut) |
 | Menu | open | open | next |
 | Lists | next row | details (Wi-Fi), forget (Saved Wi-Fi) | back |
 | Infrared | send | back | next button |
@@ -190,6 +235,7 @@ The default. The same buttons as StickWatch 1.1.0, including the power button.
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
 | Pomodoro | start / stop | next preset | back |
+| Counter | +1 | back to zero; at zero: next option | back |
 | Dice | roll | one die, two dice, coin, 1 to 100 | back |
 | Trackers | scan | ignore this tag | back |
 | Settings | change | back | next |
@@ -217,6 +263,7 @@ The same buttons as [Launcher](https://github.com/bmorcelli/Launcher) by bmorcel
 | Weather | next / previous: high and low, feels-like, wind, rain | update now |
 | Timer | other time, while it is not running | start / pause |
 | Pomodoro | other preset, while it is not running | start / stop |
+| Counter | +1 / take one back | back to zero; at zero: next option |
 | Dice | one die, two dice, coin, 1 to 100 | roll |
 | Memo | record or stop / play | record / stop |
 | Stopwatch | start or stop / lap or reset | start / stop |
@@ -234,18 +281,21 @@ While StickDesk is awake:
 | Button set | Press | Double press | Hold |
 |---|---|---|---|
 | `classic` | restarts StickDesk | off | 2 seconds: download mode |
+| `default` | screen off (stops the alarm) | | 3 seconds: off |
 | `launcher` | nothing (stops the alarm) | | 3 seconds, then release: off |
 
-In `launcher`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a **double press** turns StickDesk off, and holding does nothing.
+In `default` and `launcher`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, a **double press** turns StickDesk off, and holding does nothing.
 
-While StickDesk is asleep or off, both sets are the same, except for holding:
+In `default`, a press puts StickDesk to sleep on battery, and another press wakes it. On USB power, or while it has to stay awake for the settings page, Wi-Fi guard or a Chromecast, only the screen turns off.
 
-| StickDesk is | Press | Hold, `classic` | Hold, `launcher` |
+While StickDesk is asleep or off:
+
+| StickDesk is | Press | Hold, `classic` | Hold, `default` and `launcher` |
 |---|---|---|---|
-| Asleep (screen off) | restarts StickDesk, a running Pomodoro continues | 2 seconds: download mode | nothing |
+| Asleep (screen off) | `default`: wakes StickDesk. `classic` and `launcher`: restarts StickDesk, a running Pomodoro and Counter continue | 2 seconds: download mode | nothing |
 | Off | on | 2 seconds: download mode | nothing |
 
-In `launcher`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). To wake StickDesk, use KEY1 or KEY2: that is faster than a restart.
+In `default` and `launcher`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). In `classic` and `launcher`, wake StickDesk with KEY1 or KEY2: that is faster than a restart.
 
 ## Chromecast
 
@@ -275,7 +325,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location StickDesk takes from your phone's time zone isn't used for the weather.
 - The background colour follows the temperature, in eight steps from below −10 °C to 30 °C and above. Every theme has its own colours; Mono stays black.
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
-- **More screens:** **hold KEY1** (`launcher`: press **KEY1** or **KEY2**) for today's high and low, what it feels like, the wind, the chance of rain or snow, and back to the temperature. Each shows big numbers, a piece of advice and one more fact. The dots in the bar show where you are.
+- **More screens:** **hold KEY1** (`launcher`: press **KEY1** or **KEY2**, `default`: press **KEY2**) for today's high and low, what it feels like, the wind, the chance of rain or snow, and back to the temperature. Each shows big numbers, a piece of advice and one more fact. The dots in the bar show where you are.
 
   ![High and low, feels like, wind and rain, sideways and upright](docs/img/weather-more.png)
 
@@ -284,7 +334,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 - StickDesk updates the weather every 30 minutes, also while it sleeps. On the settings page, under **Apps**, you can choose every 15 minutes, every hour, every 3 hours, or only when you open the app. More often costs more battery.
 - With **Night mode** on, it doesn't update from 11 pm to 7 am. **KEY1** in the app (`launcher`: **hold KEY1**) always updates right away: the weather stays on screen and the dog shows dots while busy, then a tick or a cross. On the other weather screens they appear at the bottom.
 - Without Wi-Fi it carries on with the last forecast, for up to a day. A time next to the condition, such as "Rain · 14:05", means it hasn't been updated since then. If your Wi-Fi can't be found, StickDesk tries less and less often, down to every 2 hours, until you open the app.
-- Turn the app off in the menu and the updates stop too, unless it is your shortcut in `classic`.
+- Turn the app off in the menu and the updates stop too, unless it is your shortcut.
 - Choose °C or °F under **Settings, Temperature**, and km/h, m/s or mph under **Settings, Wind speed**. The weather also moves on battery when **Motion** is limited to the charger. It stops below 20% battery, or with Motion off.
 - The weather comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk sends it your location, rounded to about 1 km, and nothing else about you. Like any website, it also sees your IP address.
 
@@ -293,18 +343,30 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 ![The Pomodoro timer](docs/img/pomodoro-timeline.png)
 
 - **KEY1** (`launcher`: **hold KEY1**) starts and stops. After a stop it continues where it was.
-- **Hold KEY1** (`launcher`: press **KEY1** or **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
-- **KEY2** (`launcher`: **hold KEY2**) goes back to the menu.
+- **Hold KEY1** (`launcher`: press **KEY1** or **KEY2** while it is stopped, `default`: press **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
+- **KEY2** (`default`: **hold KEY1**, `launcher`: **hold KEY2**) goes back to the menu.
 - The break starts by itself when the work time is up. After the break StickDesk waits until you start it again. The ring around the time fills clockwise from the top: first the work, then the break in its own colour.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Apps**, Pomodoro: 1 to 99 minutes each.
 - StickDesk sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
+
+## Counter
+
+![Counter: 7 of 10 reps in set 1 of 3](docs/img/counter.png)
+
+- **KEY1** adds one, in every button set.
+- **Hold KEY1** for a second (`default`: **hold KEY2** for 1.2 seconds) to go back to zero. At zero, hold it (`default`: press **KEY2**) for the next option: the plain counter (**+1**) or one of three presets, such as **10×3**: 10 reps in 3 sets.
+- With a preset, StickDesk beeps once when a set is full and shows which set is next. Just press KEY1 for the first rep. After the last set it beeps three times; the next press starts again at 1. With **Sound** off it stays quiet.
+- The ring has a part for every set. With the plain counter it has ten parts. Every next ten fills it again in another shade of the same colour; there are three shades, in turn.
+- **KEY2** goes back to the menu. In `default` and `launcher`, **KEY2** takes back a press, in `launcher` also after going back to zero. To go back, **hold KEY1** in `default` and **hold KEY2** in `launcher`.
+- Change the presets on the [settings page](#settings-in-your-browser), under **Apps**, Counter: 1 to 99 reps and 1 to 10 sets. If you do that halfway, you finish with the old numbers first.
+- The screen stays on for 2 minutes after a press. When StickDesk wakes up, it shows Counter again with the same count, also after an alarm. Pressing KEY1 to wake it counts too. The count also survives a restart and turning off.
 
 ## Dice
 
 ![Dice, with two dice rolled](docs/img/dice.png)
 
 - **KEY1** (`launcher`: **hold KEY1**) rolls. A result is bright; while it rolls, and before your first roll, it is dimmed.
-- **Hold KEY1** (`launcher`: press **KEY1** or **KEY2**) for the next option: one die, two dice, a coin (H for heads, T for tails) or a number from 1 to 100.
+- **Hold KEY1** (`launcher`: press **KEY1** or **KEY2**, `default`: press **KEY2**) for the next option: one die, two dice, a coin (H for heads, T for tails) or a number from 1 to 100.
 - StickDesk remembers the option and the last result until it restarts or turns off.
 
 ## Good to know

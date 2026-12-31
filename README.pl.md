@@ -24,7 +24,7 @@ GitHub Action buduje stronę przy każdym scaleniu z `main` albo ręcznie przez 
 
 Instalacja zastępuje oprogramowanie na StickS3. Fabryczne przywrócisz na stronie M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Komputer nie widzi StickS3? Przy układzie `launcher` podłącz StickDesk kablem USB, wybudź go przyciskiem KEY1 lub włącz i spróbuj ponownie. Ten układ blokuje tryb pobierania uruchamiany przyciskiem. Według M5Stack blokada znika dopiero, gdy układ zasilania całkiem straci prąd, więc nie pomoże wybranie `classic` ani instalacja innego oprogramowania. W pozostałych przypadkach przytrzymaj boczny przycisk zasilania, aż zacznie migać zielona dioda: około 2 sekund. Działa to, gdy StickDesk jest wyłączony lub uśpiony. Jeśli po instalacji ekran pozostaje czarny, naciśnij raz krótko przycisk zasilania.
+Komputer nie widzi StickS3? Przy układach `default` i `launcher` podłącz StickDesk kablem USB, wybudź go przyciskiem KEY1 lub włącz i spróbuj ponownie. Te układy blokują tryb pobierania uruchamiany przyciskiem. Według M5Stack blokada znika dopiero, gdy układ zasilania całkiem straci prąd, więc nie pomoże wybranie `classic` ani instalacja innego oprogramowania. W pozostałych przypadkach przytrzymaj boczny przycisk zasilania, aż zacznie migać zielona dioda: około 2 sekund. Działa to, gdy StickDesk jest wyłączony lub uśpiony. Jeśli po instalacji ekran pozostaje czarny, naciśnij raz krótko przycisk zasilania.
 
 ### Instalacja przez Launcher
 [Launcher](https://github.com/bmorcelli/Launcher) autorstwa bmorcelli pozwala trzymać na jednym StickS3 kilka programów i wybierać je przy starcie. Instalacja i aktualizacja StickDesk tą drogą działa na prawdziwym StickS3. Notatek głosowych jeszcze z nim nie sprawdzono.
@@ -59,7 +59,7 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 - **Wygląd:** strona i wszystkie podglądy przyjmują kolory wybranego motywu.
 - **Tarcze:** dotknij tarczy, aby ustawić ją na StickDesk. StickDesk pomija wyłączone tarcze przy przełączaniu. Tarczę włączysz lub wyłączysz na ekranie edycji, pod ołówkiem, a kilka naraz w sekcji **Włącz lub wyłącz tarcze**. Co najmniej jedna zawsze zostaje włączona.
 - **Elementy:** każda tarcza oprócz Nixie ma od 2 do 5 ponumerowanych pól, na przykład na kroki, baterię, temperaturę, wiatr, datę lub budzik. Dotknij ołówka obok tarczy, aby otworzyć ekran edycji, także dla tarczy, której teraz nie ma na StickDesk. Obrazek na nim pochodzi z samego StickDesk i pokazuje numery; dla każdego wybierz element z listy pod nim. Elementy są pogrupowane według źródła: czas i data, pogoda i słońce, aplikacje oraz bateria. Do wskaźników, pierścieni i pasków pasują tylko elementy ze skalą. W pionie obowiązuje ten sam wybór, ale w innych miejscach; Systemy mają tam jedno dodatkowe pole zamiast paska z datą. Elementy pogodowe wymagają podania położenia.
-- **Aplikacje:** wyłącz funkcje, których nie używasz. Znikną z menu na StickDesk; same Ustawienia zostają zawsze. Ustawienia danej aplikacji są tuż pod nią: marka TV, cel kroków, trzy opcje Pomodoro i kontrola trackerów w tle, która działa dalej także po wyłączeniu aplikacji Trackery.
+- **Aplikacje:** wyłącz funkcje, których nie używasz. Znikną z menu na StickDesk; same Ustawienia zostają zawsze. Ustawienia danej aplikacji są tuż pod nią: marka TV, cel kroków, opcje Pomodoro i Licznika oraz kontrola trackerów w tle, która działa dalej także po wyłączeniu aplikacji Trackery.
 - **Podglądy** pobiera z GitHub Pages tego projektu telefon lub komputer, nie StickDesk. Bez internetu, a tak zwykle jest w sieci Wi-Fi samego StickDesk, widzisz proste obrazki w kolorach motywu. Reszta działa normalnie. Gdy ekran jest ustawiony pionowo, podglądy i rysunek przycisków też są pionowe.
 - Strona działa, dopóki na StickDesk jest otwarty ekran parowania. Zamyka się on 5 minut po ostatniej zmianie.
 
@@ -75,23 +75,37 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 - Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Może też zobaczyć nazwy zapisanych sieci oraz dodawać je i usuwać. Zapisanych haseł nigdy nie widać. Hasło dodane w ten sposób jest przesyłane przez Wi-Fi bez dodatkowego szyfrowania.
 
 ## Przyciski
-KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W `classic`, czyli układzie domyślnym, **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara, chyba że wybierzesz skrót. W `launcher` cofa o jeden ekran.
+KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Są trzy układy przycisków: `default`, `launcher` i `classic`. Nowy StickDesk zaczyna z `default`; po aktualizacji zostaje Twój układ. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W `classic` **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara. W `launcher` cofa o jeden ekran; w `default` robi to **przytrzymanie KEY1**.
 
-**Skrót** (tylko `classic`)**:** **przytrzymanie KEY2** może otwierać z dowolnego ekranu wybraną aplikację. Zrób to ponownie w tej aplikacji, aby wrócić do zegara. Możesz też wybrać **Zegar**: wtedy zawsze wracasz prosto do zegara. Skrót ustawiasz na stronie ustawień w części **Przyciski**; StickDesk pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu. W `launcher` przytrzymanie KEY2 cofa, więc skrót jest tam wyszarzony; Twój wybór zostaje zapamiętany dla `classic`.
+**Skrót:** **przytrzymanie KEY2 na zegarze** otwiera wybraną aplikację, w każdym układzie przycisków. Wybierasz ją na stronie ustawień w części **Przyciski**; StickDesk pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu. W `classic` skrót zastępuje zmianę stylu cyfr, który wybierzesz też w Ustawieniach.
 
-**Kropki** pokazują, że możesz przechodzić dalej: każde naciśnięcie przesuwa aktywną kropkę o jedno miejsce. Do pięciu pozycji każda ma swoją kropkę. Gdy jest ich więcej, aktywna kropka wraca na środek, a rząd przesuwa się razem z nią, więc możesz krążyć bez końca. Zobaczysz je w menu, Ustawieniach, Pogodzie, Nauce i na listach. W `launcher` także w szczegółach Wi-Fi, gdzie KEY1 i KEY2 przechodzą do następnej i poprzedniej sieci.
+**Kropki** pokazują, że możesz przechodzić dalej: każde naciśnięcie przesuwa aktywną kropkę o jedno miejsce. Do pięciu pozycji każda ma swoją kropkę. Gdy jest ich więcej, aktywna kropka wraca na środek, a rząd przesuwa się razem z nią, więc możesz krążyć bez końca. Zobaczysz je w menu, Ustawieniach, Pogodzie, Nauce i na listach. W `default` i `launcher` także w szczegółach Wi-Fi, gdzie możesz przechodzić między sieciami.
 
-**Przytrzymanie KEY1 lub KEY2** wypełnia cienką linię na dole ekranu. Trwa to pół sekundy: gdy linia jest pełna, możesz puścić. Brak linii oznacza, że przytrzymanie tego przycisku nie robi na tym ekranie nic szczególnego.
+**Przyciski same się objaśniają**, w każdym układzie:
+- **Etykiety** przy przyciskach pokazują, co robią, w kolorach Twojego motywu. Zostają przez 12 sekund albo do naciśnięcia przycisku. W `classic` i `launcher` najpierw widzisz, co robi naciśnięcie, a potem przytrzymanie.
+- **Kropka w pierścieniu** oznacza przytrzymanie. Pierścień domyka się, gdy trzymasz przycisk, i gdy jest zamknięty, akcja się wykonuje. Brak pierścienia oznacza, że przytrzymanie tego przycisku nie robi na tym ekranie nic szczególnego.
+- **KEY1 i KEY2 razem** pokazują rysunek StickDesk, obrócony tak, jak go trzymasz, i wszystko, co przyciski robią na tym ekranie. Możesz je tam wypróbować: podświetlają się i nic nie robią. Aby zamknąć, znów naciśnij oba albo przytrzymaj KEY1 (`launcher`: KEY2, `classic`: dowolny z nich).
+- **Podpowiedzi** w Ustawieniach (lub na stronie ustawień) wyłączają etykiety. Włącz je ponownie, aby znów zobaczyć każdą z nich. Każdy układ pamięta, co już znasz, także po aktualizacji. **Dźwięk klawiszy** wyłącza krótkie kliknięcia.
+
+Przytrzymanie trwa w `classic` i `launcher` pół sekundy, a sekundę, aby wyzerować Licznik. Jeśli puścisz wcześniej, liczy się jako zwykłe naciśnięcie.
 
 **Zanim ekran zgaśnie** na baterii, przyciemnia się na półtorej sekundy. Naciśnięcie przycisku w tym momencie tylko podtrzymuje działanie StickDesk i nic więcej nie robi.
 
 ![Ustawienia jako kafelki, z kropkami na pasku](docs/img/settings.png)
 
-**`classic`** działa jak StickWatch 1.1.0. Przycisk zasilania restartuje wtedy StickDesk, dwa naciśnięcia go wyłączają, a przytrzymanie przez 2 sekundy uruchamia tryb pobierania.
+**`default`**: **KEY1 wchodzi, przytrzymany wychodzi. KEY2 przechodzi dalej.** Tak jest na każdym ekranie:
+- **KEY1** robi to, do czego służy ekran: otwiera, zmienia, wysyła, uruchamia lub zatrzymuje.
+- **KEY2** przechodzi do następnej tarczy, pozycji menu, ustawienia lub opcji. W kilku aplikacjach to dodatek: okrążenie, odtwarzanie, −1.
+- **Przytrzymanie KEY1** (0,8 sekundy) cofa o jeden ekran.
+- **Przytrzymanie KEY2** (1,2 sekundy) zeruje Minutnik, Stoper, Pomodoro i Licznik. W Trackerach pomija znaleziony tracker, a w Google TV paruje ponownie, gdy łączenie trwa zbyt długo.
+- **Przycisk zasilania:** wyłącza lub włącza ekran. Przytrzymaj go 3 sekundy, aby wyłączyć StickDesk.
+- **Etykiety:** jeśli przez 3 sekundy nic nie naciśniesz, wracają, raz na jedną wizytę i nigdy nad działającym minutnikiem, stoperem, Pomodoro ani nagraniem. Etykieta znika na stałe, gdy użyjesz tego przycisku dwa razy na tym ekranie albo widzisz ją łącznie przez 8 sekund. **Dłużej: Wstecz** zostaje, aż cofniesz się dwa razy; do tego czasu menu za każdym razem pokazuje wszystkie etykiety. Jeśli puścisz, zanim pierścień się zamknie, nic się nie stanie. Gdy czegoś nie da się zrobić, szara etykieta mówi dlaczego.
+
+**`classic`** działa jak StickWatch 1.1.0. **Przytrzymanie KEY2** wraca do zegara z każdego ekranu, także z menu. Przycisk zasilania restartuje wtedy StickDesk, dwa naciśnięcia go wyłączają, a przytrzymanie przez 2 sekundy uruchamia tryb pobierania.
 
 | Gdzie | KEY1 | Przytrzymaj KEY1 | KEY2 |
 |---|---|---|---|
-| Zegar | menu | następny motyw | następna tarcza (przytrzymaj: skrót, a bez skrótu inny styl cyfr) |
+| Zegar | menu | następny motyw | następna tarcza (przytrzymaj: inny styl cyfr albo Twój skrót) |
 | Menu | otwórz | otwórz | następna pozycja |
 | Listy | następny wiersz | szczegóły (Wi-Fi), usuń (Zapisane Wi-Fi) | wstecz |
 | Podczerwień | wyślij | wstecz | następna funkcja |
@@ -103,6 +117,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 | Stoper | start / stop | okrążenie / wyzeruj | wstecz |
 | Minutnik | start / pauza | inny czas | wstecz |
 | Pomodoro | start / stop | następna opcja | wstecz |
+| Licznik | +1 | wyzeruj; na zerze: następna opcja | wstecz |
 | Kości | rzuć | następna opcja | wstecz |
 | Trackery | szukaj | ignoruj tracker | wstecz |
 | Ustawienia | zmień | wstecz | następne |
@@ -113,11 +128,12 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **Przytrzymanie KEY2** cofa o jeden ekran.
 - Gdy nie ma czego przewijać, krótkie naciśnięcie KEY1 działa tak samo jak przytrzymanie, a KEY2 służy do dodatków. Memo: odtwarzanie. Stoper: okrążenie lub zerowanie. Trackery: ignorowanie trackera.
 - Minutnik i Pomodoro: inny czas wybierzesz tylko wtedy, gdy odliczanie stoi.
+- Licznik: **KEY1** zawsze liczy, a **KEY2** cofa o jeden.
 - **Przycisk zasilania:** krótkie naciśnięcie nic nie robi (wyłącza tylko dzwoniący budzik). Przytrzymaj go 3 sekundy i puść, aby wyłączyć StickDesk.
 
 Ten układ zastępuje `desk`, w którym przycisk zasilania cofał o jeden ekran. Jeśli używasz `desk`, po aktualizacji będziesz mieć `launcher`.
 
-**Przycisk zasilania w `launcher`:** przytrzymanie nigdy nie uruchamia trybu pobierania, także gdy StickDesk śpi lub jest wyłączony; instalator w przeglądarce robi to sam przez USB. Gdy StickDesk śpi (ekran wyłączony), naciśnięcie tego przycisku w obu układach go restartuje; trwające Pomodoro działa dalej. Szybciej wybudzisz go przyciskiem KEY1 lub KEY2. Jeśli układ zasilania ma oprogramowanie starsze niż 6 (na dole strony ustawień, `PM1 hardware.firmware`), StickDesk wyłącza nie przytrzymanie, lecz **dwukrotne naciśnięcie**.
+**Przycisk zasilania w `default` i `launcher`:** przytrzymanie nigdy nie uruchamia trybu pobierania, także gdy StickDesk śpi lub jest wyłączony; instalator w przeglądarce robi to sam przez USB. Gdy StickDesk śpi (ekran wyłączony), naciśnięcie tego przycisku w `default` go wybudza; w `classic` i `launcher` restartuje, a trwające Pomodoro działa dalej. Tam szybciej wybudzisz go przyciskiem KEY1 lub KEY2. Jeśli układ zasilania ma oprogramowanie starsze niż 6 (na dole strony ustawień, `PM1 hardware.firmware`), StickDesk wyłącza nie przytrzymanie, lecz **dwukrotne naciśnięcie**.
 
 ## Chromecast
 ![Ekran Chromecast](docs/img/chromecast.png)
@@ -144,7 +160,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - **Najpierw wpisz położenie** na stronie ustawień w części **System**: wpisz miejscowość, naciśnij **Szukaj** i wybierz ją z listy albo podaj szerokość i długość geograficzną. Wyszukiwanie wymaga internetu, więc otwórz wtedy stronę przez własne Wi-Fi; nazwę sprawdza w Open-Meteo przeglądarka, nie StickDesk. StickDesk pokazuje wybór w **Ustawienia, Położenie**. Przybliżenie na podstawie strefy czasowej telefonu nie jest używane do pogody.
 - Kolor tła zależy od temperatury, w ośmiu stopniach od poniżej −10 °C do 30 °C i więcej. Każdy motyw ma własne kolory; motyw czarno-biały pozostaje czarny.
 - Pies nosi szary sweter przy 5 °C i mniej, a czerwoną kurtkę poniżej 0 °C.
-- **Więcej ekranów:** przytrzymaj **KEY1** (`launcher`: naciśnij **KEY1** lub **KEY2**), aby zobaczyć najwyższą i najniższą temperaturę dnia, odczuwalną, wiatr, szansę na deszcz lub śnieg i wrócić do temperatury. Każdy ekran pokazuje duże liczby, radę i jeszcze jedną informację. Kropki na pasku pokazują, gdzie jesteś.
+- **Więcej ekranów:** przytrzymaj **KEY1** (`launcher`: naciśnij **KEY1** lub **KEY2**, `default`: naciśnij **KEY2**), aby zobaczyć najwyższą i najniższą temperaturę dnia, odczuwalną, wiatr, szansę na deszcz lub śnieg i wrócić do temperatury. Każdy ekran pokazuje duże liczby, radę i jeszcze jedną informację. Kropki na pasku pokazują, gdzie jesteś.
 
   ![Najwyższa i najniższa, odczuwalna, wiatr i deszcz, w poziomie i w pionie](docs/img/weather-more.png)
 
@@ -153,7 +169,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - StickDesk odświeża pogodę co 30 minut, także gdy śpi. Na stronie ustawień w części **Aplikacje** możesz wybrać co 15 minut, co godzinę, co 3 godziny albo tylko po otwarciu. Częstsze odświeżanie zużywa więcej baterii.
 - Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji (`launcher`: **przytrzymaj KEY1**) zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk. Na pozostałych ekranach pogody pojawiają się one na dole.
 - Bez Wi-Fi StickDesk korzysta z ostatniej prognozy, najwyżej przez około dobę. Godzina obok opisu, np. „Deszcz · 14:05”, oznacza, że od tego czasu nie było aktualizacji. Jeśli nie ma w pobliżu Twojego Wi-Fi, StickDesk próbuje coraz rzadziej, w końcu co 2 godziny, dopóki nie otworzysz aplikacji.
-- Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem w `classic`.
+- Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem.
 - °C lub °F wybierasz w **Ustawienia, Temperatura**, a km/h, m/s lub mph w **Ustawienia, Wiatr**. Pogoda jest animowana także na baterii, gdy **Animacja** jest ograniczona do ładowania. Zatrzymuje się poniżej 20% baterii lub po wyłączeniu animacji.
 - Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). StickDesk wysyła tam Twoje położenie, zaokrąglone do około 1 km, i nic więcej o Tobie. Jak każda strona, serwis widzi też Twój adres IP.
 
@@ -161,16 +177,27 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 ![Minutnik Pomodoro](docs/img/pomodoro-timeline.png)
 
 - **KEY1** (`launcher`: **przytrzymaj KEY1**) uruchamia i zatrzymuje. Po zatrzymaniu odliczanie rusza od tego samego miejsca.
-- **Przytrzymanie KEY1** (`launcher`: **KEY1** lub **KEY2**, gdy odliczanie stoi) wybiera następną opcję: 25/5, 50/10 lub 90/15 minut pracy i przerwy. Czas zaczyna się wtedy od nowa.
-- **KEY2** (`launcher`: **przytrzymaj KEY2**) wraca do menu.
+- **Przytrzymanie KEY1** (`launcher`: **KEY1** lub **KEY2**, `default`: **KEY2**, gdy odliczanie stoi) wybiera następną opcję: 25/5, 50/10 lub 90/15 minut pracy i przerwy. Czas zaczyna się wtedy od nowa.
+- **KEY2** (`default`: **przytrzymaj KEY1**, `launcher`: **przytrzymaj KEY2**) wraca do menu.
 - Przerwa zaczyna się sama. Po przerwie StickDesk czeka, aż uruchomisz go ponownie. Ramka wokół czasu wypełnia się od góry zgodnie z ruchem wskazówek zegara: najpierw praca, potem przerwa w osobnym kolorze.
 - Trzy opcje zmienisz na stronie ustawień w części **Aplikacje**, Pomodoro: od 1 do 99 minut.
+
+## Licznik
+![Licznik: 7 z 10 powtórzeń w serii 1 z 3](docs/img/counter.png)
+
+- **KEY1** dodaje jeden, w każdym układzie przycisków.
+- **Przytrzymanie KEY1** przez sekundę (`default`: **KEY2** przez 1,2 sekundy) zeruje licznik. Gdy licznik stoi na zerze, przytrzymanie (`default`: naciśnięcie **KEY2**) wybiera następną opcję: zwykły licznik (**+1**) albo jeden z trzech zestawów, na przykład **10×3**, czyli 10 powtórzeń w 3 seriach.
+- W zestawie StickDesk piszczy raz po każdej pełnej serii i pokazuje, która jest następna. Po prostu naciśnij KEY1 przy pierwszym powtórzeniu. Po ostatniej serii piszczy trzy razy, a kolejne naciśnięcie zaczyna od 1. Przy wyłączonym **Dźwięku** jest cicho.
+- Ramka ma osobny odcinek na każdą serię. Zwykły licznik ma ich dziesięć. Każda następna dziesiątka wypełnia je od nowa innym odcieniem tego samego koloru; odcienie są trzy i idą po kolei.
+- **KEY2** wraca do menu. W `default` i `launcher` **KEY2** cofa jedno naciśnięcie, w `launcher` także po wyzerowaniu. Do menu wracasz w `default`, przytrzymując **KEY1**, a w `launcher`, przytrzymując **KEY2**.
+- Zestawy zmienisz na stronie ustawień w części **Aplikacje**, Licznik: od 1 do 99 powtórzeń i od 1 do 10 serii. Jeśli zrobisz to w trakcie, najpierw dokończysz stary zestaw.
+- Ekran świeci 2 minuty po naciśnięciu. Po wybudzeniu StickDesk znów pokazuje Licznik z tym samym stanem, także po budziku. Naciśnięcie KEY1, które go budzi, też się liczy. Stan przetrwa restart i wyłączenie.
 
 ## Kości
 ![Kości, dwie sztuki](docs/img/dice.png)
 
 - **KEY1** (`launcher`: **przytrzymaj KEY1**) rzuca. Wynik jest jasny; podczas rzutu i przed pierwszym rzutem jest przygaszony.
-- **Przytrzymanie KEY1** (`launcher`: **KEY1** lub **KEY2**) wybiera następną opcję: jedna kość, dwie kości, moneta (O to orzeł, R to reszka) lub liczba od 1 do 100.
+- **Przytrzymanie KEY1** (`launcher`: **KEY1** lub **KEY2**, `default`: **KEY2**) wybiera następną opcję: jedna kość, dwie kości, moneta (O to orzeł, R to reszka) lub liczba od 1 do 100.
 - StickDesk pamięta opcję i ostatni wynik do restartu lub wyłączenia.
 
 ## Wygląd
