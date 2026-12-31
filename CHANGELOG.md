@@ -2,7 +2,7 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
-## 1.6.0 (not released yet)
+## 1.6.0 (31 December 2026)
 Settings without pages.
 - **Settings shows one setting at a time, with all its options.** Each option keeps its place and the coloured button moves to your choice. With more than four, the options roll along. The name of the next setting is always at the bottom, the list rolls on smoothly, and after the last setting the first one comes back.
 - **A QR code for what needs a keyboard.** Location, Shortcut and the new **Alarm time** open a code on StickDesk. Scan it with a phone on the same Wi-Fi, and the settings page opens at exactly that setting. StickDesk shows the new value as soon as it is saved. **Web** does the same for the whole page.
