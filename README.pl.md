@@ -20,7 +20,7 @@ Otwórz **https://ptyskju.github.io/StickDesk/** w Chrome na Androidzie albo w C
 
 Oprócz Podczerwieni w menu są dwa piloty do telewizora: **Google TV** przez Bluetooth, do Google TV i Android TV, oraz [Chromecast](#chromecast) przez Wi-Fi. Działają na zmianę: otwarcie Google TV kończy połączenie z Chromecastem.
 
-GitHub Action buduje stronę przy każdym scaleniu z `main` albo ręcznie przez **Actions, Firmware, Run workflow**. Zobacz [Builds and releases](README.md#builds-and-releases).
+GitHub Action buduje stronę przy każdym scaleniu z `main` albo ręcznie przez **Actions, Firmware, Run workflow**. Zobacz [Builds and releases](BUILDING.md#builds-and-releases).
 
 Instalacja zastępuje oprogramowanie na StickS3. Fabryczne przywrócisz na stronie M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
