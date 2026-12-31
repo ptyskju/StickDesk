@@ -38,8 +38,6 @@ void     cpuFast(uint8_t who, bool on);    // 240 MHz zolang iemand dat nodig he
 
 void     irPower(bool on);
 bool     irSendRaw(const uint16_t* us, uint16_t n, uint32_t hz = 38000);
-#define TV_BRANDS 7
-const char* tvBrand(uint8_t brand);
 int      irSelfTest();                     // zendt en luistert tegelijk; aantal ontvangen pulsen
 bool     irSendKey(uint8_t brand, uint8_t key);
 void     irLearnStart();

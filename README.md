@@ -122,7 +122,7 @@ No Wi-Fi around, only your phone? See [Phone hotspot](#phone-hotspot).
 
 ![The settings page: colour themes, clock faces and apps, each with a preview](docs/img/settings-page.webp)
 
-On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.0.2.1/settings`).
+On StickDesk, open **Settings, Pair Wi-Fi** and scan the QR code. Already paired? Then it also works [over your own Wi-Fi](#over-your-own-wi-fi). In the page that opens, tap **Settings** at the top (or go to `http://192.0.2.1/settings`).
 
 - Everything from the Settings menu is there, plus the clock face, alarm time and days, step goal and your location for sunrise, sunset and the weather, and the presets of Pomodoro and Counter. Changes are saved and applied right away.
 - **Look:** the page and all previews take the colours of the theme you choose.
@@ -152,7 +152,13 @@ With one phone, it can't be on StickDesk's Wi-Fi and share its own hotspot at th
 
 The hotspot has to use 2.4 GHz. On iPhone 12 and newer, turn on **Maximize Compatibility** under Personal Hotspot.
 
-**Over your own Wi-Fi:** once StickDesk is paired, open **Settings, Web** and press KEY1 (`launcher`: hold KEY1). The tile shows StickDesk's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Do the same again to turn it off.
+### Over your own Wi-Fi
+
+Some things are easier with a keyboard: **Location**, **Shortcut**, **Alarm time** and **Add Wi-Fi** (under **Saved Wi-Fi**). They have an arrow on StickDesk. Open one with KEY1 (`launcher`: hold KEY1) and StickDesk connects to your Wi-Fi and shows a QR code. Scan it with a phone on the same network, and the page opens at that setting. StickDesk shows the new value as soon as it is saved. **Settings, Web** does the same for the whole page. The IP address is next to the code, for typing it into any other browser.
+
+- **Changed your mind?** Press KEY2, also while it is still connecting. You are back at the same setting, nothing has changed and Wi-Fi is off.
+- **Done:** press KEY1 and the page turns off. Or press KEY2 to go on to the next setting: the page stays on, so the next code is there right away. You can also go back to the clock and watch changes appear live.
+- **Phone on another network, or none that StickDesk knows?** Press KEY1 for pairing. Afterwards StickDesk goes on where you were.
 
 - It turns itself off 5 minutes after you last opened the page or changed something (right after pairing: after 30 seconds if you don't open it), and when you open a function that needs the radio, such as Wi-Fi scan. StickDesk stays awake while it is on, which costs battery.
 - There is no password: while it is on, anyone on your Wi-Fi can change StickDesk's settings, see the names of your saved networks, and add or forget networks. Saved passwords are never shown. A password you add this way travels over your Wi-Fi without extra encryption.
@@ -163,7 +169,7 @@ KEY1 is the big front button. Hold the StickS3 upright with KEY1 below the scree
 
 There are three button sets: `default`, `launcher` and `classic`. A new StickDesk starts with `default`; updating keeps the set you have. Choose one on StickDesk under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In `classic`, **hold KEY2** goes to the clock from any other screen. In `launcher` it goes back one screen; in `default`, **hold KEY1** does that.
 
-**Shortcut:** **hold KEY2 on the clock** to open an app of your choice, in every button set. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; StickDesk itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut. In `classic` it takes the place of the next digit style, which you can also choose in Settings.
+**Shortcut:** **hold KEY2 on the clock** to open an app of your choice, in every button set. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; **Settings, Shortcut** on StickDesk shows a QR code that opens it there. An app you turned off in the menu can still be the shortcut. In `classic` it takes the place of the next digit style, which you can also choose in Settings.
 
 **Dots** show that you can step through something: every press moves the active dot one place. Up to five items have a dot each. With more, the active dot comes back to the middle and the row moves along, so you can keep going round. You see them in the menu, Settings, Weather, Learn and lists. In `default` and `launcher` also in the Wi-Fi details, where you can step through the networks.
 
@@ -177,7 +183,9 @@ Holding takes half a second in `classic` and `launcher`, and a second to reset C
 
 **Before the screen turns off** on battery, it dims for a second and a half. A button press at that moment only keeps StickDesk awake.
 
-![Settings in tiles, with dots in the bar](docs/img/settings.png)
+**In Settings** every setting shows its options, and a press moves the coloured button to the next one. The name of the next setting is at the bottom. After the last one the first comes back.
+
+![Settings: options as buttons, and Location with its QR code](docs/img/settings.png)
 
 ### default
 
@@ -201,7 +209,8 @@ Key sounds stay quiet with **Sound** off, and in Sound level, Memo and Learn, wh
 | Menu | open | next | |
 | Settings | change | next | |
 | Wi-Fi scan | details | next network, also in the details | |
-| Saved Wi-Fi | forget (asks first) | next network | |
+| Saved Wi-Fi | add, or forget (asks first) | next | |
+| QR code for your phone | help, done | stop, next | |
 | BT scan | scan again | next device | |
 | Infrared, Google TV, Chromecast | send, choose device | next button or device | Google TV not connecting: pair again |
 | Learn | | next button | |
@@ -225,7 +234,7 @@ The same buttons as StickWatch 1.1.0, including the power button. **Hold KEY2** 
 |---|---|---|---|
 | Clock | menu | next colour theme | next clock face (hold: next digit style, or your shortcut) |
 | Menu | open | open | next |
-| Lists | next row | details (Wi-Fi), forget (Saved Wi-Fi) | back |
+| Lists | next row | details (Wi-Fi), add or forget (Saved Wi-Fi) | back |
 | Infrared | send | back | next button |
 | Google TV | send | back (not connected: pair again) | next button |
 | Chromecast | send, choose device | back | next button, next device |
@@ -255,7 +264,7 @@ The same buttons as [Launcher](https://github.com/bmorcelli/Launcher) by bmorcel
 | Menu | next / previous | open |
 | Settings | next / previous | change |
 | Wi-Fi scan | next / previous network, also in the details | details |
-| Saved Wi-Fi | next / previous network | forget (asks first) |
+| Saved Wi-Fi | next / previous | add, or forget (asks first) |
 | BT scan | next / previous device | scan again |
 | Infrared, Google TV | next / previous button | send (Google TV not connecting for 8 seconds: pair again) |
 | Chromecast | next / previous button or device | send, choose device |
@@ -322,7 +331,7 @@ Controls whatever is being cast, over Wi-Fi, whichever phone or app started it: 
 
 ![Weather screens at different temperatures, sideways and upright](docs/img/weather-screens.png)
 
-- **Set your location first:** on the [settings page](#settings-in-your-browser), under **System**, search for your town or enter coordinates. The rough location StickDesk takes from your phone's time zone isn't used for the weather.
+- **Set your location first:** press KEY1 in Weather and scan the QR code, or do it on the [settings page](#settings-in-your-browser), under **System**: search for your town or enter coordinates. The rough location StickDesk takes from your phone's time zone isn't used for the weather.
 - The background colour follows the temperature, in eight steps from below −10 °C to 30 °C and above. Every theme has its own colours; Mono stays black.
 - The dog wears a grey sweater at 5 °C and below, and a red jacket below 0 °C.
 - **More screens:** **hold KEY1** (`launcher`: press **KEY1** or **KEY2**, `default`: press **KEY2**) for today's high and low, what it feels like, the wind, the chance of rain or snow, and back to the temperature. Each shows big numbers, a piece of advice and one more fact. The dots in the bar show where you are.

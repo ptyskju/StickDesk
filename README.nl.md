@@ -69,7 +69,11 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 
 **Hotspot van je telefoon:** laat hem uit, scan de QR-code bij **Wifi koppelen**, vul naam en wachtwoord van de hotspot in, vink **Dit is de hotspot van een telefoon** aan en tik op **Koppelen**. Zet de hotspot aan als StickDesk erom vraagt en laat dat scherm open. Hij zoekt 3 minuten. De hotspot moet 2,4 GHz gebruiken; zet op een iPhone 12 of nieuwer **Maximaliseer compatibiliteit** aan.
 
-**Via je eigen wifi:** is StickDesk gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1 (`launcher`: lang KEY1). Op de tegel verschijnt het IP-adres van StickDesk; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de tegel weer op KEY1 om het uit te zetten.
+**Via je eigen wifi:** sommige dingen gaan makkelijker met een toetsenbord: **Plaats**, **Sneltoets**, **Wektijd** en **Wifi toevoegen** (bij **Bewaarde wifi**). Op StickDesk staat er een pijltje bij. Open er een met KEY1 (`launcher`: lang KEY1), dan verbindt StickDesk met je wifi en toont een QR-code. Scan die met een telefoon op hetzelfde netwerk en de pagina opent bij die instelling. Is het bewaard, dan staat de nieuwe waarde meteen op StickDesk. **Instellingen, Web** doet hetzelfde voor de hele pagina. Het IP-adres staat naast de code, voor een andere browser.
+
+- **Toch niet?** Druk op KEY2, ook als hij nog aan het verbinden is. Je bent terug bij dezelfde instelling, er is niets veranderd en wifi is uit.
+- **Klaar:** druk op KEY1, dan gaat de pagina uit. Of druk op KEY2 voor de volgende instelling: de pagina blijft aan, dus de volgende code staat er meteen. Je kunt ook terug naar de klok, daar zie je wijzigingen meteen.
+- **Telefoon op een ander netwerk, of geen netwerk dat StickDesk kent?** Druk op KEY1 om te koppelen. Daarna gaat StickDesk verder waar je was.
 
 - Het gaat vanzelf uit 5 minuten nadat je de pagina voor het laatst opende of iets wijzigde (na het koppelen al na 30 seconden, als je hem niet opent), en als je een functie opent die de radio nodig heeft, zoals Wifi-scan. StickDesk blijft zolang wakker en dat kost accu.
 - Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Ook de namen van je netwerken zijn te zien, en netwerken toevoegen en vergeten kan. Bewaarde wachtwoorden zijn nooit te zien. Een wachtwoord dat je zo toevoegt, gaat zonder extra versleuteling over je wifi.
@@ -77,7 +81,7 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 ## Knoppen
 KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het scherm, dan zit KEY2 rechts en de aan/uit-knop links. Er zijn drie knoppensets: `default`, `launcher` en `classic`. Een nieuwe StickDesk begint met `default`; bij het bijwerken houd je de set die je hebt. Kies er een bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In `classic` gaat **lang KEY2** vanuit elk ander scherm naar de klok. In `launcher` gaat het één scherm terug; in `default` doe je dat met **lang KEY1**.
 
-**Sneltoets:** **lang KEY2 op de klok** opent een app naar keuze, in elke knoppenset. Je kiest hem op de instellingenpagina bij **Knoppen**; StickDesk toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook. In `classic` komt hij in de plaats van de volgende cijferstijl, die je ook bij Instellingen kiest.
+**Sneltoets:** **lang KEY2 op de klok** opent een app naar keuze, in elke knoppenset. Je kiest hem op de instellingenpagina bij **Knoppen**; **Instellingen, Sneltoets** op StickDesk toont een QR-code die de pagina daar opent. Een app die je in het menu hebt uitgezet kan ook. In `classic` komt hij in de plaats van de volgende cijferstijl, die je ook bij Instellingen kiest.
 
 **Stippen** laten zien dat je ergens doorheen kunt lopen: elke druk verplaatst de actieve stip één plek. Tot en met vijf keuzes hebben elk een stip. Bij meer komt de actieve stip terug naar het midden en schuift de rij mee, zo kun je blijven rondgaan. Je ziet ze in het menu en bij Instellingen, Weer, Leren en lijsten. In `default` en `launcher` ook bij de wifi-details, waar je door de netwerken kunt bladeren.
 
@@ -91,7 +95,9 @@ Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om
 
 **Voordat het scherm uitgaat** op de accu, dimt het anderhalve seconde. Druk je dan op een knop, dan blijft StickDesk alleen wakker en gebeurt er verder niets.
 
-![Instellingen als tegels, met stippen in de balk](docs/img/settings.png)
+**Bij Instellingen** staan de keuzes van een instelling op het scherm, en een druk zet de gekleurde knop op de volgende. Onderaan staat hoe de volgende instelling heet. Na de laatste komt de eerste terug.
+
+![Instellingen: keuzes als knoppen, en Plaats met de QR-code](docs/img/settings.png)
 
 **`default`**: **met KEY1 ga je erin, met lang KEY1 er weer uit. KEY2 gaat naar het volgende.** Dat is op elk scherm zo:
 - **KEY1** doet waar het scherm voor is: openen, wijzigen, versturen, starten of stoppen.
@@ -107,7 +113,7 @@ Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om
 |---|---|---|---|
 | Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: volgende cijferstijl, of je sneltoets) |
 | Menu | openen | openen | volgende |
-| Lijsten | volgende regel | details (wifi), vergeten (Bewaarde wifi) | terug |
+| Lijsten | volgende regel | details (wifi), toevoegen of vergeten (Bewaarde wifi) | terug |
 | Infrarood | versturen | terug | volgende functie |
 | Google TV | versturen | terug (niet verbonden: opnieuw koppelen) | volgende functie |
 | Chromecast | versturen, apparaat kiezen | terug | volgende functie, volgend apparaat |
