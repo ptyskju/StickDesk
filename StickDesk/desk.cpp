@@ -557,8 +557,12 @@ static void touched(uint32_t t){ lastTouch=t; dirty=true; u.rev=false; if(scr==S
 static void guideKeys(int pw,uint32_t t){ static bool down=false,skip=false;   // skip: de druk die het scherm aandeed of de wekker stopte, doet verder niets
   // Los is pas los als de knop even los blijft, na lang vasthouden wat langer. M5Unified slaat die controle over als een lus langer dan 10 ms duurt, en dan telt een trillend contact als twee drukken.
   static struct { bool on; uint32_t t0,up; } q[2]; if(!armed) q[0]={},q[1]={};
-  else for(int k=1;k<=2;k++){ auto& s=q[k-1]; if((k==1?M5.BtnA:M5.BtnB).isPressed()){ s.up=0; if(s.on) continue; s={true,t,0}; if(dark||anyKey()){ key(k,false); armed=false; return; } touched(t); if(!guideDown()) gDownT=t; guidePress(k,t); }
-    else if(s.on){ if(!s.up) s.up=t?t:1; if(t-s.up<(s.up-s.t0>=400?80u:30u)) continue; s.on=false; if(guideDown()){ touched(t); guideRelease(k,s.up); } } }
+  else { auto over=[&](auto& s){ return s.up&&t-s.up>=(s.up-s.t0>=400?80u:30u); }; auto off=[&](int k){ auto& s=q[k-1]; s.on=false; if(guideDown()){ touched(t); guideRelease(k,s.up); } };
+    for(int k=1;k<=2;k++){ auto& s=q[k-1]; if((k==1?M5.BtnA:M5.BtnB).isPressed()){
+        if(s.on&&!over(s)){ s.up=0; continue; } if(s.on) off(k);   // al lang genoeg los: dit is een nieuwe druk, ook als een trage lus het loslaten maar een keer zag
+        if(auto& o=q[2-k]; o.on&&o.up) off(3-k);                    // de andere knop was al los: niet op zijn wachttijd wachten, anders valt deze druk weg
+        s={true,t,0}; if(dark||anyKey()){ key(k,false); armed=false; return; } touched(t); if(!guideDown()) gDownT=t; guidePress(k,t); }
+      else if(s.on){ if(!s.up) s.up=t?t:1; if(over(s)) off(k); } } }
   if(pwrHeld()&&!down){ down=true; skip=dark||dim||anyKey(); if(skip) key(3,false); else { touched(t); guidePress(3,t); } }
   if(pw==PWR_HOLD){ down=false; powerOff(); } else if(pw==PWR_CLICK){ const bool seen=down; down=false; if(seen?skip:dark||dim||anyKey()){ if(!seen) key(3,false); skip=false; } else if(!seen||guideRelease(3,t)) nap(); else touched(t); } }   // niet seen: te kort om te zien, of een oude voedingschip die alleen drukken meldt
 // classic en launcher: de knoppen gaan hierna gewoon naar key(); dit laat guide.h meekijken voor de labels, de ring en het infoscherm. false: deze druk is van het infoscherm en doet verder niets.
