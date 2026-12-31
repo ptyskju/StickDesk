@@ -142,7 +142,7 @@ bool uiShow(Cv& c, Screen s, Ui& u, uint32_t t, bool on);  // hetzelfde, met de 
 struct Act { const char* word; void (*run)(); int ms; const char* no; };   // word: nullptr = niets. ms: zo lang vasthouden, bij een druk 0. no: waarom het nu niet kan
 struct View { Act tap[3], hold[3]; bool live, watch; uint8_t out; };  // [0] KEY1, [1] KEY2, [2] aan/uit; daar is ms 0 bij hold: twee keer drukken. live: er loopt hier iets waar je naar kijkt, dan geen uitleg eroverheen. watch: classic en launcher, de knoppen doen zelf hun werk en guide.h legt alleen uit. out: bit 0 KEY1, bit 1 KEY2: lang ingedrukt sluit die het infoscherm
 enum { TIPS_ON, TIPS_OFF=2 }; enum { GS_TICK, GS_LAND, GS_NO, GS_COUNT };   // geluid: ingedrukt, vasthouden gelukt, kan niet
-enum { GUIDE_VER=4, GUIDE_SCREENS=32, GUIDE_DONE=80 }; struct GuideSaved { uint8_t ver, click, tips, back, n[GUIDE_SCREENS][3]; }; extern GuideSaved guideKept;   // bewaard: knopgeluid, uitleg, hoe vaak je al terugging, en per scherm hoe ver elk label geleerd is; zie gLearn() in guide.h
+enum { GUIDE_VER=4, GUIDE_OLD=2, GUIDE_SCREENS=32, GUIDE_DONE=80 }; struct GuideSaved { uint8_t ver, click, tips, back, n[GUIDE_SCREENS][3]; }; extern GuideSaved guideKept;   // bewaard: knopgeluid, uitleg, hoe vaak je al terugging, en per scherm hoe ver elk label geleerd is; zie gLearn() in guide.h
 void guideInit(View (*view)(), void (*play)(int sound));
 void guidePress(int k, uint32_t t);                      // 1 = KEY1, 2 = KEY2, 3 = aan/uit-knop
 bool guideRelease(int k, uint32_t t);                    // true: de aan/uit-knop is kort ingedrukt

@@ -85,7 +85,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **Etykiety** przy przyciskach pokazują, co robią, w kolorach Twojego motywu. Zostają przez 12 sekund albo do naciśnięcia przycisku. W `classic` i `launcher` najpierw widzisz, co robi naciśnięcie, a potem przytrzymanie.
 - **Kropka w pierścieniu** oznacza przytrzymanie. Pierścień domyka się, gdy trzymasz przycisk, i gdy jest zamknięty, akcja się wykonuje. Brak pierścienia oznacza, że przytrzymanie tego przycisku nie robi na tym ekranie nic szczególnego.
 - **KEY1 i KEY2 razem** pokazują rysunek StickDesk, obrócony tak, jak go trzymasz, i wszystko, co przyciski robią na tym ekranie. Możesz je tam wypróbować: podświetlają się i nic nie robią. Aby zamknąć, znów naciśnij oba albo przytrzymaj KEY1 (`launcher`: KEY2, `classic`: dowolny z nich).
-- **Podpowiedzi** w Ustawieniach (lub na stronie ustawień) resetują etykiety: StickDesk wraca do zegara i pokazuje każdą jeszcze raz. Tak samo działa wybranie innego układu. **Dźwięk klawiszy** wyłącza krótkie kliknięcia.
+- **Podpowiedzi** w Ustawieniach (lub na stronie ustawień) wyłączają etykiety. Włącz je ponownie, aby znów zobaczyć każdą z nich. Każdy układ pamięta, co już znasz, także po aktualizacji. **Dźwięk klawiszy** wyłącza krótkie kliknięcia.
 
 Przytrzymanie trwa w `classic` i `launcher` pół sekundy, a sekundę, aby wyzerować Licznik. Jeśli puścisz wcześniej, liczy się jako zwykłe naciśnięcie.
 
@@ -99,7 +99,7 @@ Przytrzymanie trwa w `classic` i `launcher` pół sekundy, a sekundę, aby wyzer
 - **Przytrzymanie KEY1** (0,8 sekundy) cofa o jeden ekran.
 - **Przytrzymanie KEY2** (1,2 sekundy) zeruje Minutnik, Stoper, Pomodoro i Licznik. W Trackerach pomija znaleziony tracker, a w Google TV paruje ponownie, gdy łączenie trwa zbyt długo.
 - **Przycisk zasilania:** wyłącza lub włącza ekran. Przytrzymaj go 3 sekundy, aby wyłączyć StickDesk.
-- **Etykiety:** jeśli przez 3 sekundy nic nie naciśniesz, wracają, najwyżej trzy razy na jedną wizytę i nigdy nad działającym minutnikiem, stoperem, Pomodoro ani nagraniem. Etykieta znika na stałe, gdy użyjesz tego przycisku dwa razy na tym ekranie albo widzisz ją łącznie przez 8 sekund. **Dłużej: Wstecz** zostaje, aż cofniesz się dwa razy; do tego czasu menu za każdym razem pokazuje wszystkie etykiety. Jeśli puścisz, zanim pierścień się zamknie, nic się nie stanie. Gdy czegoś nie da się zrobić, szara etykieta mówi dlaczego.
+- **Etykiety:** jeśli przez 3 sekundy nic nie naciśniesz, wracają, raz na jedną wizytę i nigdy nad działającym minutnikiem, stoperem, Pomodoro ani nagraniem. Etykieta znika na stałe, gdy użyjesz tego przycisku dwa razy na tym ekranie albo widzisz ją łącznie przez 8 sekund. **Dłużej: Wstecz** zostaje, aż cofniesz się dwa razy; do tego czasu menu za każdym razem pokazuje wszystkie etykiety. Jeśli puścisz, zanim pierścień się zamknie, nic się nie stanie. Gdy czegoś nie da się zrobić, szara etykieta mówi dlaczego.
 
 **`classic`** działa jak StickWatch 1.1.0. **Przytrzymanie KEY2** wraca do zegara z każdego ekranu, także z menu. Przycisk zasilania restartuje wtedy StickDesk, dwa naciśnięcia go wyłączają, a przytrzymanie przez 2 sekundy uruchamia tryb pobierania.
 

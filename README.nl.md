@@ -85,7 +85,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **Labels** naast de knoppen laten zien wat ze doen, in de kleuren van je thema. Ze blijven 12 seconden staan, of tot je iets indrukt. Bij `classic` en `launcher` zie je eerst wat een druk doet en daarna wat lang drukken doet.
 - **Een stip in een ring** betekent lang drukken. De ring loopt dicht zolang je vasthoudt, en is hij dicht, dan gebeurt het. Zie je geen ring, dan doet lang drukken met die knop daar niets bijzonders.
 - **KEY1 en KEY2 samen** toont een tekening van StickDesk, gedraaid zoals je hem vasthoudt, met alles wat de knoppen op dit scherm doen. Probeer ze daar gerust: ze lichten op en doen niets. Sluiten: weer beide knoppen, of lang KEY1 (`launcher`: lang KEY2, `classic`: een van beide).
-- **Knoppenuitleg** bij Instellingen (of op de instellingenpagina) reset de labels: terug naar de klok, en elk label verschijnt nog een keer. Dat gebeurt ook als je een andere knoppenset kiest. **Knopgeluid** zet de korte tikjes uit.
+- **Knoppenuitleg** bij Instellingen (of op de instellingenpagina) zet de labels uit. Zet ze weer aan om elk label opnieuw te zien. Elke knoppenset onthoudt wat je al kent, ook na een update. **Knopgeluid** zet de korte tikjes uit.
 
 Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om Teller te wissen. Laat je eerder los, dan telt het als een gewone druk.
 
@@ -99,7 +99,7 @@ Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om
 - **Lang KEY1** (0,8 seconde) gaat één scherm terug.
 - **Lang KEY2** (1,2 seconde) zet Timer, Stopwatch, Pomodoro en Teller terug naar het begin. Bij Trackers negeert het de tag, en bij Google TV koppelt het opnieuw als verbinden te lang duurt.
 - **Aan/uit-knop:** zet het scherm uit, of weer aan. Houd hem 3 seconden vast om StickDesk uit te zetten.
-- **Labels:** druk je 3 seconden niets in, dan komen ze terug, hoogstens drie keer per bezoek en nooit over een lopende timer, stopwatch, Pomodoro of opname heen. Een label blijft weg zodra je die knop twee keer op dat scherm hebt gebruikt of het label 8 seconden hebt gezien. **Lang: Terug** blijft tot je twee keer bent teruggegaan; tot dan toont het menu elke keer al zijn labels. Laat je los voordat de ring dicht is, dan gebeurt er niets. Kan iets niet, dan zegt een grijs label waarom.
+- **Labels:** druk je 3 seconden niets in, dan komen ze terug, één keer per bezoek en nooit over een lopende timer, stopwatch, Pomodoro of opname heen. Een label blijft weg zodra je die knop twee keer op dat scherm hebt gebruikt of het label 8 seconden hebt gezien. **Lang: Terug** blijft tot je twee keer bent teruggegaan; tot dan toont het menu elke keer al zijn labels. Laat je los voordat de ring dicht is, dan gebeurt er niets. Kan iets niet, dan zegt een grijs label waarom.
 
 **`classic`** werkt zoals StickWatch 1.1.0. **Lang KEY2** gaat vanaf elk scherm naar de klok, ook vanuit het menu. De aan/uit-knop herstart dan StickDesk, dubbel drukken zet hem uit en 2 seconden vasthouden start de downloadstand.
 

@@ -171,7 +171,7 @@ There are three button sets: `default`, `launcher` and `classic`. A new StickDes
 - **Labels** next to the buttons show what each one does, in the colours of your theme. They stay for 12 seconds, or until you press something. In `classic` and `launcher` you see what a press does first, then what holding does.
 - **A dot in a ring** means holding. The ring closes while you hold, and the action happens when it is closed. No ring means that holding that button does nothing special on that screen.
 - **Press KEY1 and KEY2 together** for a picture of StickDesk, turned the way you hold it, with everything the buttons do right there. Try the buttons in it: they light up and do nothing. Press both again to close it, or hold KEY1 (`launcher`: hold KEY2, `classic`: either one).
-- **Button tips** in Settings (or on the settings page) turns the labels off. Turn them on again to see each one from the start. Choosing another button set does that too. **Key sounds** turns the short ticks off.
+- **Button tips** in Settings (or on the settings page) turns the labels off. Turn them on again to see each one from the start. Each button set remembers what you know, also after an update. **Key sounds** turns the short ticks off.
 
 Holding takes half a second in `classic` and `launcher`, and a second to reset Counter. Let go earlier and it counts as a press.
 
@@ -189,7 +189,7 @@ Holding takes half a second in `classic` and `launcher`, and a second to reset C
 - **Hold KEY2** for 1.2 seconds: back to zero in Timer, Stopwatch, Pomodoro and Counter. In Trackers it ignores the tag, and in Google TV it pairs again if connecting takes too long.
 - **Power button:** turns the screen off, or on again. Hold it for 3 seconds to turn StickDesk off.
 
-**Labels:** wait 3 seconds after a press and they come back, up to three times per visit, but never over a running timer, stopwatch, Pomodoro or recording. Each label goes away for good once you have used that button twice on that screen, or have seen the label for 8 seconds. **Hold: Back** stays until you have gone back twice, and until then the menu shows all its labels every time. Let go before the ring is closed and nothing happens. If something isn't possible, a grey label says why.
+**Labels:** wait 3 seconds after a press and they come back, once per visit, but never over a running timer, stopwatch, Pomodoro or recording. Each label goes away for good once you have used that button twice on that screen, or have seen the label for 8 seconds. **Hold: Back** stays until you have gone back twice, and until then the menu shows all its labels every time. Let go before the ring is closed and nothing happens. If something isn't possible, a grey label says why.
 
 A press counts when you let go. If the button also does something when you hold it, holding for longer than 0.4 seconds is no longer a press. Hold KEY2 where that does nothing, and StickDesk points you to KEY1 for going back.
 

@@ -4,7 +4,7 @@
 #pragma once
 
 GuideSaved guideKept; static View (*gView)(); static void (*gPlay)(int);
-enum { G_SHOW=400, G_HOLD=900, G_LEN=12000, G_WAIT=600, G_AGAIN=3000, G_MAX=3, G_BACK=2 };   // korter dan G_SHOW is een druk, daarna zie je wat vasthouden doet. Een uitleg duurt G_LEN, met het label voor vasthouden na G_HOLD. Een druk haalt hem weg; na G_AGAIN zonder druk komt hij terug, hoogstens G_MAX keer per bezoek
+enum { G_SHOW=400, G_HOLD=900, G_LEN=12000, G_WAIT=600, G_AGAIN=3000, G_MAX=1, G_BACK=2 };   // korter dan G_SHOW is een druk, daarna zie je wat vasthouden doet. Een uitleg duurt G_LEN, met het label voor vasthouden na G_HOLD. Een druk haalt hem weg; na G_AGAIN zonder druk komt hij terug, hoogstens G_MAX keer per bezoek
 enum { G_DONE=GUIDE_DONE, G_USE=40 };   // een label is geleerd na 8 s in beeld (elke 100 ms telt voor 1) of twee keer gebruiken; Terug pas na G_BACK keer teruggaan
 static struct { int k; uint32_t t; bool dead,done,both; } gDn; static struct { int k; uint32_t t; } gLet; static Act gTap,gHold; static View gV; static const char* gBoth(bool open);   // gDn: de knop die nu omlaag is, gLet: de laatste die losgelaten is; gTap en gHold: wat hij deed toen hij omlaag ging, want dat stond op het scherm
 static struct { int k; bool hold,off,drain,hint; char w[48]; float p; uint32_t t; int ms; } gNote;   // een label dat even blijft staan: waarom iets niet kan, of vasthouden dat wegloopt
