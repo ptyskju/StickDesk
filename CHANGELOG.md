@@ -2,7 +2,7 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
-## 1.5.4 (in testing)
+## 1.5.4 (31 December 2026)
 Buttons that explain themselves.
 - **New button set: `default`.** A new StickDesk starts with it; after updating you keep the set you have. KEY1 goes in, KEY2 goes to the next one, on every screen. Hold KEY1 to go back, hold KEY2 to reset. The power button turns the screen off and on, or StickDesk itself if you hold it for 3 seconds.
 - **Labels, in every button set.** They sit next to the buttons, in the colours of your theme, and show what each one does. They stay for 12 seconds and come back once when you pause, until you know them. Each button set remembers that, also after an update; the menu repeats them until you have gone back twice. Holding has its own sign: a dot in a ring that closes while you hold. What isn't possible is grey and says why.
@@ -16,7 +16,7 @@ Buttons that explain themselves.
 - Fixed in `default`: a press soon after holding a button could be lost, and the ones after it too.
 - Fixed: the settings page showed the hint for Counter when the connection had closed, instead of how to turn the page on again.
 
-## 1.5.3 (in testing)
+## 1.5.3 (released as part of 1.5.4)
 Something to count on.
 - **New app: Counter**, after Pomodoro in the menu. KEY1 adds one. Or count reps in sets, such as 10 reps in 3 sets: StickDesk beeps once when a set is full and shows which set is next, and beeps three times at the end. The ring has a part for every set. The plain counter fills ten parts, and every next ten goes over them in another of three shades.
 - **Hold KEY1** for a second to go back to zero. At zero, hold KEY1 to choose the plain counter or one of three presets. In `launcher`, **KEY2** takes back a press, also after going back to zero.
