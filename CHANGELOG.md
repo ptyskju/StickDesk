@@ -2,6 +2,10 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
+## Not released yet
+- Fixed: a short press could fail to stop the alarm while it was sounding.
+- All sounds now go through one place, which waits for the speaker.
+
 ## 1.5.4 (31 December 2026)
 Buttons that explain themselves.
 - **New button set: `default`.** A new StickDesk starts with it; after updating you keep the set you have. KEY1 goes in, KEY2 goes to the next one, on every screen. Hold KEY1 to go back, hold KEY2 to reset. The power button turns the screen off and on, or StickDesk itself if you hold it for 3 seconds.
