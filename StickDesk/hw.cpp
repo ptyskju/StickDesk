@@ -6,6 +6,7 @@
 extern "C" {
 #include "src/bmi270/bmi270.h"
 }
+#include "sound.h"
 static constexpr uint8_t PM1=0x6E, IMU=0x68; static constexpr uint32_t F1=100000, F4=400000;
 static auto& bus=M5.In_I2C;
 
@@ -150,7 +151,7 @@ bool irDecode32(const uint16_t* us,uint16_t n,uint32_t& code){
 bool irValid(const uint16_t* us,uint16_t n){ if(n<11) return false; if(us[0]>=1800&&us[1]>=400&&us[1]<=6000) return true; for(int i=0;i<n;i++) if(!((us[i]>680&&us[i]<1080)||(us[i]>1500&&us[i]<2050))) return false; return n>=15&&n<=28; }
 static volatile uint32_t laT[160]; static volatile uint8_t laL[160]; static volatile int laN;
 static void IRAM_ATTR laIsr(){ int n=laN; if(n<160){ laT[n]=micros(); laL[n]=gpio_ll_get_level(&GPIO,(gpio_num_t)PIN_IR_RX); laN=n+1; } }
-void irLearnStart(){ M5.Speaker.end(); irPower(true); pinMode(PIN_IR_RX,INPUT_PULLUP); laN=0; attachInterrupt(PIN_IR_RX,laIsr,CHANGE); }
+void irLearnStart(){ sndOff(); irPower(true); pinMode(PIN_IR_RX,INPUT_PULLUP); laN=0; attachInterrupt(PIN_IR_RX,laIsr,CHANGE); }
 void irLearnStop(){ detachInterrupt(PIN_IR_RX); irPower(false); }
 // Klaar zodra het 12 ms stil is. Een 32-bits code wordt schoon opgebouwd, de rest blijft zoals ontvangen.
 bool irLearnPoll(uint16_t* us,uint16_t& n,uint16_t maxN){
@@ -165,17 +166,17 @@ bool irLearnPoll(uint16_t* us,uint16_t& n,uint16_t maxN){
 static volatile uint32_t irEdges, irE0, irE100; static void IRAM_ATTR irEdge(){ uint32_t n=irEdges+1; irEdges=n; if(n==1) irE0=esp_cpu_get_cycle_count(); else if(n==101) irE100=esp_cpu_get_cycle_count(); }
 static void laShow(const char* w){ int n=laN; Serial.printf("\n%s rust=%d n=%d:",w,digitalRead(PIN_IR_RX),n); for(int i=0;i+1<n&&i<44;i++) Serial.printf(" %c%u",laL[i]?'h':'L',(unsigned)(laT[i+1]-laT[i])); Serial.println(); }
 int irSelfTest(){                              // logic analyzer op de ontvanger + tempo van de draaggolf
-  M5.Speaker.end(); uint8_t bl=M5.Display.getBrightness(); pinMode(PIN_IR_RX,INPUT_PULLUP);
+  sndOff(); uint8_t bl=M5.Display.getBrightness(); pinMode(PIN_IR_RX,INPUT_PULLUP);
   auto listen=[&](const char* w,int ms){ laN=0; attachInterrupt(PIN_IR_RX,laIsr,CHANGE); delay(ms); detachInterrupt(PIN_IR_RX); laShow(w); };
   irPower(false); delay(300); listen("5V uit",400); irPower(true); delay(300); listen("5V aan",400); M5.Display.setBrightness(0); delay(100); listen("5V aan, scherm donker",400); M5.Display.setBrightness(bl); delay(50);
   for(int k=0;k<3;k++){ irDuty=k==2?0.33f:0.5f; irEdges=0; irCount=true; uint32_t t=micros(); irSendKey(k==1?0:1,3); t=micros()-t; irCount=false; float us=(irE100-irE0)/100.f/getCpuFrequencyMhz(); delay(120);
     laN=0; attachInterrupt(PIN_IR_RX,laIsr,CHANGE); irSendKey(k==1?0:1,3); delay(30); detachInterrupt(PIN_IR_RX); Serial.printf("\nZEND merk=%d duur=%uus golven=%u periode=%.2fus",k==1?0:1,(unsigned)t,(unsigned)irEdges,us); laShow("ONTVANG"); delay(120); }
   irDuty=0.5f; irPower(false); return 0; }
 int irMirror(uint32_t code,uint32_t* seenCode){          // zend een Samsung-code en lees de weerkaatsing terug
-  M5.Speaker.end(); irPower(true); pinMode(PIN_IR_RX,INPUT_PULLUP); pn=0; lev(true,4500); lev(false,4500); bits(code,32,560,1690,560,560); lev(true,560); int ok=0;
+  sndOff(); irPower(true); pinMode(PIN_IR_RX,INPUT_PULLUP); pn=0; lev(true,4500); lev(false,4500); bits(code,32,560,1690,560,560); lev(true,560); int ok=0;
   for(int k=0;k<3;k++){ laN=0; attachInterrupt(PIN_IR_RX,laIsr,CHANGE); irSendRaw(pw,pn); delay(8); detachInterrupt(PIN_IR_RX); int n=laN,m=0; static uint16_t d[160]; int i=0; while(i<n&&laL[i]) i++; for(;i+1<n;i++) d[m++]=laT[i+1]-laT[i]; uint32_t c=0; bool g=irDecode32(d,m,c); if(g){ *seenCode=c; if(c==code) ok++; } Serial.printf("SPIEGEL n=%d %s %08X\n",n,g?"gelezen":"-",(unsigned)c); delay(40); }
   return ok; }
 void irSniff(uint32_t ms){                      // legt alles vast wat de ontvanger ziet, voor onderzoek via USB
-  M5.Speaker.end(); irPower(true); pinMode(PIN_IR_RX,INPUT_PULLUP); laN=0; attachInterrupt(PIN_IR_RX,laIsr,CHANGE); Serial.println("\nLUISTER"); uint32_t e=millis()+ms; int c=0;
+  sndOff(); irPower(true); pinMode(PIN_IR_RX,INPUT_PULLUP); laN=0; attachInterrupt(PIN_IR_RX,laIsr,CHANGE); Serial.println("\nLUISTER"); uint32_t e=millis()+ms; int c=0;
   while(millis()<e){ int n=laN; if(n>1&&micros()-laT[n-1]>30000){ Serial.printf("OPNAME %d n=%d:",++c,n); for(int i=0;i+1<n;i++) Serial.printf(" %c%u",laL[i]?'h':'L',(unsigned)(laT[i+1]-laT[i])); Serial.println(); noInterrupts(); laN=0; interrupts(); } delay(3); }
   detachInterrupt(PIN_IR_RX); irPower(false); Serial.println("KLAAR"); }
