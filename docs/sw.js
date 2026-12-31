@@ -1,5 +1,5 @@
 // Service worker of the install page. tools/site.py fills in the two lines below when the site is published.
-// To switch it off after a bad release, see "The offline copy" in README.md.
+// To switch it off after a bad release, see "The offline copy" in BUILDING.md.
 const VERSION = 'dev';
 const FILES = {}; // path: SHA-256
 
