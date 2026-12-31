@@ -2,7 +2,15 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
-## Not released yet
+## 1.6.0 (not released yet)
+Settings without pages.
+- **Settings shows one setting at a time, with all its options.** Each option keeps its place and the coloured button moves to your choice. With more than four, the options roll along. The name of the next setting is always at the bottom, the list rolls on smoothly, and after the last setting the first one comes back.
+- **A QR code for what needs a keyboard.** Location, Shortcut and the new **Alarm time** open a code on StickDesk. Scan it with a phone on the same Wi-Fi, and the settings page opens at exactly that setting. StickDesk shows the new value as soon as it is saved. **Web** does the same for the whole page.
+- **Add Wi-Fi** is now the first line of Saved Wi-Fi, and works the same way.
+- **Changed your mind? KEY2 stops**, at every step, also while StickDesk is still connecting to Wi-Fi or looking for networks to pair with. You go back to the same setting, nothing changes, and Wi-Fi turns off. Connecting used to block the buttons.
+- No saved network yet, or a phone on another one? StickDesk offers pairing, and then goes on with the setting you came from.
+- Weather asks for your location with the same QR code, instead of sending you to Settings.
+- An alarm in the middle of this does no harm: afterwards StickDesk goes on where you were.
 - Fixed: a short press could fail to stop the alarm while it was sounding.
 - All sounds now go through one place, which waits for the speaker.
 

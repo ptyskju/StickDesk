@@ -63,9 +63,14 @@ extern const uint8_t* (*facePic)(uint8_t face, size_t& n);   // tekent een wijze
 void pairStart(Ui& u, const PairCfg& c);
 bool pairTick(Ui& u, PairCfg& c, bool& cfgChanged);   // false als het koppelen klaar of verlopen is
 void pairStop();
-void pairHome();                          // na een gelukte koppeling (PS_OK): sluit het eigen netwerk van StickDesk en zet de instellingenpagina op het nieuwe adres; zonder gebruik gaat die na 30 s uit
+void pairHome(uint32_t max);              // na een gelukte koppeling (PS_OK): sluit het eigen netwerk van StickDesk en zet de instellingenpagina op het nieuwe adres; zonder gebruik gaat die na max ms uit
 // instellingenpagina via het eigen wifi-netwerk. Netwerken toevoegen en vergeten kan daar ook, wachtwoorden zijn er niet te zien
-bool homeStart(char* ip);                 // verbindt (duurt enkele seconden) en geeft het adres, minstens 16 tekens
+enum : uint8_t { HOME_BUSY, HOME_OK, HOME_FAIL };
+void homeAsk();                           // begint te verbinden, in een eigen taak
+uint8_t homePoll(char* ip);               // hoe het gaat. HOME_OK: de pagina staat aan, op ip (minstens 16 tekens); HOME_FAIL: geen bekend netwerk, radio uit
+bool homeHalt();                          // breekt het verbinden af zonder te wachten. Blijf dit vragen: pas bij true is de radio uit en vrij
+bool homeOpened();                        // heeft de telefoon sinds de vorige keer een pagina geopend?
+bool homeAdded(char* ssid);               // is er sinds de vorige keer via de pagina een netwerk bijgekomen? ssid: minstens 33 tekens
 bool homeTick(char* ip, PairCfg& c, bool& cfgChanged);   // c = huidige instellingen; false na 5 minuten stilte of als wifi wegvalt
 bool homeLost();                          // na die false: kwam het doordat wifi wegviel?
 void homeStop();

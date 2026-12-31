@@ -69,7 +69,11 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 
 **Hotspot z telefonu:** nie włączaj go jeszcze. Zeskanuj kod QR w **Połącz z Wi-Fi**, wpisz nazwę i hasło hotspotu, zaznacz **To jest hotspot z telefonu** i dotknij **Połącz**. Włącz hotspot, gdy StickDesk o to poprosi, i zostaw jego ekran otwarty. StickDesk szuka przez 3 minuty. Hotspot musi działać na 2,4 GHz; na iPhonie 12 lub nowszym włącz **Maksymalizuj zgodność**.
 
-**Przez własne Wi-Fi:** gdy StickDesk jest już połączony z siecią, przejdź do **Ustawienia, Web** i naciśnij KEY1 (`launcher`: przytrzymaj KEY1). Na kafelku pojawi się adres IP StickDesk; wpisz go w przeglądarce na urządzeniu w tej samej sieci. Możesz wrócić do zegara i oglądać zmiany na żywo. Aby wyłączyć stronę, naciśnij KEY1 na tym kafelku jeszcze raz.
+**Przez własne Wi-Fi:** niektóre rzeczy łatwiej wpisać na klawiaturze: **Położenie**, **Skrót**, **Godzina budzika** i **Dodaj Wi-Fi** (w **Zapisane Wi-Fi**). Na StickDesk mają strzałkę. Otwórz jedną z nich przyciskiem KEY1 (`launcher`: przytrzymaj KEY1), a StickDesk połączy się z Wi-Fi i pokaże kod QR. Zeskanuj go telefonem w tej samej sieci, a strona otworzy się przy tym ustawieniu. Po zapisaniu nowa wartość od razu pojawia się na StickDesk. **Ustawienia, Web** robi to samo dla całej strony. Obok kodu jest adres IP, do wpisania w innej przeglądarce.
+
+- **Jednak nie?** Naciśnij KEY2, także w trakcie łączenia. Wracasz do tego samego ustawienia, nic się nie zmienia, a Wi-Fi jest wyłączone.
+- **Gotowe:** naciśnij KEY1, a strona się wyłączy. Albo naciśnij KEY2, aby przejść do następnego ustawienia: strona zostaje włączona, więc następny kod pojawia się od razu. Możesz też wrócić do zegara i oglądać zmiany na żywo.
+- **Telefon jest w innej sieci albo StickDesk nie zna żadnej?** Naciśnij KEY1, aby połączyć StickDesk z siecią. Potem wróci tam, gdzie był.
 
 - Strona wyłącza się sama 5 minut po ostatnim otwarciu lub zmianie (po parowaniu już po 30 sekundach, jeśli jej nie otworzysz) oraz gdy otworzysz funkcję, która potrzebuje radia, np. Skan Wi-Fi. Przez ten czas StickDesk nie zasypia, co zużywa baterię.
 - Nie ma hasła: dopóki strona jest włączona, każdy w Twojej sieci Wi-Fi może zmienić ustawienia. Może też zobaczyć nazwy zapisanych sieci oraz dodawać je i usuwać. Zapisanych haseł nigdy nie widać. Hasło dodane w ten sposób jest przesyłane przez Wi-Fi bez dodatkowego szyfrowania.
@@ -77,7 +81,7 @@ Na StickDesk otwórz **Ustawienia, Połącz z Wi-Fi** i zeskanuj kod QR. Na gór
 ## Przyciski
 KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekranem, KEY2 jest po prawej, a przycisk zasilania po lewej. Są trzy układy przycisków: `default`, `launcher` i `classic`. Nowy StickDesk zaczyna z `default`; po aktualizacji zostaje Twój układ. Układ wybierasz w **Ustawienia, Przyciski** albo na stronie ustawień, gdzie rysunek pokazuje, co robi każdy przycisk. W `classic` **przytrzymanie KEY2** wraca z każdego innego ekranu do zegara. W `launcher` cofa o jeden ekran; w `default` robi to **przytrzymanie KEY1**.
 
-**Skrót:** **przytrzymanie KEY2 na zegarze** otwiera wybraną aplikację, w każdym układzie przycisków. Wybierasz ją na stronie ustawień w części **Przyciski**; StickDesk pokazuje tylko bieżący wybór, w **Ustawienia, Skrót**. Może to być także aplikacja wyłączona w menu. W `classic` skrót zastępuje zmianę stylu cyfr, który wybierzesz też w Ustawieniach.
+**Skrót:** **przytrzymanie KEY2 na zegarze** otwiera wybraną aplikację, w każdym układzie przycisków. Wybierasz ją na stronie ustawień w części **Przyciski**; **Ustawienia, Skrót** na StickDesk pokazuje kod QR, który otwiera stronę w tym miejscu. Może to być także aplikacja wyłączona w menu. W `classic` skrót zastępuje zmianę stylu cyfr, który wybierzesz też w Ustawieniach.
 
 **Kropki** pokazują, że możesz przechodzić dalej: każde naciśnięcie przesuwa aktywną kropkę o jedno miejsce. Do pięciu pozycji każda ma swoją kropkę. Gdy jest ich więcej, aktywna kropka wraca na środek, a rząd przesuwa się razem z nią, więc możesz krążyć bez końca. Zobaczysz je w menu, Ustawieniach, Pogodzie, Nauce i na listach. W `default` i `launcher` także w szczegółach Wi-Fi, gdzie możesz przechodzić między sieciami.
 
@@ -91,7 +95,9 @@ Przytrzymanie trwa w `classic` i `launcher` pół sekundy, a sekundę, aby wyzer
 
 **Zanim ekran zgaśnie** na baterii, przyciemnia się na półtorej sekundy. Naciśnięcie przycisku w tym momencie tylko podtrzymuje działanie StickDesk i nic więcej nie robi.
 
-![Ustawienia jako kafelki, z kropkami na pasku](docs/img/settings.png)
+**W Ustawieniach** widać opcje każdego ustawienia, a naciśnięcie przesuwa kolorowy przycisk na następną. Na dole jest nazwa następnego ustawienia. Po ostatnim wraca pierwsze.
+
+![Ustawienia: opcje jako przyciski i Położenie z kodem QR](docs/img/settings.png)
 
 **`default`**: **KEY1 wchodzi, przytrzymany wychodzi. KEY2 przechodzi dalej.** Tak jest na każdym ekranie:
 - **KEY1** robi to, do czego służy ekran: otwiera, zmienia, wysyła, uruchamia lub zatrzymuje.
@@ -107,7 +113,7 @@ Przytrzymanie trwa w `classic` i `launcher` pół sekundy, a sekundę, aby wyzer
 |---|---|---|---|
 | Zegar | menu | następny motyw | następna tarcza (przytrzymaj: inny styl cyfr albo Twój skrót) |
 | Menu | otwórz | otwórz | następna pozycja |
-| Listy | następny wiersz | szczegóły (Wi-Fi), usuń (Zapisane Wi-Fi) | wstecz |
+| Listy | następny wiersz | szczegóły (Wi-Fi), dodaj lub usuń (Zapisane Wi-Fi) | wstecz |
 | Podczerwień | wyślij | wstecz | następna funkcja |
 | Google TV | wyślij | wstecz (bez połączenia: sparuj ponownie) | następna funkcja |
 | Chromecast | wyślij, wybierz urządzenie | wstecz | następna funkcja, następne urządzenie |
