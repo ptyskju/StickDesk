@@ -10,7 +10,7 @@ Arduino IDE, board **ESP32S3 Dev Module** with esp32 core 3.3.13:
 - Flash Size: 8MB, Partition Scheme: 8M with spiffs, PSRAM: OPI PSRAM
 - Libraries: M5Unified 0.3.3, M5GFX 0.3.3, NimBLE-Arduino 2.6.1
 
-`python3 tools/deps.py` shows which of these have a newer version.
+`python3 tools/deps.py` shows which of these have a newer version. The [Dependencies workflow](https://github.com/ptyskju/StickDesk/actions/workflows/deps.yml) runs it every Monday and opens an issue when something newer comes out. Close the issue to ignore those versions. If a version can't be looked up, the run fails. GitHub switches weekly runs off after 60 days without activity in the repository, and mails you about it.
 
 Or with arduino-cli:
 

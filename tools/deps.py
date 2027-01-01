@@ -3,9 +3,10 @@
 
   python3 tools/deps.py
 
-Changes nothing. Exit code 0: all current, 1: something is behind, 2: a version couldn't be looked up, so the answer is not complete.
+Changes nothing. Exit code 0: all current, 1: something newer exists, 2: a version couldn't be looked up, so the answer is not complete.
+.github/workflows/deps.yml runs this every week and puts the table in an issue.
 """
-import gzip, json, pathlib, re, sys, urllib.request
+import gzip, json, pathlib, re, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORE = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
@@ -14,8 +15,15 @@ NPM = "https://registry.npmjs.org/esp-web-tools"
 
 
 def get(url):
-    with urllib.request.urlopen(url, timeout=60) as r:
-        data = r.read()
+    for wait in (5, 20, None):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                data = r.read()
+            break
+        except OSError:
+            if wait is None:
+                raise
+            time.sleep(wait)
     return json.loads(gzip.decompress(data) if url.endswith(".gz") else data)
 
 
@@ -61,9 +69,9 @@ def main():
             print(f"{name:16}{v:>9}{'?':>12}{'?':>9}")
             continue
         same = [x for x in r if key(x)[0] == key(v)[0]]
-        late = key(r[-1]) > key(v)
-        behind |= late
-        print(f"{name:16}{v:>9}{same[-1] if same else '-':>12}{r[-1]:>9}{'   behind' if late else ''}")
+        note = "   behind" if same and key(same[-1]) > key(v) else "   new major" if key(r[-1]) > key(v) else ""
+        behind |= bool(note)
+        print(f"{name:16}{v:>9}{same[-1] if same else '-':>12}{r[-1]:>9}{note}")
     print("\nNewer is not always safer: read the advisories before updating, see CLAUDE.md.")
     return 2 if unknown else int(behind)
 
