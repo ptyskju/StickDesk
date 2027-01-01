@@ -247,7 +247,7 @@ static void common(){                                      // taal, klok, tijdzo
 static bool opened=false; static char added[33];           // de telefoon opende een pagina, en het netwerk dat er via die pagina bij kwam
 static bool home=false; static uint32_t lostT,homeMax;     // home: de pagina loopt via het eigen wifi-netwerk; homeMax: zo lang blijft hij aan zonder gebruik
 static void used(){ pairT0=millis(); homeMax=300000; }
-static bool clock_(PairCfg& c){ int h=-1,m=-1,n=0; const String s=web->arg("t"); if(sscanf(s.c_str(),"%d:%d%n",&h,&m,&n)!=2||n!=(int)s.length()||h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
+static bool clock_(PairCfg& c){ const String s=web->arg("t"); const char* p=s.c_str(); char* e; const long h=strtol(p,&e,10); if(e==p||*e!=':') return false; p=e+1; const long m=strtol(p,&e,10); if(e==p||e!=s.c_str()+s.length()||h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 // Wijzerplaten met vakken: per vak de soort, de plek liggend en staand, en het standaardstukje; per stukje de naam in welke soorten het past, de groep en of het weer ervoor nodig is.
 const uint8_t* (*facePic)(uint8_t face,size_t& n);

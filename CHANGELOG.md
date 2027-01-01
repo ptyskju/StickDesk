@@ -25,6 +25,7 @@ Longer on a battery, and every app tested on an emulated StickDesk. *None of thi
 - **Smaller fixes:** week 53 in January 2027; the seconds on the clock are on time; no "Next" where there is only one; an app you hide on the settings page no longer opens from the menu; a long network name, 1000 minutes on the stopwatch and "100%" next to "79 dagen" fit on the screen; the days change at midnight in time zones with half hours; **Again** in Chromecast works after losing the connection; a timer that has rung doesn't ring again after a restart.
 - **Built with maintained parts again:** ESP32 core 3.3.13 instead of 3.0.2, whose ESP-IDF 5.1 stopped getting security fixes in December 2025. Also M5Unified and M5GFX 0.3.3, and NimBLE-Arduino 2.6.1.
 - **The battery percentage no longer jumps when you plug in.** Charging lifts the voltage at once, and StickDesk took that for charge: 7% became 15% in a minute, while only about 1% had gone in. Now it measures that lift and leaves it out. It shows at most 98% until the charger is done.
+- **The firmware is 7% smaller, and nothing is gone.** Parts of Espressif's libraries that StickDesk never reaches are left out. That leaves more room for new features; you won't notice it in speed or battery life.
 - For research over USB: `g` now also shows the battery voltage before each sleep, so one night shows what each hour costs.
 
 ## 1.6.0 (31 December 2026)
