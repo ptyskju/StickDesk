@@ -21,7 +21,9 @@ void pm1Wake(){ for(int i=0;i<5;i++){ uint8_t b; bool ok=bus.readRegister(PM1,0x
 // De groene led brandt alleen tijdens het laden. Hoog is aan (Q3 op het schema), en dat niveau staat in de chip al klaar. Schakelen gaat met de uitgang: push-pull is aan, en met open-drain kan de chip alleen naar laag trekken, dan houdt R28 de led donker.
 // Zo blijft hij ook uit als de chip er zelf mee wil knipperen, zie pwrWakes(). Bij een herstart en in de downloadstand zet de chip push-pull zelf terug, dus die signalen blijven werken.
 static bool led=false;
-void chargeLed(bool on){ if(on==led) return; led=on; rmw(0x13,0b00100000,on?0:0b00100000); }
+// Aan zetten we elke keer opnieuw, ook als hij al aan hoort te zijn: na een start met de aan/uit-knop bleef hij donker tot de lader er opnieuw in ging, dus de chip verandert hem zelf ook.
+// 0x06 bit 4 is het niveau. Alleen schrijven na een geslaagde lezing: in dat register zit ook de voeding van de ESP32.
+void chargeLed(bool on){ if(!on&&!led) return; led=on; uint8_t v; rmw(0x13,0b00100000,0b00100000); if(!on) return; if(bus.readRegister(PM1,0x06,&v,1,F1)&&(v&2)&&!(v&16)) wr(0x06,v|16); rmw(0x13,0b00100000,0); }
 bool charging(){ uint8_t v; return bus.readRegister(PM1,0x12,&v,1,F1)&&!(v&1); }   // G0 komt van de lader: laag zolang hij laadt
 void pm1Setup(){
   pm1Wake();

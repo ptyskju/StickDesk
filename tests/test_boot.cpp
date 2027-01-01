@@ -14,4 +14,5 @@ TEST("the settings page answers over Wi-Fi") { start(); open(S_SETTINGS); u.setS
 TEST("weather comes in and shows") { start(); run(200); open(S_WEATHER); CHECK(until([] { return u.wxState == WXS_OK; }, 15000)); CHECK_EQ(u.wx.t, 40); }
 TEST("the display starts after the power was really off") {
   start(); CHECK(displayOk()); hold(POWER, 3500); run(3000); REQUIRE(off()); press(POWER); run(4000); CHECK(!off()); CHECK(displayOk()); CHECK(backlight() > 0);
-  sleepNow(); press(KEY1); run(1000); CHECK(displayOk()); reset(); run(3000); CHECK(displayOk()); }
+  sleepNow(); press(KEY1); run(1000); CHECK(displayOk()); reset(); run(3000); CHECK(displayOk());
+  hold(POWER, 3500); run(3000); REQUIRE(off()); plug(true); run(6000); CHECK(!off()); CHECK(displayOk()); CHECK(backlight() > 0); }

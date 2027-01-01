@@ -59,7 +59,7 @@ bool until(const std::function<bool()>& ok, double maxMs); // run until ok() is 
 void press(int key, double ms = 80); void hold(int key, double ms = 700); void both(double ms = 400);   // press and release, and a little time after it
 void down(int key); void up(int key);
 void plug(bool usb, bool host = false); void wrist(); void walk(uint32_t steps); void turnTo(int rot);   // wrist: the sensor sees a wrist turn. turnTo: 0 to 3, as cfg.rot
-bool asleep(); bool off(); bool displayOk(); bool ledLit(); int backlight(); bool power5v(); bool speakerOn(); // off: the power chip has cut the power; displayOk: the display was started properly, so what is drawn can be seen; power5v: the infrared LED and receiver have power; speakerOn: the amplifier draws current, sound or not
+void pmPoke(uint8_t r, uint8_t v); bool asleep(); bool off(); bool displayOk(); bool ledLit(); int backlight(); bool power5v(); bool speakerOn(); // off: the power chip has cut the power; displayOk: the display was started properly, so what is drawn can be seen; power5v: the infrared LED and receiver have power; speakerOn: the amplifier draws current, sound or not
 double batteryPct();
 void type(const std::string& s);                           // over USB serial
 Reply http(const std::string& method, const std::string& path, const std::vector<std::pair<std::string, std::string>>& args = {}, const std::map<std::string, std::string>& head = {});   // the phone's browser, code 0 = nobody answers

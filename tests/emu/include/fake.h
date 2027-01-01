@@ -66,7 +66,7 @@ QueueHandle_t xQueueCreate(int n, int size); BaseType_t xQueueSend(QueueHandle_t
 // ---- ESP-IDF --------------------------------------------------------------------------------------------------------------------
 typedef int esp_err_t; enum { ESP_OK = 0, ESP_FAIL = -1 }; typedef int gpio_num_t;
 enum esp_sleep_wakeup_cause_t { ESP_SLEEP_WAKEUP_UNDEFINED, ESP_SLEEP_WAKEUP_ALL, ESP_SLEEP_WAKEUP_EXT0, ESP_SLEEP_WAKEUP_EXT1, ESP_SLEEP_WAKEUP_TIMER }; enum { ESP_EXT1_WAKEUP_ANY_LOW };
-esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause(); uint64_t esp_sleep_get_ext1_wakeup_status(); void esp_sleep_enable_timer_wakeup(uint64_t us); void esp_sleep_enable_ext1_wakeup(uint64_t mask, int mode); [[noreturn]] void esp_deep_sleep_start(); int esp_reset_reason(); enum { ESP_RST_SW = 3 }; [[noreturn]] void esp_restart();
+esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause(); uint64_t esp_sleep_get_ext1_wakeup_status(); void esp_sleep_enable_timer_wakeup(uint64_t us); void esp_sleep_enable_ext1_wakeup(uint64_t mask, int mode); [[noreturn]] void esp_deep_sleep_start(); int esp_reset_reason();
 uint32_t esp_random(); uint32_t esp_cpu_get_cycle_count(); enum { ESP_MAC_WIFI_STA }; void esp_read_mac(uint8_t* m, int);
 enum { MALLOC_CAP_INTERNAL = 1, MALLOC_CAP_8BIT = 2, MALLOC_CAP_DMA = 4 }; inline void* heap_caps_malloc(size_t n, int) { return malloc(n); }
 inline int rtc_gpio_deinit(gpio_num_t) { return 0; } struct GpioDev {}; extern GpioDev GPIO; int gpio_ll_get_level(GpioDev*, gpio_num_t p); inline void gpio_ll_input_enable(GpioDev*, gpio_num_t) {}
