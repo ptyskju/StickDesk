@@ -4,11 +4,11 @@ For changing, building and publishing the firmware. To only install it, use the 
 
 ## Build it yourself
 
-Arduino IDE, board **ESP32S3 Dev Module** with esp32 core 3.0.2:
+Arduino IDE, board **ESP32S3 Dev Module** with esp32 core 3.3.13:
 
 - USB CDC On Boot: Enabled, USB Mode: Hardware CDC and JTAG
 - Flash Size: 8MB, Partition Scheme: 8M with spiffs, PSRAM: OPI PSRAM
-- Libraries: M5Unified 0.3.1, M5GFX 0.3.1, NimBLE-Arduino 2.6.0
+- Libraries: M5Unified 0.3.3, M5GFX 0.3.3, NimBLE-Arduino 2.6.1
 
 `python3 tools/deps.py` shows which of these have a newer version.
 
@@ -18,7 +18,7 @@ Or with arduino-cli:
 arduino-cli compile -b esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,FlashSize=8M,PartitionScheme=default_8MB,PSRAM=opi StickDesk
 ```
 
-This gives you both TV remotes in one firmware. To leave one out, add `--build-property "compiler.cpp.extra_flags=-MMD -c -DDESK_CAST=0"` (only Google TV) or the same with `-DDESK_GTV=0` (only Chromecast).
+This gives you both TV remotes in one firmware. To leave one out, add `--build-property "compiler.cpp.extra_flags=-DDESK_CAST=0"` (only Google TV) or the same with `-DDESK_GTV=0` (only Chromecast).
 
 The web pages are in `web/`. After changing one, run `python3 tools/pack.py`, which compresses them into `StickDesk/pages.h`. Fonts and Nixie digits are stored compressed too, and unpacked into PSRAM when first drawn. The workflow also leaves out the Bluetooth role StickDesk doesn't use, see [firmware.yml](.github/workflows/firmware.yml).
 
@@ -62,7 +62,7 @@ To test: `node --test tests/pwa.test.js` (needs Playwright and Chromium).
 ### Test a branch on your StickDesk
 The [test page](https://ptyskju.github.io/StickDesk/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:
 
-- **A branch:** open the workflow, press **Run workflow**, leave **Use workflow from** on `main` and type the branch name. When the run is done, reload the test page and press **Install this build**. There is one test build at a time. It stays until the next one, for as long as GitHub keeps the download (90 days by default).
+- **A branch:** open the workflow, press **Run workflow**, leave **Use workflow from** on `main` and type the branch name. When the run is done, reload the test page and press **Install this build**. It is built with the ESP32 core and libraries that branch pins. There is one test build at a time. It stays until the next one, for as long as GitHub keeps the download (90 days by default).
 - **A file:** choose a `stickdesk.bin` or a full image from your computer. It goes to StickDesk over USB and isn't uploaded.
 
 ### Flash by hand

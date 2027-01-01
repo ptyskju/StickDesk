@@ -13,7 +13,7 @@ import argparse, concurrent.futures, fcntl, os, pathlib, re, subprocess, sys, te
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FAKE = """Arduino WiFi esp_wifi esp_sntp esp_random esp_mac WebServer AsyncUDP Preferences NimBLEDevice NimBLEHIDDevice LittleFS esp_sleep esp_cpu esp_heap_caps
-NetworkClientSecure mdns driver/gpio driver/rtc_io hal/gpio_ll rom/miniz mbedtls/pkcs5""".split()
+NetworkClientSecure mdns driver/gpio driver/rtc_io hal/gpio_ll miniz mbedtls/pkcs5""".split()
 
 
 def main():
