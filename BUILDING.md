@@ -16,7 +16,7 @@ Or with arduino-cli:
 arduino-cli compile -b esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,FlashSize=8M,PartitionScheme=default_8MB,PSRAM=opi StickDesk
 ```
 
-This gives you both TV remotes in one firmware. To leave one out, add `--build-property "compiler.cpp.extra_flags=-MMD -c -DSW_CAST=0"` (only Google TV) or the same with `-DSW_GTV=0` (only Chromecast).
+This gives you both TV remotes in one firmware. To leave one out, add `--build-property "compiler.cpp.extra_flags=-MMD -c -DDESK_CAST=0"` (only Google TV) or the same with `-DDESK_GTV=0` (only Chromecast).
 
 The web pages are in `web/`. After changing one, run `python3 tools/pack.py`, which compresses them into `StickDesk/pages.h`. Fonts and Nixie digits are stored compressed too, and unpacked into PSRAM when first drawn. The workflow also leaves out the Bluetooth role StickDesk doesn't use, see [firmware.yml](.github/workflows/firmware.yml).
 
@@ -25,6 +25,18 @@ To see what that costs, open a serial monitor and send `k`: `wek` is how long th
 The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English","Polski")` and live mostly in `ui.cpp`; those of the web pages are in `web/`. Letters a language needs that the fonts lack are added with `python3 tools/glyphs.py`.
 
 The previews on the settings page are in `docs/previews/`, drawn by StickDesk's own code. After changing how a face or app looks, run `python3 tools/preview.py`. It needs g++, zlib, Pillow and the M5GFX library. They are only online after a push to `main`.
+
+## Test it without a StickDesk
+
+`tests/run.py` compiles StickDesk's own code for a PC and runs it on an emulated StickS3: the power chip, motion sensor, buttons, display, flash, Wi-Fi, Bluetooth, infrared and deep sleep. Time is virtual, so a whole night takes a fraction of a second. It needs Linux, g++ 13 or later, zlib, libcjson (`sudo apt install libcjson-dev`) and the M5GFX and M5Unified libraries.
+
+```
+python3 tests/run.py                        # everything
+python3 tests/run.py timer -t "after sleep" # one file, and only tests with this in their name
+python3 tests/run.py --san                  # also look for memory errors
+```
+
+`--libs` points to the folder with the libraries if they aren't in `~/Arduino/libraries`. Each `tests/test_*.cpp` covers one app or subject; [tests/emu/emu.h](tests/emu/emu.h) shows what a test can do, and `tests/test_battery.cpp` prints what a day costs. The currents in there are estimates: good for comparing two versions, not for predicting battery life. What only a real StickDesk can show still has to be tried on one.
 
 ## Builds and releases
 
