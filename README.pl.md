@@ -229,6 +229,7 @@ Po nowej instalacji obraz jest ustawiony pionowo, na 90°. Aktualizacja zachowuj
 | **270°** pionowo | nad ekranem | po lewej | po prawej |
 
 - Przy zasilaniu z USB zegar pozostaje włączony, a po minucie bez naciśnięcia przycisku przygasa. Na baterii ekran wyłącza się jak zwykle.
+- Zielona dioda świeci tylko podczas ładowania i gaśnie, gdy bateria jest pełna. Gdy podłączysz śpiący StickDesk do ładowarki, ekran zostaje wyłączony i zapala się tylko dioda.
 
 ## Podnoszenie i kroki
 - **Budzenie gestem** włącza ekran, gdy podniesiesz i obrócisz StickDesk. Ma trzy poziomy: normalne, czułe i maks. (domyślny). Gdy włączony jest Tryb nocny, w nocy nie działa, podobnie jak szukanie trackerów i odświeżanie pogody. Wybierz niższy poziom, jeśli StickDesk włącza się zbyt często.

@@ -119,6 +119,7 @@ There is no password: while the page is on, anyone on your Wi-Fi can change the 
 - **Wi-Fi** is 2.4 GHz only, and login pages, as in a hotel, don't work.
 - **Your Wi-Fi password** is stored on StickDesk, unencrypted. Use Erase in the web flasher before you give StickDesk away.
 - **Your phone** is only needed for the setup. StickDesk doesn't show notifications.
+- **The green LED** is on while the battery charges, and off when it is full or unplugged. Plug in a sleeping StickDesk and only the LED comes on; the screen stays off.
 
 ## Build it yourself
 
