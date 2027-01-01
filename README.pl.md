@@ -172,7 +172,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 
 - Kolor tych ekranów mówi, jak bardzo jest źle: dla wiatru od zielonego do czerwonego, dla deszczu od suchej pogody do bardzo prawdopodobnych opadów. Odczuwalna ma kolory temperatury. Szansa na deszcz dotyczy bieżącej godziny; „znów sucho” oznacza co najmniej dwie suche godziny z rzędu.
 - Na dole głównego ekranu widać najbliższe godziny, każdą w jej własnym kolorze.
-- StickDesk odświeża pogodę co 30 minut, także gdy śpi. Na stronie ustawień w części **Aplikacje** możesz wybrać co 15 minut, co godzinę, co 3 godziny albo tylko po otwarciu. Częstsze odświeżanie zużywa więcej baterii.
+- StickDesk odświeża pogodę co 30 minut, także gdy śpi. Gdy przez dłuższy czas nikt nie patrzy na pogodę, robi to coraz rzadziej, aż do raz na 3 godziny; gdy znów spojrzysz, wraca do zwykłego rytmu. Na stronie ustawień w części **Aplikacje** możesz wybrać co 15 minut, co godzinę, co 3 godziny albo tylko po otwarciu. Częstsze odświeżanie zużywa więcej baterii.
 - Gdy włączony jest **Tryb nocny**, pogoda nie odświeża się od 23 do 7. **KEY1** w aplikacji (`launcher`: **przytrzymaj KEY1**) zawsze odświeża ją od razu: pogoda zostaje na ekranie, a pies pokazuje kropki w trakcie pobierania, potem ptaszek albo krzyżyk. Na pozostałych ekranach pogody pojawiają się one na dole.
 - Bez Wi-Fi StickDesk korzysta z ostatniej prognozy, najwyżej przez około dobę. Godzina obok opisu, np. „Deszcz · 14:05”, oznacza, że od tego czasu nie było aktualizacji. Jeśli nie ma w pobliżu Twojego Wi-Fi, StickDesk próbuje coraz rzadziej, w końcu co 2 godziny, dopóki nie otworzysz aplikacji.
 - Wyłączenie aplikacji w menu zatrzymuje też odświeżanie, chyba że jest ona Twoim skrótem.

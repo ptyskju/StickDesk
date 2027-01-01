@@ -172,7 +172,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 
 - De kleur van die schermen zegt hoe erg het is: bij wind van groen naar rood, bij regen van droog naar zeer waarschijnlijk. De gevoelstemperatuur heeft de kleuren van de temperatuur. De kans op regen geldt voor dit uur; "weer droog" betekent minstens twee droge uren achter elkaar.
 - Onderaan het hoofdscherm staan de komende uren, elk in de eigen kleur.
-- StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
+- StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Kijk je een tijd niet naar het weer, dan steeds minder vaak, tot elke 3 uur; zodra je kijkt, gaat het weer gewoon verder. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
 - Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app (`launcher`: **lang KEY1**) werkt het weer altijd meteen bij: het weer blijft in beeld en de hond toont puntjes zolang het bezig is, daarna een vinkje of een kruisje. Op de andere weerschermen staan die onderaan.
 - Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert StickDesk het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
 - Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
