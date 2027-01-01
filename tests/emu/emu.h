@@ -2,7 +2,8 @@
 //
 // Time is virtual: a night takes a fraction of a second, and every run is the same. Deep sleep is real in the way that matters: all variables go back to
 // their start values, only RTC_DATA_ATTR and flash survive, and setup() runs again. The power chip (M5PM1) and the motion sensor (BMI270) answer on the
-// I2C bus with registers, so hw.cpp and the Bosch driver run too. Buttons go through M5Unified's own Button_Class.
+// I2C bus with registers, so hw.cpp and the Bosch driver run too. Buttons go through M5Unified's own Button_Class. The display is a chip too (ST7789):
+// M5GFX's own driver sends it commands and pixels, so a wrong rotation, offset or colour order shows.
 //
 // What it can't tell you: real current, radio range, drawing speed, and anything the chip manuals got wrong. The mAh it reports come from fixed
 // assumptions (see Current below). Use them to compare two versions, not as a promise.
@@ -73,8 +74,12 @@ std::vector<uint16_t> tvKeys();                            // what it received, 
 Stats stats(bool restart = false);
 int count(const char* what);                               // log lines that start with this
 std::string shown();                                       // the log as text, for a failing test
-void shot(const char* file);                               // the last picture sent to the display, as PNG
-uint32_t picture();                                        // its checksum
+struct Picture { int w, h; std::vector<uint16_t> px; };    // 16 bits per pixel, red in the high bits
+std::vector<uint16_t> glass();                             // what the display really shows, 135 x 240 with KEY1 below it, however StickDesk is held. Black while it sleeps
+Picture held();                                            // the same, as you see it: with the side on top that the motion sensor says is up
+Picture lookAt(int rot);                                   // the same, held in this position, 0 to 3 as cfg.rot
+void shot(const char* file);                               // what the display shows, as PNG, turned the way StickDesk draws it
+uint32_t picture();                                        // its checksum, so the same picture upside down counts as the same
 uint8_t pm(uint8_t reg);                                   // a register of the power chip
 std::string meteoJson(int64_t nowS, double temp = 4, int code = 3, int hours = 30);   // what Open-Meteo would send
 

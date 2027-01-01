@@ -35,12 +35,13 @@ The previews on the settings page are in `docs/previews/`, drawn by StickDesk's 
 
 ## Test it without a StickDesk
 
-`tests/run.py` compiles StickDesk's own code for a PC and runs it on an emulated StickS3: the power chip, motion sensor, buttons, display, flash, Wi-Fi, Bluetooth, infrared and deep sleep. Time is virtual, so a whole night takes a fraction of a second. It needs Linux, g++ 13 or later, zlib, libcjson (`sudo apt install libcjson-dev`) and the M5GFX and M5Unified libraries.
+`tests/run.py` compiles StickDesk's own code for a PC and runs it on an emulated StickS3: the power chip, motion sensor, buttons, display chip, flash, Wi-Fi, Bluetooth, infrared and deep sleep. Time is virtual, so a whole night takes a fraction of a second. It needs Linux, g++ 13 or later, zlib, libcjson (`sudo apt install libcjson-dev`) and the M5GFX and M5Unified libraries.
 
 ```
 python3 tests/run.py                        # everything
 python3 tests/run.py timer -t "after sleep" # one file, and only tests with this in their name
 python3 tests/run.py --san                  # also look for memory errors
+python3 tests/gif.py --bg all --turn 90 0   # a GIF of the moving backgrounds while StickDesk is turned
 ```
 
 `--libs` points to the folder with the libraries if they aren't in `~/Arduino/libraries`. Each `tests/test_*.cpp` covers one app or subject; [tests/emu/emu.h](tests/emu/emu.h) shows what a test can do, and `tests/test_battery.cpp` prints what a day costs. The currents in there are estimates: good for comparing two versions, not for predicting battery life. What only a real StickDesk can show still has to be tried on one.
