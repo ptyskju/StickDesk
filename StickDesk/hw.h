@@ -6,9 +6,11 @@
 #define PIN_IRQ  13
 #define PIN_IR_TX 46
 #define PIN_IR_RX 42
+#define PIN_LCD_RST 21
 
 void     i2cStart();                       // alleen nodig als M5.begin() niet is aangeroepen
 void     pm1Wake();
+void     lcdCold();                        // na een koude start, voor M5.begin(): het scherm schoon opstarten
 void     pm1Setup();                       // bewegingssignaal doorgeven aan GPIO13
 void     pm1ClearIrq();
 void     pm1BeforeSleep();                 // scherm- en geluidsvoeding uit, voedingschip laten slapen

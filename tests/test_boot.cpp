@@ -12,3 +12,6 @@ TEST("a wrist turn wakes it") { start(); sleepNow(); wrist(); run(1000); CHECK(!
 TEST("the timer rings while it sleeps") { start(); open(S_TIMER); press(KEY1); CHECK(rt.timer.run); sleepNow(); W.tones.clear(); run(300000); CHECK_EQ(scr, S_ALARM); CHECK(W.tones.size() > 0); }
 TEST("the settings page answers over Wi-Fi") { start(); open(S_SETTINGS); u.setSel = SET_WEB; press(KEY1); REQUIRE(until(pageUp, 10000)); Reply r = http("GET", "/set.json"); CHECK_EQ(r.code, 200); CHECK(r.body.find("\"theme\"") != std::string::npos); r = http("POST", "/set", {{"goal", "9000"}}); CHECK_EQ(r.code, 200); run(300); CHECK_EQ((int)cfg.goal, 9000); }
 TEST("weather comes in and shows") { start(); run(200); open(S_WEATHER); CHECK(until([] { return u.wxState == WXS_OK; }, 15000)); CHECK_EQ(u.wx.t, 40); }
+TEST("the display starts after the power was really off") {
+  start(); CHECK(displayOk()); hold(POWER, 3500); run(3000); REQUIRE(off()); press(POWER); run(4000); CHECK(!off()); CHECK(displayOk()); CHECK(backlight() > 0);
+  sleepNow(); press(KEY1); run(1000); CHECK(displayOk()); reset(); run(3000); CHECK(displayOk()); }
