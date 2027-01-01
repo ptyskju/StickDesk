@@ -152,7 +152,7 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 - Szary przycisk jest chwilowo niedostępny: nic nie jest odtwarzane albo aplikacja na to nie pozwala. Przewijanie nie działa przy większości transmisji na żywo.
 - **Zakończ przesył** zamyka aplikację na Chromecaście.
 - Pierwsze połączenie trwa kilka sekund. Potem StickDesk pamięta router i Chromecasta i nie musi ich już szukać.
-- Po 45 sekundach bez naciśnięcia przycisku ekran gaśnie, ale połączenie trwa do 10 minut od ostatniego naciśnięcia, także po powrocie do zegara. Naciśnij przycisk, aby kontynuować. Zużywa to więcej baterii. Ekrany, które potrzebują radia, np. Skan Wi-Fi, przerywają połączenie.
+- Po 45 sekundach bez naciśnięcia przycisku ekran gaśnie, ale połączenie trwa do 1 minuty od ostatniego naciśnięcia, także po powrocie do zegara. Na stronie ustawień możesz wybrać 3 lub 10 minut. StickDesk wtedy nie śpi, więc zużywa to dużo baterii. Ekrany, które potrzebują radia, np. Skan Wi-Fi, przerywają połączenie.
 - Przez godzinę od użycia połączonego Chromecasta StickDesk łączy się z nim zawczasu, gdy go wybudzisz. Nieudana próba nie uruchamia tej godziny, a jeśli łączenie zawczasu się nie powiedzie, ustaje do następnego użycia Chromecasta.
 - Gdy StickDesk jest połączony, w lewym górnym rogu menu zamiast baterii widać małą ikonę Chromecasta.
 - Poniżej 15% baterii StickDesk nie utrzymuje połączenia i nie łączy się zawczasu.

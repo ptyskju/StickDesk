@@ -38,9 +38,9 @@ struct Current { double sleep = .11, cpu = 28, fast = 22, light = .09, wifi = 70
 struct World {
   std::deque<Ap> aps; std::vector<Tag> tags; std::vector<ChromeDev> casts; std::map<std::string, std::function<std::shared_ptr<Peer>()>> servers;   // servers: "host:port"
   bool ntp = true, tvNear = false; double ppm = 0;           // ppm: how fast the sleep clock runs, + is fast
-  double pct = 80; bool usb = false, host = false; double chargeMa = 180;   // usb: 5 V on the cable, host: a computer on it
+  double pct = 80; bool usb = false, host = false; double chargeMa = 180, liftMv = 110;   // usb: 5 V on the cable, host: a computer on it
   int16_t acc[3] = {0, 8192, 0}; uint32_t steps = 0; std::function<int16_t(double)> mic;   // acc: 8192 = 1 g, this is upright; mic: sample at this time in s
-  bool ledHigh = true;                                       // the LED is lit when the power chip drives its pin high. So says the schematic (Q3, R28); never measured
+  bool ledHigh = true;                                       // the LED is lit when the power chip drives its pin high. So says the schematic (Q3, R28), and the owner saw it lit all the time on the old firmware, which fits only this way round
   uint8_t pmFw = 6;                                         // firmware of the power chip; below 6 it can't report a held button
   std::function<std::string(const std::string& request)> meteo;   // the weather service: request in, the whole HTTP answer out. Empty = a good default
   Current mA;

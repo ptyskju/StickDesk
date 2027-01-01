@@ -152,7 +152,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
 - **Stop casten** sluit de app op de Chromecast.
 - De eerste keer verbinden duurt een paar seconden. Daarna onthoudt StickDesk je router en de Chromecast, en hoeft hij die niet meer te zoeken.
-- Na 45 seconden zonder knopdruk gaat het scherm uit, maar de verbinding blijft tot 10 minuten na je laatste druk staan, ook als je teruggaat naar de klok. Druk op een knop om verder te gaan. Dit kost extra batterij. Schermen die de radio nodig hebben, zoals Wifi-scan, verbreken de verbinding.
+- Na 45 seconden zonder knopdruk gaat het scherm uit, maar de verbinding blijft tot 1 minuut na je laatste druk staan, ook als je teruggaat naar de klok. Op de instellingenpagina kun je daar 3 of 10 minuten van maken. StickDesk slaapt dan niet, dus dat kost veel batterij. Schermen die de radio nodig hebben, zoals Wifi-scan, verbreken de verbinding.
 - Tot een uur nadat je een verbonden Chromecast hebt gebruikt, verbindt StickDesk alvast als je hem wekt. Een mislukte poging start dat uur niet, en lukt alvast verbinden niet, dan stopt het daarmee tot je Chromecast weer gebruikt.
 - Zolang StickDesk verbonden is, staat er linksboven in het menu een klein Chromecast-icoon, op de plek van de accu.
 - Onder 15% batterij blijft StickDesk niet verbonden en verbindt het ook niet alvast.
