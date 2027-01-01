@@ -38,6 +38,9 @@ a{color:inherit}.act{display:flex;flex-wrap:wrap;align-items:center;gap:16px;mar
 <p>Choose the firmware as a .bin file. It goes straight to StickDesk over USB and isn't uploaded anywhere.</p>
 <input type="file" id="file" accept=".bin" aria-label="Firmware file"><p id="note" role="status"></p>
 <esp-web-install-button id="local" hidden><button class="go" slot="activate">Install this file</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></section>
+<section><h2>On trial: starting by itself</h2>
+<p>After installing, this page gives StickDesk a full restart. It should start by itself, also if you held the power button to install. Screen still black? Press the power button once, and report the line below.</p>
+<p id="restart" role="status">Nothing installed yet.</p></section>
 <section><h2>Good to know</h2>
 <p>Leave <b>Erase device</b> unticked to keep your settings. To go back, install from the <a href="../">install page</a> in the same way. An older version can't always read newer settings; it then starts with the standard ones.</p></section>
 </main>
@@ -58,6 +61,10 @@ const url=o=>{const u=URL.createObjectURL(o);urls.push(u);return u},bin=url(new 
 const parts=k=='full'?[{path:bin,offset:0}]:[{path:at('bootloader.bin'),offset:0},{path:at('partitions.bin'),offset:0x8000},{path:at('boot_app0.bin'),offset:0xE000},{path:bin,offset:APP}];
 b.setAttribute('manifest',url(new Blob([JSON.stringify({name:'StickDesk test',version:f.name,new_install_prompt_erase:true,new_install_improv_wait_time:0,builds:[{chipFamily:'ESP32-S3',parts}]})],{type:'application/json'})));
 $('note').textContent=k=='full'?'Full image. This always clears the settings on StickDesk.':'Firmware found, '+(f.size/1e6).toFixed(1)+' MB.';b.hidden=false};
+</script>
+<script type="module">
+import {watch} from './restart.js';
+watch(t=>{document.getElementById('restart').textContent=t});
 </script>
 </body>
 </html>

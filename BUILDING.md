@@ -43,7 +43,7 @@ One-time setup:
 - **For yourself:** open https://ptyskju.github.io/StickDesk/?nosw. If that doesn't help, clear the data of `ptyskju.github.io` in your browser's site settings.
 - **For everyone:** copy `tools/sw-off.js` over `docs/sw.js` and merge that into `main`. Browsers pick it up the next time the page is opened, within about 10 minutes, and remove the worker and its copy of the page. The saved firmware stays. To switch it on again, restore `docs/sw.js`.
 
-To test: `node --test tests/pwa.test.js` (needs Playwright and Chromium).
+To test: `node --test tests/pwa.test.js` (needs Playwright and Chromium). `tests/restart.test.js` installs from the test page onto a pretend StickS3 and checks that it starts afterwards.
 
 ### Test a branch on your StickDesk
 The [test page](https://ptyskju.github.io/StickDesk/test/) installs unfinished firmware from Chrome or Edge, without touching `main` or the normal install page:
