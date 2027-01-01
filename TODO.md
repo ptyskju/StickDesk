@@ -2,6 +2,8 @@
 
 In no particular order. *Notes say what the code already has.*
 
+- [ ] **Move to ESP32 core 3.3.13**, with M5Unified and M5GFX 0.3.3 and NimBLE-Arduino 2.6.1. *Core 3.0.2 is built on ESP-IDF 5.1, which has had no security fixes since December 2025. Tried: it compiles after changing `<rom/miniz.h>` to `<miniz.h>` in `unpack.cpp`, 51 KB larger. Not 3.3 with an ESP-IDF below 5.5.6, because of CVE-2026-113783. Needs a round on a real StickS3: sleep and its current, Wi-Fi, pairing, both TV remotes, trackers, infrared, sound.*
+- [ ] **Check the certificate of the weather service.** *`setInsecure()` in `weather.cpp`: someone on the same network could send made-up weather. The core has a certificate bundle.*
 - [ ] **OTA updates** over Wi-Fi. *The `default_8MB` partition scheme already has two app slots.*
 - [ ] **Choose sounds** for alarm, timer and Pomodoro. *The alarm beep is hard-coded in `desk.cpp`.*
 - [ ] **Snooze** for the alarm.

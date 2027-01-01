@@ -10,6 +10,8 @@ Arduino IDE, board **ESP32S3 Dev Module** with esp32 core 3.0.2:
 - Flash Size: 8MB, Partition Scheme: 8M with spiffs, PSRAM: OPI PSRAM
 - Libraries: M5Unified 0.3.1, M5GFX 0.3.1, NimBLE-Arduino 2.6.0
 
+`python3 tools/deps.py` shows which of these have a newer version.
+
 Or with arduino-cli:
 
 ```
