@@ -31,6 +31,7 @@ Longer on a battery, and every app tested on an emulated StickDesk. *None of thi
 - **The battery percentage no longer jumps when you plug in.** Charging lifts the voltage at once, and StickDesk took that for charge: 7% became 15% in a minute, while only about 1% had gone in. Now it measures that lift and leaves it out. It shows at most 98% until the charger is done.
 - **The firmware is 7% smaller, and nothing is gone.** Parts of Espressif's libraries that StickDesk never reaches are left out. That leaves more room for new features; you won't notice it in speed or battery life.
 - For research over USB: `g` now also shows the battery voltage before each sleep, so one night shows what each hour costs.
+- **The next clock face appears from the side of KEY2 in every position.** At 180° and 270° it came from the opposite side.
 
 ## 1.6.0 (31 December 2026)
 Settings without pages.
