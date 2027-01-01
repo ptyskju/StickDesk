@@ -43,13 +43,14 @@ static bool pwrOwn, pwrDown, pwrLong, pwrSkip, pwrOld, pwrFlag; static uint32_t 
 static bool pwrRead(uint8_t& v){ return bus.readRegister(PM1,0x48,&v,1,F1); }   // bit 0: nu ingedrukt, bit 7: ingedrukt geweest (wist zichzelf)
 bool pwrHolds(){ return !pwrOld; }
 bool pwrHeld(){ return pwrOwn&&pwrDown&&!pwrLong; }
-void pwrAwake(bool own){ uint8_t v; pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); pwrOld=pwrSw&&pwrSw<6;
+void pwrAwake(bool own){ uint8_t v; rmw(0x13,0b00100000,0); pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); pwrOld=pwrSw&&pwrSw<6;
   if(!own){ rmw(0x16,0b00001100,0b00000100); pwrAsleep(false); return; }   // G1 weer een onderbreking, zoals pm1Setup
   if(!pwrOld) rmw(0x16,0b00001100,0);                    // G1 geen onderbreking: samen met een uitgeschakelde herstart laat de chip anders zijn led knipperen
   wr(0x49,0xBB); wr(0x4A,pwrOld?0x00:0x01); if(pwrOld) wr(0x42,0); else pwrRead(v); pwrDown=pwrLong=pwrFlag=false; pwrSkip=!pwrOld; pwrT0=millis(); }   // de druk die StickDesk aanzette telt niet mee
 const char* pwrInfo(){ static char b[64]; snprintf(b,sizeof b,"PM1 %u.%u %s cfg %02X btn %02X n %u",pwrHw,pwrSw,pwrOld?"irq":pwrFlag?"flag":"reg",rd(0x49),pwrLast,pwrN); return b; }   // voor de voettekst van de instellingenpagina
 void pwrAsleep(bool own){ wr(0x49,own?0xAA:0x2A); wr(0x4A,0x00); }
 void pwrWakes(bool wrist){ while(pwrOwn&&pwrN&&millis()-pwrT1<450) delay(5);   // de chip meldt een klik pas 250 ms na het loslaten; die van het uitzetten mag hem niet meteen weer wekken
+  rmw(0x13,0b00100000,0b00100000);          // in deze stand knippert de chip de hele nacht met zijn led, tot 10 keer per seconde. Met de uitgang op open-drain kan hij alleen nog naar laag trekken, en laag is uit: R28 op het schema houdt de led dan donker. pwrAwake() zet het terug
   wr(0x49,0xAB); wr(0x4A,0x01); wr(0x43,wrist?0x0F:0x1F); wr(0x45,0x06); }   // geen herstart en geen dubbelklik = uit; G1 trekt PIN_IRQ laag bij een klik (0x45 bit 0) en bij de bewegingssensor (0x43 bit 4)
 int pwrPoll(){
   if(!pwrOwn) return PWR_NONE;

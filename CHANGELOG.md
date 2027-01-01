@@ -3,9 +3,10 @@
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
 ## Not released yet
-Fewer Wi-Fi connections.
+Longer on a battery.
 - **Weather rests when nobody looks.** After each update that nobody saw, StickDesk waits twice as long for the next one, up to 3 hours. The forecast on the screen keeps following the clock. Look at the weather, and the time you chose applies again. Left alone, StickDesk now connects about 6 times a day instead of 33.
 - **The clock is set together with the weather**, once a day, instead of connecting separately at 4 am. Without automatic weather updates it still does that at 4 am.
+- In `default`, StickDesk should now keep the green LED dark while it sleeps; the power chip blinks it in that state. *Not tested on a device yet.*
 - For research over USB: `g` now also shows the battery voltage before each sleep, so one night shows what each hour costs.
 
 ## 1.6.0 (31 December 2026)
