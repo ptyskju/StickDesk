@@ -44,7 +44,7 @@ This replaces the firmware on your StickS3. You can always put the factory firmw
 
 **StickS3 not found?** If it runs StickDesk, wake it with KEY1 while it is on the USB cable and try again. With other firmware, or the button set `classic`, hold the power button for about 2 seconds until the green LED blinks.
 
-**Screen black after installing?** Press the power button once.
+**Screen black after installing?** Press the power button once. That is normal if you held the power button to install: the chip then stays in download mode until a real restart, and the installer's restart over USB isn't one.
 
 <details>
 <summary><b>If it no longer starts and USB doesn't find it</b></summary>
