@@ -139,7 +139,7 @@ static void bits(uint64_t v,int n,uint16_t m1,uint16_t s1,uint16_t m0,uint16_t s
 bool irSendKey(uint8_t brand,uint8_t key){
   static const uint64_t code[TV_BRANDS][5]={{0xE0E040BF,0xE0E0E01F,0xE0E0D02F,0xE0E0F00F,0xE0E0807F},{0x20DF10EF,0x20DF40BF,0x20DFC03F,0x20DF906F,0x20DFD02F},{0xA90,0x490,0xC90,0x290,0xA50},{0x0C,0x10,0x11,0x0D,0x38},
     {0x40040100BCBDULL,0x400401000405ULL,0x400401008485ULL,0x400401004C4DULL,0x40040100A0A1ULL},{0x02FD48B7,0x02FD58A7,0x02FD7887,0x02FD08F7,0x02FDF00F},{0x00FDB04F,0x00FD22DD,0x00FDC23D,0x00FD708F,0x00FD48B7}};
-  if(brand>=TV_BRANDS||key>4) return false; uint64_t v=code[brand][key]; pn=0; uint32_t hz=38000; int rep=1,gap=40; static bool tog=false;
+  if(brand>=TV_BRANDS||key>4) return false; uint64_t v=code[brand][key]; pn=0; uint32_t hz=38000; int rep=1,gap=40; RTC_DATA_ATTR static bool tog=false;
   switch(brand){
     case 0: lev(true,4500); lev(false,4500); bits(v,32,560,1690,560,560); lev(true,560); rep=3; gap=46; break;
     case 2: hz=40000; lev(true,2400); lev(false,600); bits(v,12,1200,600,600,600); pn--; rep=3; gap=25; break;
@@ -152,7 +152,7 @@ bool irSendKey(uint8_t brand,uint8_t key){
 // Een echte code begint met een lange startpuls (NEC, Samsung, Sony, RC6, Panasonic) of is zuiver RC5. De rest is storing van lampen en voeding.
 // Leest een 32-bits code (Samsung, LG, NEC) vanaf het einde: het begin is vaak vervormd omdat de ontvanger nog op sterkte moet komen.
 bool irDecode32(const uint16_t* us,uint16_t n,uint32_t& code){
-  if(!(n&1)) n--; if(n<65) return false; uint32_t v=0; const uint16_t* p=us+n-65;           // 33 pulsen met 32 pauzes ertussen
+  if(n<65) return false; if(!(n&1)) n--; uint32_t v=0; const uint16_t* p=us+n-65;           // 33 pulsen met 32 pauzes ertussen
   for(int i=0;i<32;i++){ uint16_t m=p[2*i],sp=p[2*i+1]; if(m<150||m>1000||sp<200||sp>2400) return false; v=v<<1|(sp>1150); }
   if((((v>>8)^v)&0xFF)!=0xFF) return false; uint8_t a1=v>>24,a2=v>>16; if(a1!=a2&&(uint8_t)~a1!=a2&&a1==0&&a2==0) return false; code=v; return true; }
 bool irValid(const uint16_t* us,uint16_t n){ if(n<11) return false; if(us[0]>=1800&&us[1]>=400&&us[1]<=6000) return true; for(int i=0;i<n;i++) if(!((us[i]>680&&us[i]<1080)||(us[i]>1500&&us[i]<2050))) return false; return n>=15&&n<=28; }
@@ -166,9 +166,11 @@ bool irLearnPoll(uint16_t* us,uint16_t& n,uint16_t maxN){
   static uint16_t d[160]; int m=0,i=0; while(i<e&&laL[i]) i++;
   for(;i+1<e;i++){ uint32_t v=laT[i+1]-laT[i]; d[m++]=v>65000?65000:v; }
   laN=0; n=0; uint32_t code;
-  if(maxN>=67&&irDecode32(d,m,code)){ us[n++]=(code>>24)==(code>>16&0xFF)?4500:9000; us[n++]=4500; for(int k=31;k>=0;k--){ us[n++]=560; us[n++]=code>>k&1?1690:560; } us[n++]=560; return true; }
+  if(maxN>=67&&irDecode32(d,m,code)){ const uint8_t a=code>>24,b=code>>16; const int h=(m&1?m:m-1)-67; const uint16_t lead=h>=0?d[h]:0;   // de startpuls is 4500 (Samsung) of 9000 (NEC), maar de ontvanger kan er iets af halen. Dan beslist het adres
+    us[n++]=(uint8_t)~a==b||lead>6500?9000:lead>3500||a==b?4500:9000; us[n++]=4500; for(int k=31;k>=0;k--){ us[n++]=560; us[n++]=code>>k&1?1690:560; } us[n++]=560; return true; }
   int st=0; while(st+1<m&&!(d[st]>=1800&&d[st+1]>=400)) st+=2; if(st+1>=m) st=0;
-  while(st<m&&n<maxN) us[n++]=d[st++]; return irValid(us,n);
+  while(st<m&&n<maxN) us[n++]=d[st++]; if(st<m){ while(n&&!(n&1&&us[n]>5000)) n--; }   // te lang: alleen de hele herhalingen die passen, en anders niets, want een halve code doet niets
+  return irValid(us,n);
 }
 static volatile uint32_t irEdges, irE0, irE100; static void IRAM_ATTR irEdge(){ uint32_t n=irEdges+1; irEdges=n; if(n==1) irE0=esp_cpu_get_cycle_count(); else if(n==101) irE100=esp_cpu_get_cycle_count(); }
 static void laShow(const char* w){ int n=laN; Serial.printf("\n%s rust=%d n=%d:",w,digitalRead(PIN_IR_RX),n); for(int i=0;i+1<n&&i<44;i++) Serial.printf(" %c%u",laL[i]?'h':'L',(unsigned)(laT[i+1]-laT[i])); Serial.println(); }

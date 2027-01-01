@@ -25,7 +25,7 @@ static void gLearn(int i,int n){ if(gLast<0||gLast>=GUIDE_SCREENS) return; uint8
 static void gLearnHold(int k,int n){ if(gLast<0||gLast>=GUIDE_SCREENS-1) return; uint8_t& v=gLv(k); v=std::min<int>(G_DONE,v+n); }   // i: 0 en 1 zijn de drukken van KEY1 en KEY2, 2 is lang KEY2, op de klok de regel over beide knoppen
 bool guideInfo(){ return gInfo; }
 bool guideDown(){ return gDn.k; }
-bool guideBusy(){ return gDn.k||gTipT||gRuleT||gNote.ms; }   // dan niet dimmen of slapen
+bool guideBusy(){ return (gDn.k&&gNow-gDn.t<15000)||gTipT||gRuleT||gNote.ms; }   // dan niet dimmen of slapen. Zo lang drukt niemand: daarna ligt er iets op de knop, en dan moet het scherm gewoon uit
 static void gWayBack(){ const Act h=gV.hold[0]; if(!h.word) return; char b[48]; gHoldTxt(b,sizeof b,h.word); gLabel(1,true,b,1500,0,false,false,true); }   // hier niets te doen: wijs de weg terug
 static void gFire(int k,bool hold){ gV=gView(); const Act a=hold?gHold:gTap;
   if(gInfo){ gLit={k,hold,gNow}; if(hold){ gPlay(GS_LAND); if(gExit(k)){ gInfo=false; gInfoT=gNow; } } return; }   // KEY1 en KEY2 oefenen hier alleen; die van Terug sluit

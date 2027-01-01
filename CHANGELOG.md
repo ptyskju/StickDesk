@@ -3,11 +3,24 @@
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
 ## Not released yet
-Longer on a battery.
+Longer on a battery, and every app tested on an emulated StickDesk. *None of this has run on a real one yet.*
+- **Something lying on a button no longer empties the battery.** In a bag or under a book, a button that stayed down kept the screen on, or woke StickDesk again and again until it was empty. Now it goes to sleep, ignores that button, and checks every 10 minutes whether it is free again.
+- **One agenda for everything that is due.** Timer, Pomodoro, alarm, weather, clock, trackers and the hourly step count each worked out their own moment to wake up. Now one list does, so they share a wake and can't get in each other's way.
 - **Weather rests when nobody looks.** After each update that nobody saw, StickDesk waits twice as long for the next one, up to 3 hours. The forecast on the screen keeps following the clock. Look at the weather, and the time you chose applies again. Left alone, StickDesk now connects about 6 times a day instead of 33.
-- **The clock is set together with the weather**, once a day, instead of connecting separately at 4 am. Without automatic weather updates it still does that at 4 am.
+- **The clock is set together with the weather**, once a day, instead of connecting separately at 4 am. Without automatic weather updates it still does that at 4 am. Left on the charger it now does so too; before, the clock was never set there.
+- **Searching for Wi-Fi costs less.** Away from your networks, StickDesk listens once and stops: about 2 seconds instead of 7. With a hidden network nearby it tries one of your networks each time, in turn, instead of all of them.
+- **The background check for trackers follows your steps:** every 15 minutes while you walk or while a tag is new, otherwise once an hour. A tag that lies next to you on a desk isn't following you. This halves what the check costs on a day at home.
 - **The green LED now means charging, and nothing else.** It is on while the battery charges and goes out when the charger says it is full, or when you unplug. In `default` it used to blink all night while StickDesk slept. *Not tested on a device yet.*
 - **Plug in a sleeping StickDesk** and the LED comes on, while the screen stays off. Any button turns the screen on.
+- **Buttons work while StickDesk is busy in the background.** A press while it fetched the weather, set the clock or looked for trackers was lost. So were a turn of the wrist, the power button and the charger.
+- **The alarm no longer skips a day.** It could stay silent when it fell during a voice memo, in the same second as the end of a timer, or just when the clock was set. Now it rings as soon as it can, up to 10 minutes late. An alarm set to a time that has just passed waits for the next day.
+- **Setting the clock no longer changes what is running.** Timer, Pomodoro and Stopwatch go on counting correctly when the time on the network turns out to be different.
+- An alarm during pairing or while the Wi-Fi guard is on takes you back there afterwards.
+- **In `classic` and `launcher`, one press no longer counts as several** when the button bounces. `default` already had this.
+- **Trackers:** in a crowd, the tag in your bag is found even with more than 24 devices around. A second tag that follows you is announced too, and one you ignored stays ignored for a week.
+- **Learning a remote** works for RC5 and RC6 remotes, which change their code with every press. Long codes are kept whole or refused, no longer cut in half.
+- **Voice memos** use the full length, and a recording is kept when the battery runs out.
+- **Smaller fixes:** week 53 in January 2027; the seconds on the clock are on time; no "Next" where there is only one; an app you hide on the settings page no longer opens from the menu; a long network name, 1000 minutes on the stopwatch and "100%" next to "79 dagen" fit on the screen; the days change at midnight in time zones with half hours; **Again** in Chromecast works after losing the connection; a timer that has rung doesn't ring again after a restart.
 - While charging, the battery shows at most 98% until the charger is done. Before, it could say Full too early.
 - For research over USB: `g` now also shows the battery voltage before each sleep, so one night shows what each hour costs.
 
