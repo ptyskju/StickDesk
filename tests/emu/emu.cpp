@@ -21,7 +21,7 @@ struct Ev { bool dev; std::function<void()> f; };
 struct Req { std::string method, path; std::vector<std::pair<std::string, std::string>> args; std::map<std::string, std::string> head; Reply r; bool done = false; };
 struct Take { int16_t* b; size_t n; uint32_t hz; int64_t end; }; struct Play { int ch; int64_t end; };
 // What a restart or deep sleep wipes, next to the program's variables
-struct Dev {
+struct Dev { bool soft = false;
   std::vector<Fiber*> fibers; Fiber* cur = nullptr; int64_t boot = 0; uint32_t mhz = 240; bool setUp = false;
   esp_sleep_wakeup_cause_t cause = ESP_SLEEP_WAKEUP_UNDEFINED; uint64_t pins = 0, sleepUs = 0, mask = 0; bool sleeping = false; int64_t sleepT = 0, wakeT = 0;
   struct Isr { void (*f)() = nullptr; int mode = 0; } isr[64]; bool ext5v = false; uint32_t irHz = 38000;
@@ -33,7 +33,7 @@ struct Dev {
 };
 struct State {
   int64_t now = 0, clock = 0, truth = 0; std::multimap<int64_t, Ev> ev; bool inEv = false, off = true, again = false, fail = false; ucontext_t home; Dev* d = new Dev; uint32_t rnd = 12345, turn = 0;
-  int pin[64]; uint8_t pm[256] = {}, pmAwake = 1; int64_t pmT = 0; bool btn = false, btnWas = false, pmLine = true; int64_t btnT = 0; int clicks = 0; uint32_t clickTurn = 0; bool download = false, full = false; bool rstLow = false, panelOk = false;
+  int pin[64]; uint8_t pm[256] = {}, pmAwake = 1; int64_t pmT = 0; bool btn = false, btnWas = false, pmLine = true; int64_t btnT = 0; int clicks = 0; uint32_t clickTurn = 0; bool download = false, full = false; bool soft = false, panelOk = false;
   uint8_t bmi[256] = {}, page[8][16] = {}; uint32_t stepBase = 0; bool wristHit = false; bool phone = false;
   std::vector<uint8_t> px; int w = 0, h = 0; char *snap = nullptr; Stats st = {}; std::map<std::string, std::string> keyOf; Req* req = nullptr;
   State() { for (int& p : pin) p = 1; }
@@ -67,7 +67,7 @@ static void mainTask(void*) { setup(); D->setUp = true; for (;;) { loop(); charg
 static void wipe() { for (Fiber* f : D->fibers) { munmap(f->stack, STACK); delete f; } delete S->d; S->d = new Dev; for (auto i = S->ev.begin(); i != S->ev.end();) i = i->second.dev ? S->ev.erase(i) : std::next(i); S->req = nullptr; }
 __attribute__((no_sanitize("address"))) static void restore(bool keepRtc) { char *a = __data_start, *e = _end, *r = __start_rtcmem, *re = __stop_rtcmem; for (char *p = a, *q = S->snap; p < e; p++, q++) if (!keepRtc || p < r || p >= re) *p = *q; }
 static void boot(bool cold, esp_sleep_wakeup_cause_t why, uint64_t pins) {
-  wipe(); restore(!cold); setenv("TZ", "UTC0", 1); tzset(); S->again = false; S->st.boots += cold; S->st.wakes += !cold; if (cold) { S->clock = -S->now; S->pm[0x13] = 0x1F; }
+  wipe(); restore(!cold); setenv("TZ", "UTC0", 1); tzset(); S->again = false; const bool soft = S->soft; S->soft = false; S->st.boots += cold && !soft; S->st.wakes += !cold; S->panelOk = false; if (cold && !soft) { S->clock = -S->now; memset(S->pm + 0x10, 0, 8); S->pm[0x13] = 0x1F; } D->soft = soft;
   D->cause = why; D->pins = pins; D->cur = nullptr; pass(S->now + 250000); D->boot = S->now; spawn(mainTask, "loop", nullptr); }   // 250 ms: the ROM and the bootloader
 static void sleeper(int64_t to) {                           // asleep: until the clock or a pin says otherwise
   auto low = [] { uint64_t m = 0; for (int i = 0; i < 64; i++) if (D->mask >> i & 1 && !S->pin[i]) m |= 1ull << i; return m; };
@@ -99,22 +99,18 @@ int tinfl_decompress(tinfl_decompressor*, const uint8_t* in, size_t* inN, uint8_
 int mbedtls_pkcs5_pbkdf2_hmac_ext(int, const uint8_t* p, size_t pn, const uint8_t* s, size_t sn, unsigned, uint32_t n, uint8_t* out) { uint32_t h = crc32(crc32(7, p, pn), s, sn); char x[65]; for (uint32_t i = 0; i < n; i++) { out[i] = h >> (i % 4 * 8) ^ i; sprintf(x + 2 * i, "%02x", out[i]); } S->keyOf[x] = std::string((const char*)p, pn); if (D->cur && std::string(D->cur->name) != "loop") nap(900000); else charge(900000); return 0; }   // not the real sum: only this emulator has to recognise it. In a task it runs on the other core, so loop() goes on
 
 // ---- Sleep and pins ------------------------------------------------------------------------------------------------------------
-esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause() { return D->cause; } uint64_t esp_sleep_get_ext1_wakeup_status() { return D->pins; } void esp_sleep_enable_timer_wakeup(uint64_t us) { D->sleepUs = us; } void esp_sleep_enable_ext1_wakeup(uint64_t m, int) { D->mask = m; } int esp_reset_reason() { return D->cause ? 8 : 1; }
+esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause() { return D->cause; } uint64_t esp_sleep_get_ext1_wakeup_status() { return D->pins; } void esp_sleep_enable_timer_wakeup(uint64_t us) { D->sleepUs = us; } void esp_sleep_enable_ext1_wakeup(uint64_t m, int) { D->mask = m; } int esp_reset_reason() { return D->soft ? ESP_RST_SW : D->cause ? 8 : 1; } void esp_restart() { note("restarts itself"); S->soft = S->again = true; home(); abort(); }
 void esp_deep_sleep_start() { M5.Display.bright = 0; D->sleeping = true; D->sleepT = S->now; D->wakeT = S->now + (int64_t)(D->sleepUs / (1 + W.ppm / 1e6)); char b[60]; snprintf(b, sizeof b, "sleep for %.1f s%s", D->sleepUs / 1e6, D->mask >> 13 & 1 ? "" : ", IRQ not armed"); note(b); home(); abort(); }
 static void edge(int p, int v) { if (S->pin[p] == v) return; S->pin[p] = v; if (!live()) return; auto& i = D->isr[p]; if (i.f && (i.mode == CHANGE || (i.mode == FALLING) == !v)) { const bool was = S->inEv; S->inEv = true; i.f(); S->inEv = was; } }
-void pinMode(uint8_t, uint8_t) { charge(1); } int digitalRead(uint8_t p) { charge(1); return S->pin[p]; } 
-// The display. After a real power cut it shows nothing until its reset pin (21) went low and then high with the power on, as the owner saw: backlight on, no picture.
-// Why is an assumption: nothing holds its power switch until the firmware runs. Sleep holds the switch off, and a restart over USB leaves the power on.
-static bool rail() { return S->pm[0x10] & S->pm[0x11] & ~S->pm[0x13] & 4; }
-void digitalWrite(uint8_t p, uint8_t v) { if (p != 21) return; if (!v) S->rstLow = true; else { if (S->rstLow && rail()) S->panelOk = true; S->rstLow = false; } } int gpio_ll_get_level(GpioDev*, gpio_num_t p) { return S->pin[p]; } void attachInterrupt(uint8_t p, void (*f)(), int m) { D->isr[p] = {f, m}; } void detachInterrupt(uint8_t p) { D->isr[p] = {}; }
+void pinMode(uint8_t, uint8_t) { charge(1); } int digitalRead(uint8_t p) { charge(1); return S->pin[p]; } void digitalWrite(uint8_t, uint8_t) {} int gpio_ll_get_level(GpioDev*, gpio_num_t p) { return S->pin[p]; } void attachInterrupt(uint8_t p, void (*f)(), int m) { D->isr[p] = {f, m}; } void detachInterrupt(uint8_t p) { D->isr[p] = {}; }
 
 // ---- The power chip, M5PM1. Registers as in its manual, as far as hw.cpp uses them ----------------------------------------------
 static void pmIrq() { const uint8_t* r = S->pm; const bool on = (r[0x16] >> 2 & 3) == 1 && ((r[0x40] & ~r[0x43] & 0x1F) || (r[0x41] & ~r[0x44] & 0x3F) || (r[0x42] & ~r[0x45] & 7)); S->pmLine = !on; edge(13, !on); }
 static void pmEvent(uint8_t reg, uint8_t bit) { if ((S->pm[0x16] >> 2 & 3) == 1) S->pm[reg] |= bit; pmIrq(); }   // without an interrupt pin the chip clears its flags itself
-static uint16_t cell() { static const uint16_t v[] = {3300, 3500, 3600, 3680, 3740, 3770, 3800, 3850, 3920, 4000, 4080, 4150}; static const uint8_t p[] = {0, 4, 8, 15, 25, 35, 45, 57, 70, 82, 93, 100}; double m = 4150; for (int i = 1; i < 12; i++) if (W.pct <= p[i]) { m = v[i - 1] + (v[i] - v[i - 1]) * (W.pct - p[i - 1]) / (p[i] - p[i - 1]); break; } return m + (charging_() ? W.liftMv : 0) > 4200 ? 4200 : m + (charging_() ? W.liftMv : 0); }   // charging lifts the voltage
+static uint16_t cell() { static const uint16_t v[] = {3300, 3500, 3600, 3680, 3740, 3770, 3800, 3850, 3920, 4000, 4080, 4150}; static const uint8_t p[] = {0, 4, 8, 15, 25, 35, 45, 57, 70, 82, 93, 100}; double m = 4150; for (int i = 1; i < 12; i++) if (W.pct <= p[i]) { m = v[i - 1] + (v[i] - v[i - 1]) * (W.pct - p[i - 1]) / (p[i] - p[i - 1]); break; } return m + (charging_() ? W.liftMv : W.usb ? 0 : W.afterMv) > 4200 ? 4200 : m + (charging_() ? W.liftMv : W.usb ? 0 : W.afterMv); }   // charging lifts the voltage, and it takes a while to settle afterwards (afterMv)
 static uint8_t pmRead(uint8_t r) { switch (r) { case 0x02: return 5; case 0x03: return W.pmFw; case 0x12: return !charging_() | S->pmLine << 1 | 1 << 4; case 0x22: return cell() & 255; case 0x23: return cell() >> 8; case 0x24: return W.usb ? 5000 & 255 : 0; case 0x25: return W.usb ? 5000 >> 8 : 0; case 0x48: { if (W.pmFw < 6) return 0; const uint8_t v = S->btn | S->btnWas << 7; S->btnWas = false; return v; } default: return S->pm[r]; } }
-static void cut() { note("power off"); S->off = true; M5.Display.bright = 0; S->panelOk = false; S->pm[0x10] = S->pm[0x11] = 0; }
-static void pmWrite(uint8_t r, uint8_t v) { if (r >= 0x40 && r <= 0x42) S->pm[r] &= v; else if (r == 0x0C && v == 0xA1) { cut(); home(); } else S->pm[r] = v; pmIrq(); }
+static void cut() { note("power off"); S->off = true; M5.Display.bright = 0; S->panelOk = false; }
+static void pmWrite(uint8_t r, uint8_t v) { if (r >= 0x40 && r <= 0x42) S->pm[r] &= v; else if (r == 0x0C && v == 0xA1) { cut(); home(); } else { if (v != S->pm[r] && ((r == 0x13 && (v ^ S->pm[r]) & 0x1F) || r == 0x10 || r == 0x15 || r == 0x17)) S->panelOk = false; S->pm[r] = v; } pmIrq(); }
 namespace emu { bool ledLit() { return !S->off && !(S->pm[0x13] & 0x20) && !!(S->pm[0x06] & 0x10) == W.ledHigh; } uint8_t pm(uint8_t r) { return S->pm[r]; } }
 // The chip wants to blink its LED when it may report a press but not restart or switch off. It can only do that while the pin is push-pull.
 static void pressPower(bool d) {
@@ -135,7 +131,10 @@ bool m5::Bus::readRegister(uint8_t dev, uint8_t r, uint8_t* b, size_t n, uint32_
 bool m5::Bus::writeRegister(uint8_t dev, uint8_t r, const uint8_t* b, size_t n, uint32_t hz) { if (!bus(dev, n, hz)) return false; for (size_t i = 0; i < n; i++) dev == 0x68 ? r == 0x5E ? void() : bmiWrite(r + i, b[i]) : pmWrite(r + i, b[i]); return true; } bool m5::Bus::writeRegister8(uint8_t dev, uint8_t r, uint8_t v, uint32_t hz) { return writeRegister(dev, r, &v, 1, hz); }
 
 // ---- M5Unified: display, buttons, sound, microphone ------------------------------------------------------------------------------
-void m5::M5Unified::begin(const config_t& c) { if (c.clear_display) S->panelOk = true; charge(140000); Display.awake = true; } void m5::M5Unified::update() { const uint32_t t = millis(); BtnA.setRawState(t, !digitalRead(11)); BtnB.setRawState(t, !digitalRead(12)); }
+void m5::M5Unified::begin(const config_t&) { 
+  // The owner saw: after the power was off there is a backlight but no picture, until StickDesk slept or was restarted over USB. What those two have in common is that the power
+  // chip keeps its pin settings. So here, as an assumption: changing how those pins work takes the picture away, and M5Unified does that itself on the first start.
+  const bool kept = S->pm[0x10] & 4 && !(S->pm[0x13] & 4); S->pm[0x10] |= 0x0C; S->pm[0x13] &= ~0x0C; S->pm[0x11] |= 4; S->panelOk = kept; charge(140000); Display.awake = true; } void m5::M5Unified::update() { const uint32_t t = millis(); BtnA.setRawState(t, !digitalRead(11)); BtnB.setRawState(t, !digitalRead(12)); }
 void m5::Panel::setRotation(int r) { rot = r & 3; deleteSprite(); setColorDepth(16); createSprite(rot & 1 ? 240 : 135, rot & 1 ? 135 : 240); } void m5::Panel::setBrightness(uint8_t b) { bright = b; } void m5::Panel::sleep() { awake = false; bright = 0; } void m5::Power_Class::setExtOutput(bool on) { D->ext5v = on; }
 void emuFrame(lgfx::LGFX_Sprite& c) { S->w = c.width(); S->h = c.height(); S->px.resize(S->w * S->h * 2); memcpy(S->px.data(), c.getBuffer(), S->px.size()); S->st.frames++; charge(D->mhz > 80 ? 20000 : 34000); }   // drawing and sending a picture, a guess
 static void done() { auto& v = D->play; v.erase(std::remove_if(v.begin(), v.end(), [](Play& p) { return p.end <= S->now; }), v.end()); }

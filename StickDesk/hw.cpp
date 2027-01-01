@@ -23,13 +23,6 @@ void pm1Wake(){ for(int i=0;i<5;i++){ uint8_t b; bool ok=bus.readRegister(PM1,0x
 static bool led=false;
 void chargeLed(bool on){ if(on==led) return; led=on; rmw(0x13,0b00100000,on?0:0b00100000); }
 bool charging(){ uint8_t v; return bus.readRegister(PM1,0x12,&v,1,F1)&&!(v&1); }   // G0 komt van de lader: laag zolang hij laadt
-// Na echt uitzetten is de chip zijn instellingen kwijt, en houdt niets de schakelaar van L3B (G2: scherm, microfoon, speaker) vast tot wij er zijn. Het scherm bleef dan zwart met de verlichting aan, want M5.begin() doet hier geen reset.
-// Dus: reset laag, stroom eraf en erop, en dan pas loslaten. Daarna wacht M5GFX zelf nog 200 ms; de ST7789 wil er 120.
-void lcdCold(){
-  digitalWrite(PIN_LCD_RST,LOW); pinMode(PIN_LCD_RST,OUTPUT); digitalWrite(PIN_LCD_RST,LOW);
-  rmw(0x11,0b00000100,0); rmw(0x16,0b00110000,0); rmw(0x13,0b00000100,0); rmw(0x10,0b00000100,0b00000100); delay(100);
-  rmw(0x11,0b00000100,0b00000100); delay(20); digitalWrite(PIN_LCD_RST,HIGH); delay(10);
-}
 void pm1Setup(){
   pm1Wake();
   wr(0x09,0x00);

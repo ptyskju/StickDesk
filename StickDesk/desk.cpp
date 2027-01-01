@@ -153,8 +153,14 @@ static void sunTimes(){                                  // zon op/onder voor de
 static bool anim=false, todo=false;                      // anim: er beweegt iets op het scherm, todo: het nieuwe scherm is getekend maar nog niet begonnen, zie settle()
 // Lading uit de spanning. Laden tilt die meteen op, zo'n 110 mV, en dan leek een accu van 7% na een minuut 15%. Dus in de eerste 30 s aan de lader meten hoeveel hij stijgt boven de laatste stand zonder lader, en dat er tijdens het laden aftrekken. Langer meten telt ook mee wat er echt bij komt.
 static constexpr uint16_t LIFT_MV=110,LIFT_MAX=200; RTC_DATA_ATTR static uint16_t restMv,liftMv=LIFT_MV; RTC_DATA_ATTR static uint32_t liftT;   // zonder laatste stand, na een koude start aan de lader: LIFT_MV
-static uint8_t batRead(bool busy){ const uint16_t mv=batteryMv(); if(!onUsb){ restMv=mv; liftT=0; } if(!busy) return batteryPct(mv);
-  if(!liftT) liftT=nowS(); if(restMv&&nowS()-liftT<30) liftMv=mv>restMv?min<uint16_t>(mv-restMv,LIFT_MAX):0; return min<uint8_t>(batteryPct(mv-liftMv),98); }   // 98: vol is hij pas als de lader dat zegt, en dan gaat ook de led uit
+// Vanaf CV_MV houdt de lader de spanning vast en zakt de stroom, in zo'n kwartier tot een derde. De verhoging zakt mee (liftK), anders blijft de stand op 91% hangen.
+// Net los is de spanning nog te hoog. Tot SETTLE_S daarna telt daarom niet meer dan de laatste stand aan de lader, anders springt 91% naar 100%.
+static constexpr uint16_t CV_MV=4170,SETTLE_S=600; RTC_DATA_ATTR static float liftK=1; RTC_DATA_ATTR static uint16_t estMv; RTC_DATA_ATTR static uint32_t offT; RTC_DATA_ATTR static uint8_t offPct;   // estMv: laatste schatting zonder de lader; 0 = er is niet geladen
+static uint8_t batRead(bool busy){ const uint16_t mv=batteryMv(); static uint32_t t0=0; const float dt=min<uint32_t>(millis()-t0,60000)/1000.f; t0=millis();
+  if(!onUsb){ if(estMv&&!offT){ offT=nowS(); offPct=rt.bat; } const bool settle=offT&&nowS()-offT<SETTLE_S; if(!settle) estMv=0,offT=0; restMv=settle?min(mv,estMv):mv; liftT=0; liftK=1; return settle?min(batteryPct(mv),offPct):batteryPct(mv); }
+  offT=0; if(!busy){ estMv=0; return batteryPct(mv); }
+  if(!liftT) liftT=nowS(); if(restMv&&nowS()-liftT<30) liftMv=mv>restMv?min<uint16_t>(mv-restMv,LIFT_MAX):0; else if(mv>=CV_MV) liftK*=expf(-dt/900);
+  estMv=mv-(uint16_t)(liftMv*liftK); return min<uint8_t>(batteryPct(estMv),98); }   // 98: vol is hij pas als de lader dat zegt, en dan gaat ook de led uit
 static void refresh(){
   static uint32_t slow=0,plug=0; time_t t=time(nullptr); localtime_r(&t,&u.now); u.timeOk=t>1767225600; look(); runNow(); if(!anim&&!todo&&millis()-plug>=2000){ plug=millis(); if((hostSeen()||usbPower())!=onUsb) slow=0; }   // de lader erin of eruit: de led en het scherm volgen binnen 2 s
   if(slow&&(anim||todo||millis()-slow<15000)){ u.steps=rt.steps; return; } slow=millis();
@@ -739,14 +745,17 @@ void setup(){
   esp_sleep_wakeup_cause_t why=esp_sleep_get_wakeup_cause(); for(int p:{PIN_KEY1,PIN_KEY2,PIN_IRQ}){ rtc_gpio_deinit((gpio_num_t)p); } pinMode(PIN_KEY1,INPUT_PULLUP); pinMode(PIN_KEY2,INPUT_PULLUP); pinMode(PIN_IRQ,INPUT_PULLUP); cfgLoad(); slotsLoad(); cntSetsLoad(); guideLoad(); guideInit(view,guidePlay); cfgApply(); facePic=picDraw;
   bool tap=false,cold=rt.magic!=MAGIC||why==ESP_SLEEP_WAKEUP_UNDEFINED; bootWhy=why; bootCold=cold; if(!cold){ i2cStart(); wakeLog(why); ampOn=wlog_[(wlogN+23)%24].pin&3; drift(); cntWatch(); if(why==ESP_SLEEP_WAKEUP_TIMER&&!rt.cntLate) background(); if(rt.cnt.show) detachInterrupt(PIN_KEY1); tap=cntHit||rt.cntLate||keyLow(PIN_KEY1)||(why==ESP_SLEEP_WAKEUP_EXT1&&(esp_sleep_get_ext1_wakeup_status()>>PIN_KEY1&1)); cntHit=rt.cntLate=false; if(cfg.autoRot){ const uint8_t r=imuTurn(cfg.rot); if(r!=cfg.rot){ cfg.rot=r; cfgSoon=true; } } }   // anders staat het eerste beeld nog zoals voor het slapen
   Serial.begin(115200); Serial.setTxTimeoutMs(50);
-  tm_[0]=millis(); i2cStart(); pm1Wake(); if(cold) lcdCold(); M5.In_I2C.release(); tm_[1]=millis();            // voedingschip eerst wekken, anders wordt het scherm niet gevonden
+  tm_[0]=millis(); i2cStart(); pm1Wake(); M5.In_I2C.release(); tm_[1]=millis();            // voedingschip eerst wekken, anders wordt het scherm niet gevonden
   auto c=M5.config(); c.internal_imu=false; c.pmic_button=false;   /* anders wist M5Unified de klik voordat wij hem zien */
   c.output_power=false; c.clear_display=false; c.led_brightness=0; c.fallback_board=m5::board_t::board_M5StickS3; M5.begin(c); sndSetup(); tm_[2]=millis(); displayOn=true; M5.Display.setBrightness(0); M5.BtnA.setHoldThresh(500); M5.BtnB.setHoldThresh(500);
+  // Na echt uitzetten (of na andere firmware) is de voedingschip zijn instellingen kwijt. Zetten we ze terwijl het scherm al loopt, dan blijft dat zwart met de verlichting aan, tot StickDesk slaapt of herstart.
+  // Dus bij een koude start: alles een keer instellen met het licht uit, en dan zelf herstarten. De chip onthoudt het, en nu start het scherm goed. Nergens anders herstart StickDesk zichzelf, dus ESP_RST_SW betekent: dit is de tweede keer.
+  if(cold&&esp_reset_reason()!=ESP_RST_SW){ pm1Setup(); keysPower(); Preferences q; q.begin("diag",false); q.putUInt("why",(uint32_t)esp_reset_reason()); q.end(); esp_restart(); }
   canvas.setColorDepth(16); turn(); uiInit(); if(cold) boot(.1f,TR("opstarten…","starting…","uruchamianie…")); pm1Setup(); keysPower(); knownLoad(); tm_[3]=millis();
   coldBoot=cold;
   if(cold){ memset(&rt,0,sizeof rt); rt.magic=MAGIC; rt.yday=-1; rt.trkAlert=-1; Preferences p; p.begin("watch",true); uint32_t t=p.getUInt("t",0); rt.ppm=ppmKept=p.getShort("ppm",0);
     struct tm b={}; static const char D[]=__DATE__,K[]=__TIME__; const char mo[4]={D[0],D[1],D[2]}; static const char* MM="JanFebMarAprMayJunJulAugSepOctNovDec"; b.tm_mon=(strstr(MM,mo)-MM)/3; b.tm_mday=atoi(D+4); b.tm_year=atoi(D+7)-1900; b.tm_hour=atoi(K); b.tm_min=atoi(K+3); b.tm_sec=atoi(K+6);   /* vaste plekken: "Jan  1 2026" en "00:00:00". sscanf kost 10 kB */ b.tm_isdst=-1; uint32_t bt=mktime(&b)+25; uint32_t now=nowS(); uint32_t best=max(now>1767225600?now:0,max(t,bt)); if(best!=now){ timeval v={(time_t)best,0}; settimeofday(&v,nullptr); }
-    time_t tt=best; tm l; localtime_r(&tt,&l); if(p.getShort("yd",-1)==l.tm_yday){ rt.steps=stSaved=p.getUInt("st",0); rt.yday=l.tm_yday; } else stSaved=0; p.end(); { Preferences q; q.begin("diag",false); q.putUInt("n",q.getUInt("n",0)+1); String h=q.getString("h",""); h+=String(best)+":"+String((int)esp_reset_reason())+" "; if(h.length()>300) h=h.substring(h.length()-300); q.putString("h",h); q.end(); }
+    time_t tt=best; tm l; localtime_r(&tt,&l); if(p.getShort("yd",-1)==l.tm_yday){ rt.steps=stSaved=p.getUInt("st",0); rt.yday=l.tm_yday; } else stSaved=0; p.end(); { Preferences q; q.begin("diag",false); q.putUInt("n",q.getUInt("n",0)+1); String h=q.getString("h",""); h+=String(best)+":"+String(q.getUInt("why",(uint32_t)esp_reset_reason()))+" "; if(h.length()>300) h=h.substring(h.length()-300); q.putString("h",h); q.end(); }
     rt.lastHour=l.tm_hour; imuInit(); }
   u.face=cfg.face; setVals(); refresh(); lastTouch=millis();
   if(cold&&knownCount){ syncStep=bootSync; if(doSync()) boot(1,TR("klaar","ready","gotowe")); syncStep=nullptr; wifiStop=false; refresh(); }
