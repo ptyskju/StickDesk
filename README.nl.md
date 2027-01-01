@@ -228,6 +228,7 @@ Na een nieuwe installatie staat het beeld rechtop, op 90°. Bij een update blijf
 | **270°** rechtop | boven het scherm | links | rechts |
 
 - Aan de USB-kabel blijft de klok aan; na een minuut zonder knopdruk wordt hij gedimd. Op de accu gaat het scherm gewoon uit.
+- De groene led brandt alleen tijdens het laden en gaat uit als de accu vol is. Leg je een slapende StickDesk aan de lader, dan blijft het scherm uit en gaat alleen de led aan.
 
 ## Optillen en stappen
 - **Optillen wekt** zet het scherm aan als je StickDesk optilt en draait. Het heeft drie standen: normaal, gevoelig en extra (standaard). Met Nachtrust aan staat het 's nachts uit, net als trackerscans en het verversen van het weer. Kies een lagere stand als StickDesk te vaak aangaat.

@@ -17,13 +17,19 @@ static void wr(uint8_t r,uint8_t v){ if(!bus.writeRegister8(PM1,r,v,F1)){ delay(
 static void rmw(uint8_t r,uint8_t mask,uint8_t v){ wr(r,(rd(r)&~mask)|(v&mask)); }
 void pm1ClearIrq(){ wr(0x40,0); wr(0x41,0); wr(0x42,0); }
 void pm1Wake(){ for(int i=0;i<5;i++){ uint8_t b; bool ok=bus.readRegister(PM1,0x00,&b,1,F1); delay(3); if(ok) break; } wr(0x09,0x00); }   // de eerste aanroep na slaap wekt de chip alleen
+// ---- Led -----------------------------------------------------------------
+// De groene led brandt alleen tijdens het laden. Hoog is aan (Q3 op het schema), en dat niveau staat in de chip al klaar. Schakelen gaat met de uitgang: push-pull is aan, en met open-drain kan de chip alleen naar laag trekken, dan houdt R28 de led donker.
+// Zo blijft hij ook uit als de chip er zelf mee wil knipperen, zie pwrWakes(). Bij een herstart en in de downloadstand zet de chip push-pull zelf terug, dus die signalen blijven werken.
+static bool led=false;
+void chargeLed(bool on){ if(on==led) return; led=on; rmw(0x13,0b00100000,on?0:0b00100000); }
+bool charging(){ uint8_t v; return bus.readRegister(PM1,0x12,&v,1,F1)&&!(v&1); }   // G0 komt van de lader: laag zolang hij laadt
 void pm1Setup(){
   pm1Wake();
   wr(0x09,0x00);
   rmw(0x16,0b00001100,0b00000100);          // G1: onderbreking naar ESP32 (GPIO13)
   rmw(0x17,0b00000011,0);                   // G4: gewone ingang, komt van de bewegingssensor
   rmw(0x10,0b00010010,0b00000010);
-  rmw(0x13,0b00000010,0);
+  rmw(0x13,0b00100010,0b00100000); led=false;   // en de led uit
   rmw(0x15,0b00000011,0b00000001);
   wr(0x43,0x0F); wr(0x44,0x3F); wr(0x45,0x07); // alleen G4 mag melden
   pm1ClearIrq();
@@ -43,15 +49,15 @@ static bool pwrOwn, pwrDown, pwrLong, pwrSkip, pwrOld, pwrFlag; static uint32_t 
 static bool pwrRead(uint8_t& v){ return bus.readRegister(PM1,0x48,&v,1,F1); }   // bit 0: nu ingedrukt, bit 7: ingedrukt geweest (wist zichzelf)
 bool pwrHolds(){ return !pwrOld; }
 bool pwrHeld(){ return pwrOwn&&pwrDown&&!pwrLong; }
-void pwrAwake(bool own){ uint8_t v; rmw(0x13,0b00100000,0); pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); pwrOld=pwrSw&&pwrSw<6;
+void pwrAwake(bool own){ uint8_t v; pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); pwrOld=pwrSw&&pwrSw<6;
   if(!own){ rmw(0x16,0b00001100,0b00000100); pwrAsleep(false); return; }   // G1 weer een onderbreking, zoals pm1Setup
   if(!pwrOld) rmw(0x16,0b00001100,0);                    // G1 geen onderbreking: samen met een uitgeschakelde herstart laat de chip anders zijn led knipperen
   wr(0x49,0xBB); wr(0x4A,pwrOld?0x00:0x01); if(pwrOld) wr(0x42,0); else pwrRead(v); pwrDown=pwrLong=pwrFlag=false; pwrSkip=!pwrOld; pwrT0=millis(); }   // de druk die StickDesk aanzette telt niet mee
 const char* pwrInfo(){ static char b[64]; snprintf(b,sizeof b,"PM1 %u.%u %s cfg %02X btn %02X n %u",pwrHw,pwrSw,pwrOld?"irq":pwrFlag?"flag":"reg",rd(0x49),pwrLast,pwrN); return b; }   // voor de voettekst van de instellingenpagina
 void pwrAsleep(bool own){ wr(0x49,own?0xAA:0x2A); wr(0x4A,0x00); }
-void pwrWakes(bool wrist){ while(pwrOwn&&pwrN&&millis()-pwrT1<450) delay(5);   // de chip meldt een klik pas 250 ms na het loslaten; die van het uitzetten mag hem niet meteen weer wekken
-  rmw(0x13,0b00100000,0b00100000);          // in deze stand knippert de chip de hele nacht met zijn led, tot 10 keer per seconde. Met de uitgang op open-drain kan hij alleen nog naar laag trekken, en laag is uit: R28 op het schema houdt de led dan donker. pwrAwake() zet het terug
-  wr(0x49,0xAB); wr(0x4A,0x01); wr(0x43,wrist?0x0F:0x1F); wr(0x45,0x06); }   // geen herstart en geen dubbelklik = uit; G1 trekt PIN_IRQ laag bij een klik (0x45 bit 0) en bij de bewegingssensor (0x43 bit 4)
+void pwrWakes(){ while(pwrOwn&&pwrN&&millis()-pwrT1<450) delay(5);   // de chip meldt een klik pas 250 ms na het loslaten; die van het uitzetten mag hem niet meteen weer wekken
+  wr(0x49,0xAB); wr(0x4A,0x01); wr(0x45,0x06); }   // geen herstart en geen dubbelklik = uit; G1 trekt PIN_IRQ laag bij een klik (0x45 bit 0). De chip knippert in deze stand de hele nacht met zijn led, tot 10 keer per seconde; chargeLed() houdt hem donker
+void pm1Wakes(bool wrist){ wr(0x43,wrist?0x0F:0x1F); wr(0x44,0x3E); }   // ook G4 (de bewegingssensor) en het insteken van de lader trekken PIN_IRQ laag
 int pwrPoll(){
   if(!pwrOwn) return PWR_NONE;
   static uint32_t last=0; uint32_t t=millis(); if(t-last<20) return PWR_NONE; last=t; uint8_t v;
@@ -62,7 +68,7 @@ int pwrPoll(){
   bool click=pwrDown?!pwrLong:(v&0x80)!=0; pwrDown=false; pwrN+=click; if(click) pwrT1=t; return click?PWR_CLICK:PWR_NONE; }   // bit 7 vangt een korte druk tussen twee keer lezen
 void pwrOff(){
   uint8_t v=1; for(int i=0;i<1500&&!pwrOld&&!pwrFlag;i++){ if(pwrRead(v)&&!(v&1)) break; delay(20); }   // pas uit na loslaten, anders zet dezelfde druk hem weer aan
-  delay(300); pwrAsleep(true); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }
+  delay(300); chargeLed(false); pwrAsleep(true); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }
 static uint16_t rd16(uint8_t r){ uint8_t b[2]={0,0}; if(!bus.readRegister(PM1,r,b,2,F1)){ delay(3); bus.readRegister(PM1,r,b,2,F1);} return b[0]|(b[1]&0x3F)<<8; }
 uint16_t batteryMv(){ return rd16(0x22); }
 bool usbPower(){ return rd16(0x24)>4000; }

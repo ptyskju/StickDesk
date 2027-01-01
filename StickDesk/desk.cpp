@@ -137,8 +137,10 @@ static void sunTimes(){                                  // zon op/onder voor de
   float la=constrain(cfg.lat,-89.f,89.f)*DEG_TO_RAD,ha=acosf(constrain(cosf(90.833f*DEG_TO_RAD)/(cosf(la)*cosf(dec))-tanf(la)*tanf(dec),-1.f,1.f))*RAD_TO_DEG,noon=720-4*cfg.lon-eq+off; u.sunriseMin=noon-4*ha; u.sunsetMin=noon+4*ha; }
 static bool anim=false, todo=false;                      // anim: er beweegt iets op het scherm, todo: het nieuwe scherm is getekend maar nog niet begonnen, zie settle()
 static void refresh(){
-  static uint32_t slow=0; time_t t=time(nullptr); localtime_r(&t,&u.now); u.timeOk=t>1767225600; look(); runNow(); if(slow&&(anim||todo||millis()-slow<15000)){ u.steps=rt.steps; return; } slow=millis();
-  bool was=onUsb; onUsb=usbNow(); if(onUsb&&!was&&rt.steps!=stSaved) stepsSave(); uint8_t b=batteryPct(batteryMv()); rt.bat=rt.bat&&!onUsb&&abs((int)rt.bat-b)<4?(rt.bat*3+b)/4:b; u.bat=rt.bat; u.charging=onUsb; stepsUpdate(); if(onUsb&&rt.steps>=stSaved+10) stepsSave(); u.steps=rt.steps; memcpy(u.hist,rt.hist,sizeof u.hist); u.goal=cfg.goal;
+  static uint32_t slow=0,plug=0; time_t t=time(nullptr); localtime_r(&t,&u.now); u.timeOk=t>1767225600; look(); runNow(); if(!anim&&!todo&&millis()-plug>=2000){ plug=millis(); if((hostSeen()||usbPower())!=onUsb) slow=0; }   // de lader erin of eruit: de led en het scherm volgen binnen 2 s
+  if(slow&&(anim||todo||millis()-slow<15000)){ u.steps=rt.steps; return; } slow=millis();
+  bool was=onUsb; onUsb=usbNow(); if(onUsb&&!was&&rt.steps!=stSaved) stepsSave(); const bool busy=onUsb&&charging(); chargeLed(busy); uint8_t b=batteryPct(batteryMv()); if(busy&&b>98) b=98; rt.bat=rt.bat&&!onUsb&&abs((int)rt.bat-b)<4?(rt.bat*3+b)/4:b; u.bat=rt.bat; u.charging=onUsb;   /* busy: tijdens het laden is de spanning al hoog voordat de accu vol is. Vol is hij pas als de lader dat zegt, en dan gaat ook de led uit */
+  stepsUpdate(); if(onUsb&&rt.steps>=stSaved+10) stepsSave(); u.steps=rt.steps; memcpy(u.hist,rt.hist,sizeof u.hist); u.goal=cfg.goal;
   float perDay=rt.hours>12?rt.mTotal/rt.hours*24:9; if(perDay<2.7f) perDay=2.7f; u.daysLeft=212*u.bat/100.f/perDay; u.mAhScreen=rt.mScreen; u.mAhRadio=rt.mRadio; u.mAhSleep=rt.mSleep; sunTimes();
 }
 
@@ -164,8 +166,8 @@ static void deepSleep(){ cntWatch(); if(displayOn) runSave(false);
   uint32_t t=nowS(),w=t-t%3600+3601; if(rt.timerRun&&rt.timerEnd<w) w=rt.timerEnd; if(rt.pomo.run&&rt.pomo.end<w) w=rt.pomo.end; int64_t a=nextAlarm(); if(a&&a<w) w=a; if(cfg.trackers&&!nightNow()){ if(rt.trkNext<t) rt.trkNext=t+900; if(rt.trkNext<w) w=rt.trkNext; } if(wxAuto()) w=min(w,max(wxNext,t+30));
   int64_t us=((int64_t)w*1000-nowMs())*1000; us-=(int64_t)(us*(rt.ppm/1e6f)); if(us<1000000) us=1000000;
   // Bij default blijft de herstart tot pwrWakes() uit: de chip voert een klik pas 250 ms na het loslaten uit, dus pwrAsleep() hier zou StickDesk herstarten.
-  uint64_t mask=1ULL<<PIN_KEY1|1ULL<<PIN_KEY2; const bool wr=cfg.wrist&&!nightNow(),pk=cfg.keys==KEYS_GUIDE; slMv=batteryMv(); if(!pk) pwrAsleep(cfg.keys!=KEYS_CLASSIC); pm1Setup(); if(pk) pwrWakes(wr); pm1BeforeSleep(); pinMode(PIN_IRQ,INPUT_PULLUP); delay(2); slIrq=digitalRead(PIN_IRQ); slTries=0; for(int i=0;i<6&&!digitalRead(PIN_IRQ);i++){ slTries++; pm1Wake(); pm1BeforeSleep(); delay(15); }   // een net gemaakte polsbeweging mag het wekken niet blokkeren
-  if((wr||pk)&&digitalRead(PIN_IRQ)) mask|=1ULL<<PIN_IRQ; else if(pk) pwrAsleep(true);   // de lijn blijft hangen: dan maar wekken met een herstart, anders doet de aan/uit-knop niets
+  uint64_t mask=1ULL<<PIN_KEY1|1ULL<<PIN_KEY2; const bool wr=cfg.wrist&&!nightNow(),pk=cfg.keys==KEYS_GUIDE; slMv=batteryMv(); if(!pk) pwrAsleep(cfg.keys!=KEYS_CLASSIC); pm1Setup(); if(pk) pwrWakes(); pm1Wakes(wr); pm1BeforeSleep(); pinMode(PIN_IRQ,INPUT_PULLUP); delay(2); slIrq=digitalRead(PIN_IRQ); slTries=0; for(int i=0;i<6&&!digitalRead(PIN_IRQ);i++){ slTries++; pm1Wake(); pm1BeforeSleep(); delay(15); }   // een net gemaakte polsbeweging mag het wekken niet blokkeren
+  if(digitalRead(PIN_IRQ)) mask|=1ULL<<PIN_IRQ; else if(pk) pwrAsleep(true);   // de lijn blijft hangen: dan maar wekken met een herstart, anders doet de aan/uit-knop niets
   slArmed=mask>>PIN_IRQ&1;
   if(rt.steps>stSaved+100) stepsSave();             // zo kost een herstart hooguit 100 stappen
   rt.cntLate=cntHit; if(cntHit) us=1000;             // meteen weer wakker, en tellen
@@ -228,7 +230,7 @@ static void go(Screen s);
 static bool webOn(){ return webSt==WEB_ON; }
 static void linkSet(){ u.linkNoNet=false; strlcpy(u.linkNet,WiFi.SSID().c_str(),33); strcpy(u.linkIp,webIp); sprintf(u.linkUrl,"http://%s/settings",webIp);
   const char* at=u.webFor==SET_PLACE?"P":u.webFor==SET_HOLD?"H":u.webFor==SET_ATIME?"A":u.webFor==SET_NETS?"W":""; sprintf(u.webUrl,"HTTP://%s/%s",webIp,at); }   // alleen hoofdletters en hoogstens 25 tekens: dan is de code 21 blokjes breed in plaats van 29. De letter wijst naar de plek op de pagina, zie homeServe() in radio.cpp
-static bool napping=false;                               // bij guide zelf uitgezet terwijl StickDesk wakker moet blijven, zoals aan de lader
+static bool napping=false;                               // het scherm is uit en moet uit blijven terwijl StickDesk wakker is, zoals aan de lader: bij guide zelf uitgezet, of slapend aan de lader gelegd
 static void lightUp(){ if(!dark) return; dark=napping=false; guideReset(); dirty=true; lampTo(LIGHT[cfg.light],WAKE_MS); lastTouch=millis(); }
 // ---- Chromecast --------------------------------------------------------------
 // Na gebruik blijft de verbinding nog CAST_KEEP staan, ook met het scherm uit of op een ander scherm. Tot CAST_SOON na het laatste gebruik verbindt StickDesk bij het
@@ -674,10 +676,12 @@ static void usbCmd(){ while(Serial.available()){ int c=Serial.read(); if(c>='1'&
   else if(c=='T'){ long v=Serial.parseInt(); if(v>1767225600){ timeval q={(time_t)v,0}; settimeofday(&q,nullptr); Serial.println("\nTIJD"); } }
   else if(c=='z'){ rt.timerRun=true; rt.timerTotal=60; rt.timerEnd=nowS()+8; Serial.println("\nSLAAP"); deepSleep(); } } }
 
-static void wakeLog(int why){ WLog& g=wlog_[wlogN%24]; memset(&g,0,sizeof g); g.t=nowS(); g.dur=rt.sleepAt?(nowMs()-rt.sleepAt)/1000:0; g.why=why; uint64_t e=why==ESP_SLEEP_WAKEUP_EXT1?esp_sleep_get_ext1_wakeup_status():0; g.pin=(e>>PIN_KEY1&1)|(e>>PIN_KEY2&1)<<1|(e>>PIN_IRQ&1)<<2; g.armed=slArmed; g.irq0=slIrq; g.tries=slTries; g.mv=slMv; wakeRead(g.pm); wlogN=(wlogN+1)%24; }
+static bool plugged=false;                               // gewekt doordat de lader erin ging: het scherm blijft uit, alleen de led gaat aan
+static void wakeLog(int why){ WLog& g=wlog_[wlogN%24]; memset(&g,0,sizeof g); g.t=nowS(); g.dur=rt.sleepAt?(nowMs()-rt.sleepAt)/1000:0; g.why=why; uint64_t e=why==ESP_SLEEP_WAKEUP_EXT1?esp_sleep_get_ext1_wakeup_status():0; g.pin=(e>>PIN_KEY1&1)|(e>>PIN_KEY2&1)<<1|(e>>PIN_IRQ&1)<<2; g.armed=slArmed; g.irq0=slIrq; g.tries=slTries; g.mv=slMv; wakeRead(g.pm); plugged=(g.pm[1]&1)&&!(g.pm[2]&1)&&!(g.pin&3); wlogN=(wlogN+1)%24; }
 static void background(){                                // gewekt door de klok: alleen bijwerken, scherm blijft uit
   cpuFast(FAST_BOOT,false);
   i2cStart(); pm1Setup(); stepsUpdate(); uint32_t t=nowS(); if((rt.timerRun&&t+1>=rt.timerEnd)||(rt.pomo.run&&t+1>=rt.pomo.end)) return; int64_t a=nextAlarm(); if(a&&a<=t+1) return;
+  if(plugged||usbPower()){ plugged=true; return; }        // voor als het insteken zelf gemist is
   bool low=batteryPct(batteryMv())<8; tm l; time_t tt=t; localtime_r(&tt,&l); knownLoad();
   const int64_t el=nowMs()-rt.lastSync;                   // met het weer aan gaat de tijd daarmee mee, zie clockRide(); dan is 04 uur alleen nog voor als dat een dag lang niet lukte
   if(cfg.sync&&knownCount&&!low&&((l.tm_hour==4&&el>(wxPlan()?30:6)*HOUR_MS)||(l.tm_hour==12&&el>20*HOUR_MS))) doSync();
@@ -708,8 +712,8 @@ void setup(){
   if(rt.trkAlert>=0&&!rt.trkShown&&why==ESP_SLEEP_WAKEUP_TIMER){ rt.trkShown=true; const bool cnt=rt.cnt.show; go(S_TRACK); rt.cnt.show=cnt; beep(2400,200); }
   if(cold){ pomoLoad(); cntLoad(); runLoad(); } if(rt.cnt.show&&scr==S_FACE){ go(S_COUNT); if(tap) cntTap(); }   // tap: gewekt met KEY1. Teller gaat voor Pomodoro: die loopt door en meldt zich vanzelf
   if(rt.pomo.run&&rt.pomoShow&&scr==S_FACE) go(S_POMO); rt.pomoShow=false;
-  if(scr!=S_ALARM) checkDue(); if(wxFace()) wxUi(); uiShow(canvas,scr,u,millis(),false); canvas.pushSprite(0,0); lampTo(LIGHT[cfg.light],WAKE_MS); lastTouch=bootMs=millis(); cpuFast(FAST_BOOT,false);      /* op volle snelheid opstarten, daarna zuinig */ if(!cold){ wakeMs=bootMs; wakeFont=unpackUs/1000; }
-  if(why==ESP_SLEEP_WAKEUP_EXT1&&(scr==S_FACE||scr==S_POMO)&&castLast&&nowS()-castLast<CAST_SOON&&u.bat>=CAST_BAT) castBegin(true);   // pols of knop, kort na het vorige gebruik
+  if(scr!=S_ALARM) checkDue(); if(wxFace()) wxUi(); uiShow(canvas,scr,u,millis(),false); canvas.pushSprite(0,0); if(plugged&&(scr==S_FACE||scr==S_POMO||scr==S_COUNT)) dark=napping=true; else lampTo(LIGHT[cfg.light],WAKE_MS); lastTouch=bootMs=millis(); cpuFast(FAST_BOOT,false);      /* op volle snelheid opstarten, daarna zuinig */ if(!cold){ wakeMs=bootMs; wakeFont=unpackUs/1000; }
+  if(why==ESP_SLEEP_WAKEUP_EXT1&&!plugged&&(scr==S_FACE||scr==S_POMO)&&castLast&&nowS()-castLast<CAST_SOON&&u.bat>=CAST_BAT) castBegin(true);   // pols of knop, kort na het vorige gebruik
 }
 void loop(){
   static uint32_t awake=0; M5.BtnA.setHoldThresh(holdMs(1)); M5.update(); uint32_t t=millis(); if(!awake) awake=t;
