@@ -195,7 +195,7 @@ struct Val { const char* name; char v[20], full[32]; float p; bool dim; };   // 
 static Val val(const Ui& u,uint8_t p){ Val o={"","","",0,false}; const tm& n=u.now; const int l=n.tm_hour*60+n.tm_min;
   switch(p){
     case P_STEPS: o.name=TR("Stappen","Steps","Kroki"); thou(o.v,u.steps); o.p=u.goal?(float)u.steps/u.goal:0; break;
-    case P_BAT: o.name=u.charging?TR("Laden","Charging","Ładuje"):TR("Accu","Battery","Bateria"); batTxt(o.v,u); o.p=u.bat/100.f; break;
+    case P_BAT: o.name=u.charging?u.bat>=99?TR("Vol","Full","Pełna"):TR("Laden","Charging","Ładuje"):TR("Accu","Battery","Bateria"); batTxt(o.v,u); o.p=u.bat/100.f; break;
     case P_DAY: o.name=TR("Dag","Day","Doba"); o.p=l/1440.f; sprintf(o.v,"%d%%",(int)(o.p*100)); sprintf(o.full,"%s %s",o.name,o.v); break;
     case P_SEC: o.name=TR("Sec","Sec","Sek."); sprintf(o.v,"%02d",n.tm_sec); o.p=n.tm_sec/59.f; sprintf(o.full,"%s %s",o.v,TR("sec","sec","sek.")); break;
     case P_SUN: { const int v=sunNext(u,o.name); sprintf(o.v,"%d:%02d",H12(u,v/60),v%60); sprintf(o.full,"%s %s",o.name,o.v); const int day=u.sunsetMin-u.sunriseMin,len=l>=u.sunriseMin&&l<u.sunsetMin?day:1440-day; o.p=1-(float)((v-l+1440)%1440)/(len>0?len:1440); break; }   // hoe ver de dag of de nacht is

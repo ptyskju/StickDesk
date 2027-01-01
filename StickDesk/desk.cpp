@@ -156,15 +156,21 @@ static constexpr uint16_t LIFT_MV=110,LIFT_MAX=200; RTC_DATA_ATTR static uint16_
 // Vanaf CV_MV houdt de lader de spanning vast en zakt de stroom, in zo'n kwartier tot een derde. De verhoging zakt mee (liftK), anders blijft de stand op 91% hangen.
 // Net los is de spanning nog te hoog. Tot SETTLE_S daarna telt daarom niet meer dan de laatste stand aan de lader, anders springt 91% naar 100%.
 static constexpr uint16_t CV_MV=4170,SETTLE_S=600; RTC_DATA_ATTR static float liftK=1; RTC_DATA_ATTR static uint16_t estMv; RTC_DATA_ATTR static uint32_t offT; RTC_DATA_ATTR static uint8_t offPct;   // estMv: laatste schatting zonder de lader; 0 = er is niet geladen
-static uint8_t batRead(bool busy){ const uint16_t mv=batteryMv(); static uint32_t t0=0; const float dt=min<uint32_t>(millis()-t0,60000)/1000.f; t0=millis();
-  if(!onUsb){ if(estMv&&!offT){ offT=nowS(); offPct=rt.bat; } const bool settle=offT&&nowS()-offT<SETTLE_S; if(!settle) estMv=0,offT=0; restMv=settle?min(mv,estMv):mv; liftT=0; liftK=1; return settle?min(batteryPct(mv),offPct):batteryPct(mv); }
-  offT=0; if(!busy){ estMv=0; return batteryPct(mv); }
+// Vol is wat de lader vol noemt: de kabel zit erin, hij laadt niet (meer) en de spanning is hoog genoeg. Dat blijft zo tot de kabel eruit gaat, ook als hij even bijlaadt.
+// Waar een volle accu daarna op blijft staan verschilt per accu. fullMv onthoudt dat (omhoog pas na tien minuten rust, want net na het laden is de spanning nog te hoog), en boven 4 V telt de stand daar naartoe; 20 mV eraf, want op de accu trekt het scherm hem iets omlaag.
+static constexpr uint16_t TOP_MV=4000; RTC_DATA_ATTR static uint16_t fullMv; RTC_DATA_ATTR static bool full; static bool batSoon=false;   // batSoon: meteen nog eens lezen, want net na het insteken meldt de lader zich nog niet
+static uint8_t batPct(uint16_t mv){ if(!fullMv){ Preferences p; p.begin("diag",true); fullMv=constrain(p.getUShort("full",4150),4050,4150); p.end(); } return mv<=TOP_MV?batteryPct(mv):min(100,82+18*(mv-TOP_MV)/(fullMv-TOP_MV)); }
+static void fullSave(){ Preferences p; p.begin("diag",false); if(abs((int)p.getUShort("full",4150)-fullMv)>10) p.putUShort("full",fullMv); p.end(); }
+static uint8_t batRead(bool busy){ const uint16_t mv=batteryMv(); static uint32_t t0=0; static bool idle=false; static uint32_t idleT=0; const float dt=min<uint32_t>(millis()-t0,60000)/1000.f; t0=millis(); batSoon=false;
+  if(!onUsb){ if(full){ full=false; fullSave(); } idle=false; if(estMv&&!offT){ offT=nowS(); offPct=rt.bat; } const bool settle=offT&&nowS()-offT<SETTLE_S; if(!settle) estMv=0,offT=0; restMv=settle?min(mv,estMv):mv; liftT=0; liftK=1; return settle?min(batPct(mv),offPct):batPct(mv); }
+  offT=0; if(mv<TOP_MV) full=false; else if(!busy){ if(idle) full=true; else batSoon=true; } if(busy||!idle) idleT=millis(); idle=!busy;
+  if(full){ estMv=0; if(!busy){ batPct(mv); const uint16_t f=constrain(mv-20,4050,4150); if(f<fullMv||millis()-idleT>SETTLE_S*1000u) fullMv=f; } return 100; } if(!busy) return batPct(mv);
   if(!liftT) liftT=nowS(); if(restMv&&nowS()-liftT<30) liftMv=mv>restMv?min<uint16_t>(mv-restMv,LIFT_MAX):0; else if(mv>=CV_MV) liftK*=expf(-dt/900);
-  estMv=mv-(uint16_t)(liftMv*liftK); return min<uint8_t>(batteryPct(estMv),98); }   // 98: vol is hij pas als de lader dat zegt, en dan gaat ook de led uit
+  estMv=mv-(uint16_t)(liftMv*liftK); return min<uint8_t>(batPct(estMv),98); }   // 98: vol is hij pas als de lader dat zegt, en dan gaat ook de led uit
 static void refresh(){
   static uint32_t slow=0,plug=0; time_t t=time(nullptr); localtime_r(&t,&u.now); u.timeOk=t>1767225600; look(); runNow(); if(!anim&&!todo&&millis()-plug>=2000){ plug=millis(); if((hostSeen()||usbPower())!=onUsb) slow=0; }   // de lader erin of eruit: de led en het scherm volgen binnen 2 s
   if(slow&&(anim||todo||millis()-slow<15000)){ u.steps=rt.steps; return; } slow=millis();
-  bool was=onUsb; onUsb=usbNow(); if(onUsb&&!was&&rt.steps!=stSaved) stepsSave(); const bool busy=onUsb&&charging(); chargeLed(busy); const uint8_t b=batRead(busy); rt.bat=rt.bat&&!onUsb&&abs((int)rt.bat-b)<4?(rt.bat*3+b)/4:b; u.bat=rt.bat; u.charging=onUsb;
+  bool was=onUsb; onUsb=usbNow(); if(onUsb&&!was&&rt.steps!=stSaved) stepsSave(); const bool busy=onUsb&&charging(); chargeLed(busy); const uint8_t b=batRead(busy); if(batSoon) slow-=13000; rt.bat=rt.bat&&!onUsb&&abs((int)rt.bat-b)<4?(rt.bat*3+b)/4:b; u.bat=rt.bat; u.charging=onUsb;
   stepsUpdate(); if(onUsb&&rt.steps>=stSaved+10) stepsSave(); u.steps=rt.steps; memcpy(u.hist,rt.hist,sizeof u.hist); u.goal=cfg.goal;
   float perDay=rt.hours>12?rt.mTotal/rt.hours*24:9; if(perDay<2.7f) perDay=2.7f; u.daysLeft=212*u.bat/100.f/perDay; u.mAhScreen=rt.mScreen; u.mAhRadio=rt.mRadio; u.mAhSleep=rt.mSleep; sunTimes();
 }
@@ -727,7 +733,7 @@ static void due(uint8_t d){                              // elke seconde, zolang
 static bool plugged=false;                               // gewekt doordat de lader erin ging: het scherm blijft uit, alleen de led gaat aan
 static void wakeLog(int why){ WLog& g=wlog_[wlogN%24]; memset(&g,0,sizeof g); g.t=nowS(); g.dur=rt.sleepAt?(nowMs()-rt.sleepAt)/1000:0; g.why=why; uint64_t e=why==ESP_SLEEP_WAKEUP_EXT1?esp_sleep_get_ext1_wakeup_status():0; g.pin=(e>>PIN_KEY1&1)|(e>>PIN_KEY2&1)<<1|(e>>PIN_IRQ&1)<<2; g.armed=slArmed; g.irq0=slIrq; g.tries=slTries; g.mv=slMv; wakeRead(g.pm); plugged=(g.pm[1]&1)&&!(g.pm[2]&1)&&!(g.pin&3); wlogN=(wlogN+1)%24; }
 static void background(){                                // gewekt door de klok: alleen bijwerken, scherm blijft uit
-  cpuFast(FAST_BOOT,false); i2cStart(); listen(); stepsUpdate(); knownLoad(); u.bat=batteryPct(batteryMv());
+  cpuFast(FAST_BOOT,false); i2cStart(); listen(); stepsUpdate(); knownLoad(); u.bat=batPct(batteryMv());
   auto key=[]{ return cntHit||keyLow(PIN_KEY1)||keyLow(PIN_KEY2); };
   auto stop=[&]{ return key()||(slArmed&&!digitalRead(PIN_IRQ))||agDue(plan(),nowS()+1)&AGB_RING; };   // alles wat uit de slaap wekt, en een melding, gaat voor; ook halverwege
   auto lit=[&]{ if(!stop()) return false; if(!key()&&usbPower()) plugged=true; return true; };   // de lader erin: het scherm blijft uit

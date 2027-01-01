@@ -32,3 +32,9 @@ static void chargeTo(double pct) { at(85); W.liftMv = 120; W.afterMv = 0; W.char
 TEST("nearly full it doesn't stay at 91%") { chargeTo(99); CHECK(u.bat >= 96); W.chargeMa = 180; }
 TEST("unplugging doesn't make it jump to 100%") { for (int pct : {90, 94, 97}) { chargeTo(pct); const int was = u.bat; W.afterMv = 60; plug(false); press(KEY1); run(16000); CHECK(u.bat <= was); CHECK_NEAR(u.bat, was, 2); run(300000); press(KEY1); run(16000); CHECK(u.bat <= was);
   W.afterMv = 0; run(600000); press(KEY1); run(16000); CHECK_NEAR(u.bat, batteryPct(), 3); W.chargeMa = 180; } }
+
+// ---- Full ------------------------------------------------------------------------------------------------------------------------------------
+static void filled(double top) { W.topMv = top; at(90); plug(true); REQUIRE(until([] { return batteryPct() >= 100; }, 7200000)); run(20000); }
+TEST("when the charger is done it says 100%, wherever this battery rests, and stays there") { for (double top : {4150., 4100., 4060.}) { filled(top); CHECK(!ledLit()); CHECK_EQ((int)u.bat, 100); for (int i = 0; i < 20; i++) { run(60000); CHECK_EQ((int)u.bat, 100); } plug(false); press(KEY1); run(16000); CHECK(u.bat >= 98); W.topMv = 4150; } }
+TEST("turned on, or plugged in, with a battery that is already full") { W.topMv = 4070; at(100); plug(true); reset(); run(25000); CHECK_EQ((int)u.bat, 100); W.topMv = 4150; }
+TEST("it remembers how high this battery gets, also after the power was off") { filled(4070); run(1200000); plug(false); press(KEY1); run(3000); hold(POWER, 3500); run(3000); REQUIRE(off()); press(POWER); run(20000); CHECK(u.bat >= 97); W.pct = 90; run(0); press(KEY1); run(40000); CHECK_NEAR(u.bat, 90, 5); W.topMv = 4150; }
