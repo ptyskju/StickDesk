@@ -32,6 +32,7 @@ Longer on a battery, and every app tested on an emulated StickDesk. *None of thi
 - **The firmware is 7% smaller, and nothing is gone.** Parts of Espressif's libraries that StickDesk never reaches are left out. That leaves more room for new features; you won't notice it in speed or battery life.
 - For research over USB: `g` now also shows the battery voltage before each sleep, so one night shows what each hour costs.
 - **The next clock face appears from the side of KEY2 in every position.** At 180° and 270° it came from the opposite side.
+- **Stars fall when StickDesk is upright.** They drifted sideways in every position, which looked as if they hadn't turned along. Sideways nothing changes.
 
 ## 1.6.0 (31 December 2026)
 Settings without pages.

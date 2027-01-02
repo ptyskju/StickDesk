@@ -14,11 +14,11 @@ static std::string way(int bg, int rot) {                   // where most of the
   for (int i = 0; i < 12; i++) { lastTouch = millis(); const Picture a = held(); run(400); const Picture b = held(); REQUIRE(a.w == b.w && (a.w < 200) == (rot & 1)); CHECK(a.px != b.px); if (bg == BG_CODE) { rain(a, b, sum); sum[2] = sum[3] = 1e9; continue; } for (int w = 0; w < 4; w++) { double best = 1e9; for (int d = 2; d <= 16; d++) best = std::min(best, misfit(a, b, w == 2 ? -d : w == 3 ? d : 0, w == 0 ? d : w == 1 ? -d : 0)); sum[w] += best; } }
   if (getenv("EMU_LOG")) printf("    %s, position %d: misfit down %.1f up %.1f left %.1f right %.1f\n", bgName(bg), rot, sum[0] / 12, sum[1] / 12, sum[2] / 12, sum[3] / 12);
   return WAY[std::min_element(sum, sum + 4) - sum]; }
-static void goes(int bg, const char* to) { start({.tweak = moving_}); for (int r : {3, 0, 1, 2}) { const std::string w = way(bg, r); if (w != to) failed(__FILE__, __LINE__, std::string(bgName(bg)) + " goes " + w + " in position " + std::to_string(r) + ", not " + to, false); } }
+static void goes(int bg, const char* to, const char* tall = nullptr) { start({.tweak = moving_}); for (int r : {3, 0, 1, 2}) { const std::string w = way(bg, r); const char* want = tall && r & 1 ? tall : to; if (w != want) failed(__FILE__, __LINE__, std::string(bgName(bg)) + " goes " + w + " in position " + std::to_string(r) + ", not " + want, false); } }
 
 TEST("snow falls, whichever side is up") { goes(BG_SNEEUW, "down"); }
 TEST("code rain falls, whichever side is up") { goes(BG_CODE, "down"); }
-TEST("stars drift to the left, whichever side is up") { goes(BG_STERREN, "left"); }
+TEST("stars fall when upright, and drift to the left when sideways") { goes(BG_STERREN, "left", "down"); }
 TEST("waves roll to the left, whichever side is up") { goes(BG_GOLVEN, "left"); }
 // Aurora doesn't slide, it sways. What tells up from down is its shape: a curtain is brightest near its lower edge and fades out upwards.
 TEST("aurora moves, and fades out upwards, whichever side is up") { start({.tweak = moving_}); for (int r : {3, 0, 1, 2}) { way(BG_LICHT, r); const Picture a = held(); cfg.bg = BG_UIT; setVals(); open(S_FACE); run(500); const Picture b = held(); int good = 0, bad = 0;
