@@ -74,7 +74,7 @@ static void note(const std::string& s) { W.log.push_back({S->now, s}); }
 
 // ---- Time and tasks ------------------------------------------------------------------------------------------------------------
 static bool live() { return !S->off && !D->sleeping; }
-static bool charging_() { return W.usb && !S->full; }
+static bool charging_() { return W.usb && !S->full && !W.lazy; }
 static double mAnow() {
   const Current& c = W.mA; double a = ledLit() ? c.led : 0; if (S->off) return a; if (D->sleeping) return a + c.sleep;
   a += c.cpu + (D->mhz > 80 ? c.fast : 0) + c.light * M5.Display.bright + (D->spk ? c.sound : 0);
@@ -164,9 +164,8 @@ bool m5::Bus::writeRegister(uint8_t dev, uint8_t r, const uint8_t* b, size_t n, 
 // ---- M5Unified: display, buttons, sound, microphone ------------------------------------------------------------------------------
 void m5::M5Unified::begin(const config_t& c) {
   static LcdBus wire; static LcdPanel panel; panel.setBus(&wire); Display.setPanel(&panel); panel.init(c.clear_display); Display.invertDisplay(panel.getInvert()); Display.setColorDepth(16); Display.setRotation(0); if (c.clear_display) Display.fillScreen(0);   // as M5GFX does it
-  // The owner saw: after the power was off there is a backlight but no picture, until StickDesk has slept. Resetting the display before this, or restarting the chip, did not help.
-  // Sleep plus the reset of the library (clear_display) works on a real one. That the reset alone is enough is an assumption: no real one has shown it yet.
-  if (S->rested || c.clear_display) S->panelOk = true; S->pm[0x10] |= 0x0C; S->pm[0x13] &= ~0x0C; S->pm[0x11] |= 4; charge(140000); } void m5::M5Unified::update() { const uint32_t t = millis(); BtnA.setRawState(t, !digitalRead(11)); BtnB.setRawState(t, !digitalRead(12)); }
+  // Seen on a real one: after the power was off there is a backlight but no picture, until StickDesk has slept. The reset of the library (clear_display) alone, a reset before this, or a restart of the chip did not help. Nobody knows why yet.
+  if (S->rested) S->panelOk = true; S->pm[0x10] |= 0x0C; S->pm[0x13] &= ~0x0C; S->pm[0x11] |= 4; charge(140000); } void m5::M5Unified::update() { const uint32_t t = millis(); BtnA.setRawState(t, !digitalRead(11)); BtnB.setRawState(t, !digitalRead(12)); }
 void m5::Panel::setBrightness(uint8_t b) { bright = b; } void m5::Panel::sleep() { lgfx::LGFX_Device::sleep(); bright = 0; } void m5::Power_Class::setExtOutput(bool on) { D->ext5v = on; }
 void emuFrame() { S->st.frames++; charge(D->mhz > 80 ? 20000 : 34000); }   // drawing and sending a picture, a guess
 static void done() { auto& v = D->play; v.erase(std::remove_if(v.begin(), v.end(), [](Play& p) { return p.end <= S->now; }), v.end()); }
