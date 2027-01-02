@@ -44,7 +44,7 @@ This replaces the firmware on your StickS3. You can always put the factory firmw
 
 **StickS3 not found?** If it runs StickDesk, wake it with KEY1 while it is on the USB cable and try again. With other firmware, or the button set `classic`, hold the power button for about 2 seconds until the green LED blinks.
 
-**Screen black after installing?** Press the power button once.
+**Screen black after installing?** Press the power button once. That is normal if you held the power button to install: the chip then stays in download mode until a real restart, and the installer's restart over USB isn't one.
 
 <details>
 <summary><b>If it no longer starts and USB doesn't find it</b></summary>
@@ -119,6 +119,7 @@ There is no password: while the page is on, anyone on your Wi-Fi can change the 
 - **Wi-Fi** is 2.4 GHz only, and login pages, as in a hotel, don't work.
 - **Your Wi-Fi password** is stored on StickDesk, unencrypted. Use Erase in the web flasher before you give StickDesk away.
 - **Your phone** is only needed for the setup. StickDesk doesn't show notifications.
+- **The green LED** is on while the battery charges, and off when it is full or unplugged. Plug in a sleeping StickDesk and only the LED comes on; the screen stays off.
 
 ## Build it yourself
 

@@ -24,7 +24,7 @@ De pagina wordt door de GitHub Action gebouwd bij elke merge naar `main`, of met
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Wordt de StickS3 niet gevonden? Maak hem bij de knoppensets `default` en `launcher` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die sets zetten de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `classic` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als StickDesk uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan één keer kort op de aan/uit-knop.
+Wordt de StickS3 niet gevonden? Maak hem bij de knoppensets `default` en `launcher` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die sets zetten de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `classic` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als StickDesk uit staat of slaapt. Daarna blijft het scherm na het installeren zwart: druk dan één keer kort op de aan/uit-knop. De chip blijft namelijk in de downloadstand tot hij echt herstart, en de herstart die de installatiepagina via USB geeft is daar niet genoeg voor.
 
 ### Installeren met Launcher
 Met [Launcher](https://github.com/bmorcelli/Launcher) van bmorcelli zet je meerdere firmwares op één StickS3 en kies je bij het opstarten. StickDesk zo installeren en bijwerken werkt op een echte StickS3. Spraakmemo's zijn er nog niet mee geprobeerd.
@@ -59,7 +59,7 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 - **Uiterlijk:** de pagina en alle voorbeelden krijgen de kleuren van het gekozen thema.
 - **Wijzerplaten:** tik op een wijzerplaat om die op StickDesk te zetten. Wijzerplaten die uit staan, slaat StickDesk over bij het doorbladeren. Je zet ze aan of uit in het bewerkscherm, achter de pen, of meerdere tegelijk bij **Wijzerplaten aan- of uitzetten**. Er blijft er altijd minstens één aan.
 - **Stukjes:** elke wijzerplaat behalve Nixie heeft 2 tot 5 genummerde plekken, voor bijvoorbeeld stappen, accu, temperatuur, wind, datum of wekker. Tik op de pen naast een wijzerplaat voor het bewerkscherm, ook als die nu niet op StickDesk staat. Het plaatje daar komt van StickDesk zelf en toont de nummers; kies per nummer een stukje uit de lijst. De stukjes staan bij elkaar per bron: tijd en datum, weer en zon, apps en accu. In meters, ringen en balken passen alleen stukjes met een schaal. Rechtop geldt dezelfde keuze, op eigen plekken; Systemen heeft daar één extra plek in plaats van de datumbalk. Voor de weerstukjes is je plaats nodig.
-- **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op StickDesk; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de keuzes van Pomodoro en Teller en de controle op trackers, die doorloopt als je de app Trackers uitzet.
+- **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op StickDesk; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de keuzes van Pomodoro en Teller en de controle op trackers, die doorloopt als je de app Trackers uitzet. Die kijkt elk kwartier zolang je loopt of een tag nieuw is, en anders eens per uur.
 - **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet StickDesk. Zonder internet, zoals vaak op het wifi van StickDesk zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon. Staat het scherm rechtop, dan staan de voorbeelden en de tekening van de knoppen dat ook.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
 
@@ -152,7 +152,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
 - **Stop casten** sluit de app op de Chromecast.
 - De eerste keer verbinden duurt een paar seconden. Daarna onthoudt StickDesk je router en de Chromecast, en hoeft hij die niet meer te zoeken.
-- Na 45 seconden zonder knopdruk gaat het scherm uit, maar de verbinding blijft tot 10 minuten na je laatste druk staan, ook als je teruggaat naar de klok. Druk op een knop om verder te gaan. Dit kost extra batterij. Schermen die de radio nodig hebben, zoals Wifi-scan, verbreken de verbinding.
+- Na 45 seconden zonder knopdruk gaat het scherm uit, maar de verbinding blijft tot 1 minuut na je laatste druk staan, ook als je teruggaat naar de klok. Op de instellingenpagina kun je daar 3 of 10 minuten van maken. StickDesk slaapt dan niet, dus dat kost veel batterij. Schermen die de radio nodig hebben, zoals Wifi-scan, verbreken de verbinding.
 - Tot een uur nadat je een verbonden Chromecast hebt gebruikt, verbindt StickDesk alvast als je hem wekt. Een mislukte poging start dat uur niet, en lukt alvast verbinden niet, dan stopt het daarmee tot je Chromecast weer gebruikt.
 - Zolang StickDesk verbonden is, staat er linksboven in het menu een klein Chromecast-icoon, op de plek van de accu.
 - Onder 15% batterij blijft StickDesk niet verbonden en verbindt het ook niet alvast.
@@ -172,7 +172,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 
 - De kleur van die schermen zegt hoe erg het is: bij wind van groen naar rood, bij regen van droog naar zeer waarschijnlijk. De gevoelstemperatuur heeft de kleuren van de temperatuur. De kans op regen geldt voor dit uur; "weer droog" betekent minstens twee droge uren achter elkaar.
 - Onderaan het hoofdscherm staan de komende uren, elk in de eigen kleur.
-- StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
+- StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Kijk je een tijd niet naar het weer, dan steeds minder vaak, tot elke 3 uur; zodra je kijkt, gaat het weer gewoon verder. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
 - Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app (`launcher`: **lang KEY1**) werkt het weer altijd meteen bij: het weer blijft in beeld en de hond toont puntjes zolang het bezig is, daarna een vinkje of een kruisje. Op de andere weerschermen staan die onderaan.
 - Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert StickDesk het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
 - Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
@@ -228,6 +228,7 @@ Na een nieuwe installatie staat het beeld rechtop, op 90°. Bij een update blijf
 | **270°** rechtop | boven het scherm | links | rechts |
 
 - Aan de USB-kabel blijft de klok aan; na een minuut zonder knopdruk wordt hij gedimd. Op de accu gaat het scherm gewoon uit.
+- De groene led brandt alleen tijdens het laden en gaat uit als de accu vol is. Leg je een slapende StickDesk aan de lader, dan blijft het scherm uit en gaat alleen de led aan.
 
 ## Optillen en stappen
 - **Optillen wekt** zet het scherm aan als je StickDesk optilt en draait. Het heeft drie standen: normaal, gevoelig en extra (standaard). Met Nachtrust aan staat het 's nachts uit, net als trackerscans en het verversen van het weer. Kies een lagere stand als StickDesk te vaak aangaat.

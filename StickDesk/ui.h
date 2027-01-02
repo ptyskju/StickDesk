@@ -10,6 +10,7 @@
 #endif
 
 enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als TX in web/settings.html en LANGS in tools/preview.py
+enum { GUARD_STOPS=4, CAST_STAYS=3 };                     // standen van "Stoppen op de accu" (Wifi-wacht) en "Verbonden blijven" (Chromecast)
 extern uint8_t gLang;
 #define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define DESK_NAME "StickDesk"
@@ -89,13 +90,14 @@ struct Ui {
   uint8_t slot[FACE_COUNT][SLOTS];
   tm now; bool timeOk, h12, trackOn;
   uint8_t bat; bool charging; float daysLeft; float mAhScreen, mAhRadio, mAhSleep;
+  uint8_t batPage; uint16_t batMv, batUsb, batFull, batCalc;   // tweede bladzijde van Accu, in mV: gemeten, de kabel, waar deze accu vol is, en waar het percentage uit komt
   uint32_t steps, goal; uint16_t hist[24];
   uint8_t face, menu, theme, font, bg; uint32_t hide; uint32_t ms;   // ms: tijd voor de animaties, 0 = stilstaand
   // wifi
   Net nets[24]; uint8_t netCount, sel; bool busy; int8_t pmf;      // pmf: -1 onbekend, 0 uit, 1 optioneel, 2 verplicht
   uint8_t chanLoad[13], chanAps[13]; int8_t myChan; uint8_t chanNow, chanBest;
   // wacht
-  uint16_t guardHist[13]; uint16_t guardRate; bool guardAlert; uint8_t guardCh; char guardTarget[33]; uint32_t guardSecs; uint32_t guardTotal;
+  bool guardStop; uint16_t guardHist[13]; uint16_t guardRate; bool guardAlert; uint8_t guardCh; char guardTarget[33]; uint32_t guardSecs; uint32_t guardTotal;
   // ble
   Dev devs[24]; uint8_t devCount;
   bool trackFound; uint16_t trackMin; int8_t trackRssi; char trackKind[26];
