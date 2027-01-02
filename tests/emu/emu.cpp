@@ -131,9 +131,10 @@ bool m5::Bus::readRegister(uint8_t dev, uint8_t r, uint8_t* b, size_t n, uint32_
 bool m5::Bus::writeRegister(uint8_t dev, uint8_t r, const uint8_t* b, size_t n, uint32_t hz) { if (!bus(dev, n, hz)) return false; for (size_t i = 0; i < n; i++) dev == 0x68 ? r == 0x5E ? void() : bmiWrite(r + i, b[i]) : pmWrite(r + i, b[i]); return true; } bool m5::Bus::writeRegister8(uint8_t dev, uint8_t r, uint8_t v, uint32_t hz) { return writeRegister(dev, r, &v, 1, hz); }
 
 // ---- M5Unified: display, buttons, sound, microphone ------------------------------------------------------------------------------
-void m5::M5Unified::begin(const config_t&) { 
-  // The owner saw: after the power was off there is a backlight but no picture, until StickDesk has slept. Resetting the display or restarting the chip did not help. Nobody knows why yet.
-  if (S->rested) S->panelOk = true; S->pm[0x10] |= 0x0C; S->pm[0x13] &= ~0x0C; S->pm[0x11] |= 4; charge(140000); Display.awake = true; } void m5::M5Unified::update() { const uint32_t t = millis(); BtnA.setRawState(t, !digitalRead(11)); BtnB.setRawState(t, !digitalRead(12)); }
+void m5::M5Unified::begin(const config_t& c) {
+  // The owner saw: after the power was off there is a backlight but no picture, until StickDesk has slept. Resetting the display before this, or restarting the chip, did not help.
+  // Sleep plus the reset of the library (clear_display) works on a real one. That the reset alone is enough is an assumption: no real one has shown it yet.
+  if (S->rested || c.clear_display) S->panelOk = true; S->pm[0x10] |= 0x0C; S->pm[0x13] &= ~0x0C; S->pm[0x11] |= 4; charge(140000); Display.awake = true; } void m5::M5Unified::update() { const uint32_t t = millis(); BtnA.setRawState(t, !digitalRead(11)); BtnB.setRawState(t, !digitalRead(12)); }
 void m5::Panel::setRotation(int r) { rot = r & 3; deleteSprite(); setColorDepth(16); createSprite(rot & 1 ? 240 : 135, rot & 1 ? 135 : 240); } void m5::Panel::setBrightness(uint8_t b) { bright = b; } void m5::Panel::sleep() { awake = false; bright = 0; } void m5::Power_Class::setExtOutput(bool on) { D->ext5v = on; }
 void emuFrame(lgfx::LGFX_Sprite& c) { S->w = c.width(); S->h = c.height(); S->px.resize(S->w * S->h * 2); memcpy(S->px.data(), c.getBuffer(), S->px.size()); S->st.frames++; charge(D->mhz > 80 ? 20000 : 34000); }   // drawing and sending a picture, a guess
 static void done() { auto& v = D->play; v.erase(std::remove_if(v.begin(), v.end(), [](Play& p) { return p.end <= S->now; }), v.end()); }
