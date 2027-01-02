@@ -29,7 +29,7 @@ def main():
     for f in gfx / "M5GFX.h", uni / "utility/Button_Class.hpp":
         if not f.exists():
             sys.exit(f"{f} not found; point --libs to the folder with M5GFX and M5Unified")
-    tests = [ROOT / f"tests/test_{n}.cpp" for n in opt.name] or sorted((ROOT / "tests").glob("test_*.cpp"))
+    tests = [ROOT / f"tests/{n}.cpp" if n == "gif" else ROOT / f"tests/test_{n}.cpp" for n in opt.name] or sorted((ROOT / "tests").glob("test_*.cpp"))
     for t in tests:
         if not t.exists():
             sys.exit(f"{t} not found")

@@ -5,6 +5,10 @@
 #include <sys/mman.h>
 #include <ucontext.h>
 #include <zlib.h>
+#include <lgfx/v1/Bus.hpp>
+#include <lgfx/v1/panel/Panel_ST7789.hpp>
+enum { SPI2_HOST = 1, SPI3_HOST = 2 };
+#include <board_detect/m5/generated/esp32s3_board_data.hpp>   // what M5GFX knows about the display of the StickS3
 #define M5UNIFIED_IMPLEMENTATION
 #include "utility/Button_Class.inl"
 
@@ -31,14 +35,41 @@ struct Dev {
   bool ble = false; NimBLEScan* scanObj = nullptr; NimBLEServer* server = nullptr; NimBLEAdvertising* adv = nullptr; uint32_t bleTurn = 0; std::vector<uint16_t> keys;
   bool spk = false, mic = false; std::vector<Play> play; std::vector<Take> take; std::vector<WebServer*> web; AsyncUDP* udp = nullptr; std::vector<Req*> reqs;
 };
+// The display chip, an ST7789. It keeps its memory while the ESP32 sleeps. All it knows is the bytes that come in.
+struct Lcd {
+  enum { MW = 240, MH = 320, W_ = 135, H_ = 240 }; uint16_t mem[MH][MW] = {}; uint8_t cmd = 0, arg[4] = {}, mad = 0, hi = 0; int n = 0; bool inv = false, on = false, sleep = true, sixteen = false; int xs = 0, xe = MW - 1, ys = 0, ye = MH - 1, x = 0, y = 0;
+  void reset() { cmd = mad = 0; inv = on = sixteen = false; sleep = true; xs = ys = 0; xe = MW - 1; ye = MH - 1; }
+  void command(uint8_t c) { cmd = c; n = 0; switch (c) { case 0x01: reset(); break; case 0x10: sleep = true; break; case 0x11: sleep = false; break; case 0x20: inv = false; break; case 0x21: inv = true; break; case 0x28: on = false; break; case 0x29: on = true; break; case 0x2C: x = xs; y = ys; break; } }
+  void data(uint8_t b) {
+    if (cmd == 0x2C) { if (!(n++ & 1)) { hi = b; return; } int c = x, r = y; if (mad & 0x20) std::swap(c, r); if (mad & 0x40) c = MW - 1 - c; if (mad & 0x80) r = MH - 1 - r; if (sixteen && c >= 0 && c < MW && r >= 0 && r < MH) mem[r][c] = hi << 8 | b; if (++x > xe) { x = xs; if (++y > ye) y = ys; } return; }   // MADCTL: MV swaps columns and rows, MX and MY mirror them
+    if (cmd == 0x36 && !n) mad = b; if (cmd == 0x3A && !n) sixteen = (b & 7) == 5; if ((cmd == 0x2A || cmd == 0x2B) && n < 4) { arg[n] = b; if (n == 3) { const int a = arg[0] << 8 | arg[1], e = arg[2] << 8 | arg[3]; if (cmd == 0x2A) { xs = a; xe = e; } else { ys = a; ye = e; } } } n++; }
+  uint16_t at(int gx, int gy) const { uint16_t v = mem[gy + m5gfx::board_detect::m5::specs::sticks3::panel_st7789v2::offset_y][gx + m5gfx::board_detect::m5::specs::sticks3::panel_st7789v2::offset_x]; if (!inv) v = ~v; if (!(mad & 8)) v = v << 11 | (v & 0x07E0) | v >> 11; return v; }   // this glass shows colours inverted and has blue first
+};
 struct State {
+  Lcd lcd;
   int64_t now = 0, clock = 0, truth = 0; std::multimap<int64_t, Ev> ev; bool inEv = false, off = true, again = false, fail = false; ucontext_t home; Dev* d = new Dev; uint32_t rnd = 12345, turn = 0;
   int pin[64]; uint8_t pm[256] = {}, pmAwake = 1; int64_t pmT = 0; bool btn = false, btnWas = false, pmLine = true; int64_t btnT = 0; int clicks = 0; uint32_t clickTurn = 0; bool download = false, full = false; bool panelOk = false, rested = false;
   uint8_t bmi[256] = {}, page[8][16] = {}; uint32_t stepBase = 0; bool wristHit = false; bool phone = false;
-  std::vector<uint8_t> px; int w = 0, h = 0; char *snap = nullptr; Stats st = {}; std::map<std::string, std::string> keyOf; Req* req = nullptr;
+  char *snap = nullptr; Stats st = {}; std::map<std::string, std::string> keyOf; Req* req = nullptr;
   State() { for (int& p : pin) p = 1; }
 }; static State* const S = new State;
 #define D (S->d)
+// The wire to the display: M5GFX's driver on one end, the chip on the other. Data goes out low byte first.
+struct LcdBus: lgfx::IBus {
+  lgfx::bus_type_t busType() const override { return lgfx::bus_type_t::bus_spi; } bool init() override { return true; } void release() override {} void beginTransaction() override {} void endTransaction() override {} void wait() override {} bool busy() const override { return false; } void initDMA() override {} void execDMAQueue() override {} void flush() override {}
+  std::vector<uint8_t> buf; uint8_t* getDMABuffer(uint32_t n) override { buf.resize(std::max<size_t>(buf.size(), n)); return buf.data(); }
+  void addDMAQueue(const uint8_t* d, uint32_t n) override { writeBytes(d, n, true, true); }
+  bool writeCommand(uint32_t d, uint_fast8_t bits) override { for (; bits; bits -= 8, d >>= 8) S->lcd.command(d); return true; }
+  void writeData(uint32_t d, uint_fast8_t bits) override { for (; bits; bits -= 8, d >>= 8) S->lcd.data(d); }
+  void writeDataRepeat(uint32_t d, uint_fast8_t bits, uint32_t n) override { while (n--) writeData(d, bits); }
+  void writePixels(lgfx::pixelcopy_t* p, uint32_t n) override { const size_t bytes = n * (p->dst_bits >> 3); std::vector<uint8_t> b(bytes); p->fp_copy(b.data(), 0, n, p); writeBytes(b.data(), bytes, true, false); }
+  void writeBytes(const uint8_t* d, uint32_t n, bool dc, bool) override { while (n--) dc ? S->lcd.data(*d++) : S->lcd.command(*d++); }
+  void beginRead() override {} void endRead() override {} uint32_t readData(uint_fast8_t) override { return 0; } bool readBytes(uint8_t*, uint32_t, bool) override { return false; } void readPixels(void*, lgfx::pixelcopy_t*, uint32_t) override {}
+};
+struct LcdPanel: lgfx::Panel_ST7789 {
+  LcdPanel() { namespace p = m5gfx::board_detect::m5::specs::sticks3::panel_st7789v2; auto c = config(); c.panel_width = p::width; c.panel_height = p::height; c.offset_x = p::offset_x; c.offset_y = p::offset_y; c.offset_rotation = p::rotation_offset; c.invert = p::invert; c.readable = false; c.pin_cs = m5gfx::board_detect::m5::wiring::sticks3::display_cs; config(c); }
+  bool init(bool hard) override { if (hard) S->lcd.reset(); startWrite(true); for (const uint8_t* l = getInitCommands(0); l[0] != 0xFF || l[1] != 0xFF;) { write_command(*l++); int n = *l++; const bool wait = n & CMD_INIT_DELAY; for (n &= ~CMD_INIT_DELAY; n--;) _bus->writeData(*l++, 8); l += wait; } endWrite(); return true; }   // the driver's own list, without really waiting: begin() counts that time
+};
 static void note(const std::string& s) { W.log.push_back({S->now, s}); }
 
 // ---- Time and tasks ------------------------------------------------------------------------------------------------------------
@@ -132,11 +163,12 @@ bool m5::Bus::writeRegister(uint8_t dev, uint8_t r, const uint8_t* b, size_t n, 
 
 // ---- M5Unified: display, buttons, sound, microphone ------------------------------------------------------------------------------
 void m5::M5Unified::begin(const config_t& c) {
+  static LcdBus wire; static LcdPanel panel; panel.setBus(&wire); Display.setPanel(&panel); panel.init(c.clear_display); Display.invertDisplay(panel.getInvert()); Display.setColorDepth(16); Display.setRotation(0); if (c.clear_display) Display.fillScreen(0);   // as M5GFX does it
   // The owner saw: after the power was off there is a backlight but no picture, until StickDesk has slept. Resetting the display before this, or restarting the chip, did not help.
   // Sleep plus the reset of the library (clear_display) works on a real one. That the reset alone is enough is an assumption: no real one has shown it yet.
-  if (S->rested || c.clear_display) S->panelOk = true; S->pm[0x10] |= 0x0C; S->pm[0x13] &= ~0x0C; S->pm[0x11] |= 4; charge(140000); Display.awake = true; } void m5::M5Unified::update() { const uint32_t t = millis(); BtnA.setRawState(t, !digitalRead(11)); BtnB.setRawState(t, !digitalRead(12)); }
-void m5::Panel::setRotation(int r) { rot = r & 3; deleteSprite(); setColorDepth(16); createSprite(rot & 1 ? 240 : 135, rot & 1 ? 135 : 240); } void m5::Panel::setBrightness(uint8_t b) { bright = b; } void m5::Panel::sleep() { awake = false; bright = 0; } void m5::Power_Class::setExtOutput(bool on) { D->ext5v = on; }
-void emuFrame(lgfx::LGFX_Sprite& c) { S->w = c.width(); S->h = c.height(); S->px.resize(S->w * S->h * 2); memcpy(S->px.data(), c.getBuffer(), S->px.size()); S->st.frames++; charge(D->mhz > 80 ? 20000 : 34000); }   // drawing and sending a picture, a guess
+  if (S->rested || c.clear_display) S->panelOk = true; S->pm[0x10] |= 0x0C; S->pm[0x13] &= ~0x0C; S->pm[0x11] |= 4; charge(140000); } void m5::M5Unified::update() { const uint32_t t = millis(); BtnA.setRawState(t, !digitalRead(11)); BtnB.setRawState(t, !digitalRead(12)); }
+void m5::Panel::setBrightness(uint8_t b) { bright = b; } void m5::Panel::sleep() { lgfx::LGFX_Device::sleep(); bright = 0; } void m5::Power_Class::setExtOutput(bool on) { D->ext5v = on; }
+void emuFrame() { S->st.frames++; charge(D->mhz > 80 ? 20000 : 34000); }   // drawing and sending a picture, a guess
 static void done() { auto& v = D->play; v.erase(std::remove_if(v.begin(), v.end(), [](Play& p) { return p.end <= S->now; }), v.end()); }
 static void sound(int ch, double ms) { done(); int64_t t = S->now; int n = 0; for (auto& p : D->play) if (p.ch == ch) { t = std::max(t, p.end); n++; } while (n >= 2) { delay(1); done(); n = 0; for (auto& p : D->play) n += p.ch == ch; } D->play.push_back({ch, t + (int64_t)(ms * 1000)}); }
 bool m5::Speaker_Class::begin() { D->spk = true; return true; } void m5::Speaker_Class::end() { D->spk = false; D->play.clear(); } bool m5::Speaker_Class::isRunning() { return D->spk; } size_t m5::Speaker_Class::isPlaying(uint8_t ch) { charge(2); done(); size_t n = 0; for (auto& p : D->play) n += p.ch == ch; return n; } void m5::Speaker_Class::setVolume(uint8_t) {} void m5::Speaker_Class::stop() { D->play.clear(); }
@@ -229,8 +261,11 @@ Bytes dns(const Bytes& q) { Bytes o; if (D->udp && D->udp->f) { AsyncUDPPacket p
 void irCode(const std::vector<uint16_t>& us) { if (!D->ext5v) return; double t = .1; for (size_t i = 0; i < us.size(); i++) { const int v = i & 1; after(t, true, [v] { edge(42, v); }); t += us[i] / 1000.; } after(t, true, [] { edge(42, 1); }); }
 void tvLink(bool up) { if (!D->server) return; NimBLEConnInfo i; if (up && !D->server->n && D->adv && D->adv->on) { D->server->n = 1; D->server->cb->onConnect(D->server, i); } else if (!up) D->server->disconnect(1); } std::vector<uint16_t> tvKeys() { return D->keys; }
 Stats stats(bool again) { const Stats s = S->st; if (again) S->st = {}; return s; } int count(const char* w) { int n = 0; for (auto& e : W.log) n += !e.what.compare(0, strlen(w), w); return n; } std::string shown() { std::string o; char b[40]; for (auto& e : W.log) { snprintf(b, sizeof b, "%10.1f  ", e.us / 1e6); o += b + e.what + "\n"; } return o; }
-uint32_t picture() { return crc32(0, S->px.data(), S->px.size()); }
-void shot(const char* file) { const int w = S->w, h = S->h; Bytes raw; for (int y = 0; y < h; y++) { raw.push_back(0); for (int x = 0; x < w; x++) { const uint8_t* q = &S->px[(y * w + x) * 2]; const uint16_t v = q[0] << 8 | q[1]; raw.push_back((v >> 11) * 255 / 31); raw.push_back((v >> 5 & 63) * 255 / 63); raw.push_back((v & 31) * 255 / 31); } } uLongf n = compressBound(raw.size()); Bytes z(n); compress(z.data(), &n, raw.data(), raw.size());
+std::vector<uint16_t> glass() { std::vector<uint16_t> o; o.reserve(Lcd::W_ * Lcd::H_); const bool lit = S->panelOk && S->lcd.on && !S->lcd.sleep; for (int y = 0; y < Lcd::H_; y++) for (int x = 0; x < Lcd::W_; x++) o.push_back(lit ? S->lcd.at(x, y) : 0); return o; }
+Picture lookAt(int rot) { const auto g = glass(); enum { X = Lcd::W_ - 1, Y = Lcd::H_ - 1 }; const int r = (rot + 1) & 3; Picture p{r & 1 ? Lcd::H_ : Lcd::W_, r & 1 ? Lcd::W_ : Lcd::H_}; for (int y = 0; y < p.h; y++) for (int x = 0; x < p.w; x++) { const int gx = r == 0 ? x : r == 1 ? X - y : r == 2 ? X - x : y, gy = r == 0 ? y : r == 1 ? x : r == 2 ? Y - y : Y - x; p.px.push_back(g[gy * Lcd::W_ + gx]); } return p; }
+Picture held() { const int up[4] = {W.acc[1], W.acc[0], -W.acc[1], -W.acc[0]}; return lookAt(std::max_element(up, up + 4) - up); }
+uint32_t picture() { const Picture p = lookAt(M5.Display.getRotation() + 3); return crc32(0, (const uint8_t*)p.px.data(), p.px.size() * 2); }
+void shot(const char* file) { const Picture p = lookAt(M5.Display.getRotation() + 3); const int w = p.w, h = p.h; Bytes raw; for (int y = 0; y < h; y++) { raw.push_back(0); for (int x = 0; x < w; x++) { const uint16_t v = p.px[y * w + x]; raw.push_back((v >> 11) * 255 / 31); raw.push_back((v >> 5 & 63) * 255 / 63); raw.push_back((v & 31) * 255 / 31); } } uLongf n = compressBound(raw.size()); Bytes z(n); compress(z.data(), &n, raw.data(), raw.size());
   FILE* f = fopen(file, "wb"); if (!f) return; auto be = [](uint32_t v) { return Bytes{(uint8_t)(v >> 24), (uint8_t)(v >> 16), (uint8_t)(v >> 8), (uint8_t)v}; }; auto part = [&](const char* t, Bytes d) { Bytes c(t, t + 4); c.insert(c.end(), d.begin(), d.end()); Bytes o = be(d.size()); o.insert(o.end(), c.begin(), c.end()); auto k = be(crc32(0, c.data(), c.size())); o.insert(o.end(), k.begin(), k.end()); fwrite(o.data(), 1, o.size(), f); };
   fwrite("\x89PNG\r\n\x1a\n", 1, 8, f); Bytes i = be(w), b = be(h); i.insert(i.end(), b.begin(), b.end()); i.insert(i.end(), {8, 2, 0, 0, 0}); part("IHDR", i); part("IDAT", Bytes(z.begin(), z.begin() + n)); part("IEND", {}); fclose(f); }
 // An answer in the form of Open-Meteo: one line, unix times, the same fields in the same order as the request.
