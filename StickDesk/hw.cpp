@@ -73,7 +73,8 @@ void pwrOff(){
   delay(300); chargeLed(false); pwrAsleep(true); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }
 static uint16_t rd16(uint8_t r){ uint8_t b[2]={0,0}; if(!bus.readRegister(PM1,r,b,2,F1)){ delay(3); bus.readRegister(PM1,r,b,2,F1);} return b[0]|(b[1]&0x3F)<<8; }
 uint16_t batteryMv(){ return rd16(0x22); }
-bool usbPower(){ return rd16(0x24)>4000; }
+uint16_t usbMv(){ return rd16(0x24); }
+bool usbPower(){ return usbMv()>4000; }
 uint8_t batteryPct(uint16_t mv){
   static const uint16_t v[]={3300,3500,3600,3680,3740,3770,3800,3850,3920,4000,4080,4150}; static const uint8_t p[]={0,4,8,15,25,35,45,57,70,82,93,100};
   if(mv<=v[0]) return 0; for(int i=1;i<12;i++) if(mv<v[i]) return p[i-1]+(p[i]-p[i-1])*(mv-v[i-1])/(v[i]-v[i-1]); return 100;

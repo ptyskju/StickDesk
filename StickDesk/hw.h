@@ -24,6 +24,7 @@ bool     pwrHolds();                       // false: oude chip die vasthouden ni
 const char* pwrInfo();                     // chipversie en laatste knopstand, voor onderzoek
 void     pwrOff();                         // wacht op loslaten en schakelt de voeding uit
 uint16_t batteryMv();
+uint16_t usbMv();
 bool     usbPower();
 bool     charging();                       // de lader is bezig; false als de accu vol is of er geen lader aan zit
 void     chargeLed(bool on);               // de groene led

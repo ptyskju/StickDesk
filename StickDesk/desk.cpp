@@ -158,15 +158,16 @@ static constexpr uint16_t LIFT_MV=110,LIFT_MAX=200; RTC_DATA_ATTR static uint16_
 static constexpr uint16_t CV_MV=4170,SETTLE_S=600; RTC_DATA_ATTR static float liftK=1; RTC_DATA_ATTR static uint16_t estMv; RTC_DATA_ATTR static uint32_t offT; RTC_DATA_ATTR static uint8_t offPct;   // estMv: laatste schatting zonder de lader; 0 = er is niet geladen
 // Vol is wat de lader vol noemt: de kabel zit erin, hij laadt niet (meer) en de spanning is hoog genoeg. Dat blijft zo tot de kabel eruit gaat, ook als hij even bijlaadt.
 // Waar een volle accu daarna op blijft staan verschilt per accu. fullMv onthoudt dat (omhoog pas na tien minuten rust, want net na het laden is de spanning nog te hoog), en boven 4 V telt de stand daar naartoe; 20 mV eraf, want op de accu trekt het scherm hem iets omlaag.
-static constexpr uint16_t TOP_MV=4000; RTC_DATA_ATTR static uint16_t fullMv; RTC_DATA_ATTR static bool full; static bool batSoon=false;   // batSoon: meteen nog eens lezen, want net na het insteken meldt de lader zich nog niet
+static constexpr uint16_t TOP_MV=4000; RTC_DATA_ATTR static uint16_t fullMv; RTC_DATA_ATTR static bool full; static uint16_t calcMv; static bool batSoon=false;   // batSoon: meteen nog eens lezen, want net na het insteken meldt de lader zich nog niet
 static uint8_t batPct(uint16_t mv){ if(!fullMv){ Preferences p; p.begin("diag",true); fullMv=constrain(p.getUShort("full",4150),4050,4150); p.end(); } return mv<=TOP_MV?batteryPct(mv):min(100,82+18*(mv-TOP_MV)/(fullMv-TOP_MV)); }
 static void fullSave(){ Preferences p; p.begin("diag",false); if(abs((int)p.getUShort("full",4150)-fullMv)>10) p.putUShort("full",fullMv); p.end(); }
 static uint8_t batRead(bool busy){ const uint16_t mv=batteryMv(); static uint32_t t0=0; static bool idle=false; static uint32_t idleT=0; const float dt=min<uint32_t>(millis()-t0,60000)/1000.f; t0=millis(); batSoon=false;
-  if(!onUsb){ if(full){ full=false; fullSave(); } idle=false; if(estMv&&!offT){ offT=nowS(); offPct=rt.bat; } const bool settle=offT&&nowS()-offT<SETTLE_S; if(!settle) estMv=0,offT=0; restMv=settle?min(mv,estMv):mv; liftT=0; liftK=1; return settle?min(batPct(mv),offPct):batPct(mv); }
+  if(!onUsb){ if(full){ full=false; fullSave(); } idle=false; if(estMv&&!offT){ offT=nowS(); offPct=rt.bat; } const bool settle=offT&&nowS()-offT<SETTLE_S; if(!settle) estMv=0,offT=0; restMv=settle?min(mv,estMv):mv; liftT=0; liftK=1; calcMv=restMv; return settle?min(batPct(mv),offPct):batPct(mv); }
   offT=0; if(mv<TOP_MV) full=false; else if(!busy){ if(idle) full=true; else batSoon=true; } if(busy||!idle) idleT=millis(); idle=!busy;
-  if(full){ estMv=0; if(!busy){ batPct(mv); const uint16_t f=constrain(mv-20,4050,4150); if(f<fullMv||millis()-idleT>SETTLE_S*1000u) fullMv=f; } return 100; } if(!busy) return batPct(mv);
+  if(full){ estMv=0; if(!busy){ batPct(mv); const uint16_t f=constrain(mv-20,4050,4150); if(f<fullMv||millis()-idleT>SETTLE_S*1000u) fullMv=f; } calcMv=fullMv; return 100; } if(!busy){ calcMv=mv; return batPct(mv); }
   if(!liftT) liftT=nowS(); if(restMv&&nowS()-liftT<30) liftMv=mv>restMv?min<uint16_t>(mv-restMv,LIFT_MAX):0; else if(mv>=CV_MV) liftK*=expf(-dt/900);
-  estMv=mv-(uint16_t)(liftMv*liftK); return min<uint8_t>(batPct(estMv),98); }   // 98: vol is hij pas als de lader dat zegt, en dan gaat ook de led uit
+  calcMv=estMv=mv-(uint16_t)(liftMv*liftK); return min<uint8_t>(batPct(estMv),98); }   // 98: vol is hij pas als de lader dat zegt, en dan gaat ook de led uit
+static void batVals(){ u.batMv=batteryMv(); u.batUsb=usbMv(); u.batFull=fullMv; u.batCalc=calcMv; }   // gemeten zoals het is, dus zonder afvlakken
 static void refresh(){
   static uint32_t slow=0,plug=0; time_t t=time(nullptr); localtime_r(&t,&u.now); u.timeOk=t>1767225600; look(); runNow(); if(!anim&&!todo&&millis()-plug>=2000){ plug=millis(); if((hostSeen()||usbPower())!=onUsb) slow=0; }   // de lader erin of eruit: de led en het scherm volgen binnen 2 s
   if(slow&&(anim||todo||millis()-slow<15000)){ u.steps=rt.steps; return; } slow=millis();
@@ -355,6 +356,7 @@ static void go(Screen s){
     case S_LEARN: capN=0; u.rawLen=0; u.learnState=0; break;
     case S_SOUND: u.db=u.dbPeak=0; micPk=micAvg=0; micSec=millis(); memset(u.dbHist,0,20); break;
     case S_MEMO: u.memoState=0; u.memoMax=MEMO_MAX; u.memoHas=memoLast>>15; u.memoSecs=memoLast&0x7FFF; break;
+    case S_BATT: u.batPage=0; break;
     case S_POMO: pomoUi(); break;
     case S_DICE: diceUi(); break;
     case S_COUNT: sndPlay({}); cntUi(); break;
@@ -460,6 +462,7 @@ static void shortcut(){ u.menu=cfg.hold-1; openApp(); }   // lang KEY2 op de klo
 // Valt er op een scherm niets te bladeren, dan doet kort KEY1 hetzelfde als lang, en is KEY2 de tweede actie. Kiezen gaat via key(), met de toets die in "classic"
 // hetzelfde doet, zodat elke actie maar een keer bestaat. false: niets meer te doen.
 static int turnBy(int i,int n,int dir){ return (i+dir+n)%n; }
+static void batTurn(){ u.batPage^=1; if(u.batPage) batVals(); }
 static bool launcherKey(int& k,bool& lng){
   if(k==2&&lng){ back(); return false; }                  // terug; op de klok is dat er niet, daar zit de sneltoets
   const bool pick=k==1&&lng; const int dir=k==2?-1:1; u.rev=k==2; auto as=[&](bool l){ k=1; lng=l; return true; };
@@ -476,6 +479,7 @@ static bool launcherKey(int& k,bool& lng){
     case S_BLE: if(!pick&&u.devCount) u.sel=turnBy(u.sel,u.devCount,dir); else if(k==1&&!u.busy) go(S_BLE); return false;
     case S_REMOTE: if(pick) return as(false); u.fn=turnBy(u.fn,6,dir); return false;
     case S_LEARN: if(!pick) learnStep(dir); return false;
+    case S_BATT: if(!pick) batTurn(); return false;
     case S_GTV: if(u.gtvState!=2) return pick&&u.gtvSlow&&as(true);   // pas na 8 s: te vroeg doordrukken mag de koppeling niet wissen
       if(pick) return as(false); u.gfn=turnBy(u.gfn,12,dir); return false;
     case S_CAST: if(u.castState!=CS_ON&&u.castState!=CS_LIST) return k==1&&as(false);
@@ -526,6 +530,7 @@ static void act(int k,bool lng){                         // wat een toets op dit
     case S_NETS: if(k==2) go(S_SETTINGS); else if(!lng&&u.savedCount) u.savedSel=(u.savedSel+1)%(u.savedCount+1); else if(u.savedSel) go(S_FORGET); else webOpen(SET_NETS,S_NETS); break;   // de eerste rij is Wifi toevoegen
     case S_FORGET: if(k==1&&u.savedSel&&u.savedSel<=u.savedCount) knownDel(u.saved[u.savedSel-1]); go(S_NETS); break;
     case S_GUARD: if(k==2) go(S_MENU); else go(S_GUARD); break;
+    case S_BATT: if(k==2) go(S_MENU); else batTurn(); break;
     default: if(k==2) go(S_MENU); break; }
 }
 // ---- Knoppenset default (KEYS_GUIDE) --------------------------------------------------------
@@ -557,7 +562,7 @@ static const char* actWord(int k,bool lng){              // act()
     case S_BLE: return two?back:steps()?wd(W_NEXT):nullptr;
     case S_TRACK: return two?back:rt.trkAlert<0?wd(W_SCAN):wd(lng?W_IGNORE:W_FIND);
     case S_REMOTE: return two?wd(W_NEXT):lng?back:wd(u.fn==5?W_LEARN:W_SEND);
-    case S_LEARN: return two?back:wd(W_NEXT);
+    case S_LEARN: case S_BATT: return two?back:wd(W_NEXT);
     case S_MEMO: return two?back:u.memoState?wStop:!lng?wd(W_RECORD):u.memoHas?wd(W_PLAY):nullptr;
     case S_STOPW: return two?back:!lng?rt.swRun?wStop:wStart:rt.swRun?wd(W_LAP):rt.swMs?wd(W_RESET):nullptr;
     case S_TIMER: return two?back:lng?wd(W_NEXT):rt.timer.run?wStop:wStart;
@@ -583,7 +588,7 @@ static const char* stepWord(int k,bool lng){             // launcherKey(), en da
     case S_PAIR: case S_WEB: return actWord(k,false);
     case S_FORGET: return actWord(k,false);
     case S_BLE: return !pick&&u.devCount?steps()?step:nullptr:k==1&&!u.busy?wd(W_SCAN):nullptr;
-    case S_LEARN: return pick?nullptr:step;
+    case S_LEARN: case S_BATT: return pick?nullptr:step;
     case S_GTV: return u.gtvState!=2?pick&&u.gtvSlow?as(true):nullptr:pick?as(false):step;
     case S_CAST: return u.castState!=CS_ON&&u.castState!=CS_LIST?k==1?as(false):nullptr:pick?as(false):u.castState==CS_ON||u.castCount>1?step:nullptr;
     case S_TIMER: return pick?as(false):rt.timer.run?nullptr:step;
@@ -617,7 +622,7 @@ static View view(){ if(!guided()) return watchView(); enum { BACK_MS=800, RESET_
     case S_GTV: if(u.gtvState==2){ a={send,K1}; b={next,K2}; } else if(u.gtvSlow) r={wd(W_PAIR),K1L,RESET_MS}; break;
     case S_CAST: if(u.castState==CS_ON){ a={send,K1,0,u.castCan>>u.castFn&1?nullptr:TR("Nu niet","Not now","Nie teraz")}; b={next,K2}; } else if(u.castState==CS_LIST){ a={wd(W_CHOOSE),K1}; if(u.castCount>1) b={next,K2}; } else if(u.castState>=CS_NOWIFI) a={again,K1}; break;
     case S_REMOTE: a={u.fn==5?wd(W_LEARN):send,K1}; b={next,K2}; break;
-    case S_LEARN: b={next,K1}; break;
+    case S_LEARN: case S_BATT: b={next,K1}; break;
     case S_MEMO: a={u.memoState?stop:wd(W_RECORD),K1}; b={wd(W_PLAY),K1L,0,u.memoState?stop1:u.memoHas?nullptr:none}; break;
     case S_STOPW: a={rt.swRun?stop:start,[]{ swPress(false,gLate()); }}; b={wd(W_LAP),[]{ swPress(true,gLate()); },0,rt.swRun?nullptr:start1}; if(rt.swRun||rt.swMs) r={reset,K1L,RESET_MS,rt.swRun?stop1:nullptr}; break;
     case S_TIMER: { const char* no=rt.timer.run?stop1:nullptr; a={rt.timer.run?stop:start,K1}; b={next,K1L,0,no}; if(no||rt.timer.left) r={reset,[]{ downReset(rt.timer); runNow(); },RESET_MS,no}; break; }
@@ -690,6 +695,7 @@ static void tick(){
     case S_SOUND: soundTick(); break; case S_MEMO: memoTick(); break;
     case S_STOPW: u.swMs=swNow(); u.swRun=rt.swRun; memcpy(u.laps,rt.laps,sizeof u.laps); u.lapCount=rt.lapCount; if(rt.swRun&&t-lastDraw>=90) dirty=true; break;
     case S_TIMER: if(newS()) dirty=true; break;
+    case S_BATT: if(newS()){ if(u.batPage) batVals(); dirty=true; } break;
     case S_POMO: pomoUi(); if(newS()) dirty=true; break;
     case S_DICE: diceTick(t); if(t-lastDraw>=1000) dirty=true; break;
     case S_COUNT: if(newS()) dirty=true; break;

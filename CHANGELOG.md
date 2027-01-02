@@ -15,7 +15,8 @@ Longer on a battery, and every app tested on an emulated StickDesk. *None of thi
 - **The green LED now means charging, and nothing else.** It is on while the battery charges and goes out when the charger says it is full, or when you unplug. Before, it could stay on or blink on battery, also while StickDesk slept. *Not tested on a device yet.*
 - **The screen no longer stays black after turning StickDesk off and on.** The backlight came on, but without a picture, until StickDesk had slept once. Now it resets the display when it starts, like other firmware does.
 - **A full battery shows 100%.** When the charger says it is done, StickDesk now believes it, instead of showing 91 or 95%. It also learns how high your battery's voltage gets, because that differs between batteries.
-- **The LED also comes on when you turn StickDesk off and on while it charges.** It stayed dark until you plugged it in again. *Not tested on a device yet.*
+- **See the real voltage.** Press KEY2 in Battery (KEY1 in `classic`) for a second page. It shows what the battery measures, every second, the voltage on the cable, at how many volts StickDesk calls your battery full, and from which voltage the percentage is worked out.
+- **The LED also comes on when you turn StickDesk off and on while it charges.** It stayed dark until you plugged it in again.
 - **The battery no longer jumps from 91% to 100% when you unplug.** While charging it got stuck near the end, and just after unplugging the voltage is still too high to go by. Now it keeps counting up, and for the first 10 minutes on battery it shows no more than it did on the charger.
 - **Plug in a sleeping StickDesk** and the LED comes on, while the screen stays off. Any button turns the screen on.
 - **Buttons work while StickDesk is busy in the background.** A press while it fetched the weather, set the clock or looked for trackers was lost. So were a turn of the wrist, the power button and the charger.
